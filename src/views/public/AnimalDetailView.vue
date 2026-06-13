@@ -1,0 +1,85 @@
+<script setup>
+import { ref, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
+import { AnimalRepository } from '@/infrastructure/repositories/AnimalRepository'
+import { GetAnimalDetailUseCase } from '@/application/use-cases/catalog/GetAnimalDetailUseCase'
+import { GetCatalogUseCase } from '@/application/use-cases/catalog/GetCatalogUseCase'
+import AnimalHero from '@/components/catalog/AnimalHero.vue'
+import AnimalStory from '@/components/catalog/AnimalStory.vue'
+import AnimalHealth from '@/components/catalog/AnimalHealth.vue'
+import ShelterCard from '@/components/catalog/ShelterCard.vue'
+import SuggestedAnimals from '@/components/catalog/SuggestedAnimals.vue'
+
+const route = useRoute()
+const repo = new AnimalRepository()
+const detailUseCase = new GetAnimalDetailUseCase(repo)
+const catalogUseCase = new GetCatalogUseCase(repo)
+
+const animal = ref(null)
+const suggestions = ref([])
+const loading = ref(true)
+const error = ref('')
+
+onMounted(async () => {
+  try {
+    animal.value = await detailUseCase.execute(route.params.id)
+    if (!animal.value) {
+      error.value = 'Animal no encontrado.'
+      return
+    }
+    const all = await catalogUseCase.execute()
+    suggestions.value = all
+      .filter(a => a.id !== animal.value.id)
+      .slice(0, 3)
+  } catch {
+    error.value = 'Error al cargar la información del animal.'
+  } finally {
+    loading.value = false
+  }
+})
+
+function onAdoptar(animal) {
+  alert(`Has iniciado el proceso de adopción para ${animal.name}.`)
+}
+
+function onApadrinar(animal) {
+  alert(`Has iniciado el proceso de apadrinamiento para ${animal.name}.`)
+}
+</script>
+
+<template>
+  <main class="min-h-screen bg-cream font-jakarta">
+    <div class="max-w-7xl mx-auto px-4 md:px-8 py-8 lg:py-12">
+      <div v-if="loading" class="flex items-center justify-center py-32">
+        <div class="w-8 h-8 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
+      </div>
+
+      <div v-else-if="error" class="text-center py-32">
+        <p class="text-lg text-dark/60">{{ error }}</p>
+      </div>
+
+      <template v-else-if="animal">
+        <AnimalHero
+          :animal="animal"
+          @adoptar="onAdoptar"
+          @apadrinar="onApadrinar"
+        />
+
+        <div class="mt-10 grid lg:grid-cols-3 gap-8">
+          <div class="lg:col-span-2 flex flex-col gap-10">
+            <AnimalStory :animal="animal" />
+            <AnimalHealth :animal="animal" />
+          </div>
+
+          <div>
+            <ShelterCard :animal="animal" />
+          </div>
+        </div>
+
+        <div class="mt-16">
+          <SuggestedAnimals :animals="suggestions" />
+        </div>
+      </template>
+    </div>
+  </main>
+</template>

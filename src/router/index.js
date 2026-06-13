@@ -48,6 +48,11 @@ const router = createRouter({
       name: 'contacto',
       component: () => import('@/views/public/ContactoView.vue'),
     },
+    {
+      path: '/animal/:id',
+      name: 'animal-detail',
+      component: () => import('@/views/public/AnimalDetailView.vue'),
+    },
   ],
 })
 

@@ -20,7 +20,10 @@ const STATUS_CLASSES = {
 </script>
 
 <template>
-  <div class="bg-white rounded-2xl shadow-sm border border-[#e5e2df] overflow-hidden flex flex-col">
+  <router-link
+    :to="`/animal/${animal.id}`"
+    class="bg-white rounded-2xl shadow-sm border border-[#e5e2df] overflow-hidden flex flex-col hover:shadow-md transition-shadow"
+  >
     <div class="h-44 bg-olive/10 flex items-center justify-center relative">
       <span class="text-olive/30 text-5xl font-bold">{{ animal.name[0] }}</span>
       <span
@@ -41,5 +44,5 @@ const STATUS_CLASSES = {
         <span class="text-xs text-dark/70">{{ animal.location }} · {{ animal.shelterName }}</span>
       </div>
     </div>
-  </div>
+  </router-link>
 </template>
