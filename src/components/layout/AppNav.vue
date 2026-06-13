@@ -1,0 +1,194 @@
+<script setup>
+import { ref } from 'vue'
+import { useAuthStore } from '@/stores/auth'
+
+const auth = useAuthStore()
+const isMenuOpen = ref(false)
+
+const links = [
+  { to: '/catalogo', label: 'Catálogo' },
+  { to: '/refugios', label: 'Refugios' },
+  { to: '/acerca', label: 'Acerca de' },
+]
+
+const mobileLinks = [
+  { to: '/', label: 'Inicio' },
+  ...links,
+]
+
+function toggleMenu() {
+  isMenuOpen.value = !isMenuOpen.value
+}
+
+function closeMenu() {
+  isMenuOpen.value = false
+}
+</script>
+
+<template>
+  <nav class="bg-cream h-20 flex items-center px-4 md:px-8 sticky top-0 z-50">
+    <div class="max-w-7xl w-full mx-auto flex items-center justify-between">
+      <router-link
+        to="/"
+        class="font-jakarta text-olive text-2xl font-bold tracking-tight"
+        @click="closeMenu"
+      >
+        PatiPets
+      </router-link>
+
+      <div class="hidden md:flex items-center gap-6">
+        <router-link
+          v-for="link in links"
+          :key="link.to"
+          :to="link.to"
+          class="font-jakarta text-dark text-base font-semibold transition-colors duration-200 hover:text-olive"
+          active-class="text-olive"
+        >
+          {{ link.label }}
+        </router-link>
+      </div>
+
+      <div v-if="auth.isAuthenticated" class="hidden md:flex items-center gap-4">
+        <button class="relative" aria-label="Notificaciones">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 20 20"
+            fill="#444840"
+            class="w-5 h-5"
+          >
+            <path
+              d="M10 2a6 6 0 0 0-6 6v3.586l-.707.707A1 1 0 0 0 4 14h12a1 1 0 0 0 .707-1.707L16 11.586V8a6 6 0 0 0-6-6Z"
+            />
+            <path
+              d="M10 18a3 3 0 0 1-3-3h6a3 3 0 0 1-3 3Z"
+            />
+          </svg>
+          <span class="absolute -top-0.5 -right-0.5 w-2 h-2 bg-[#8e4e14] rounded-full" />
+        </button>
+
+        <div class="pl-4">
+          <router-link
+            to="/perfil"
+            class="w-9 h-9 rounded-full bg-[#e5e2df] flex items-center justify-center overflow-hidden"
+          >
+            <img
+              v-if="auth.user?.avatar"
+              :src="auth.user.avatar"
+              :alt="auth.user.name"
+              class="w-full h-full object-cover"
+            >
+            <span v-else class="text-sm font-bold text-dark">
+              {{ auth.initials || 'P' }}
+            </span>
+          </router-link>
+        </div>
+      </div>
+
+      <div v-else class="hidden md:flex items-center gap-4">
+        <router-link
+          to="/login"
+          class="font-jakarta text-olive text-base font-semibold px-4 py-2"
+        >
+          Iniciar sesión
+        </router-link>
+        <router-link
+          to="/registro"
+          class="font-jakarta bg-olive text-white text-base font-semibold px-6 py-2 rounded-xl shadow-[0_4px_24px_-4px_#1c1b1a14] transition-opacity duration-200 hover:opacity-90"
+        >
+          Comenzar
+        </router-link>
+      </div>
+
+      <button
+        class="md:hidden flex flex-col gap-1.5 p-2"
+        @click="toggleMenu"
+        aria-label="Abrir menú"
+      >
+        <span
+          class="block h-0.5 w-6 bg-dark rounded transition-transform duration-200"
+          :class="{ 'rotate-45 translate-y-2': isMenuOpen }"
+        />
+        <span
+          class="block h-0.5 w-6 bg-dark rounded transition-opacity duration-200"
+          :class="{ 'opacity-0': isMenuOpen }"
+        />
+        <span
+          class="block h-0.5 w-6 bg-dark rounded transition-transform duration-200"
+          :class="{ '-rotate-45 -translate-y-2': isMenuOpen }"
+        />
+      </button>
+    </div>
+
+    <transition
+      enter-active-class="transition-all duration-200 ease-out"
+      enter-from-class="opacity-0 -translate-y-2"
+      enter-to-class="opacity-100 translate-y-0"
+      leave-active-class="transition-all duration-150 ease-in"
+      leave-from-class="opacity-100 translate-y-0"
+      leave-to-class="opacity-0 -translate-y-2"
+    >
+      <div
+        v-if="isMenuOpen"
+        class="fixed left-0 right-0 top-20 bg-cream border-t border-gray-200 shadow-lg md:hidden"
+      >
+        <div class="flex flex-col p-6 gap-4">
+          <router-link
+            v-for="link in mobileLinks"
+            :key="link.to"
+            :to="link.to"
+            class="font-jakarta text-dark text-lg font-semibold py-2 transition-colors duration-200 hover:text-olive"
+            active-class="text-olive"
+            @click="closeMenu"
+          >
+            {{ link.label }}
+          </router-link>
+
+          <hr class="border-gray-200 my-2">
+
+          <template v-if="auth.isAuthenticated">
+            <div class="flex items-center gap-3 py-2">
+              <div class="w-10 h-10 rounded-full bg-[#e5e2df] flex items-center justify-center overflow-hidden">
+                <img
+                  v-if="auth.user?.avatar"
+                  :src="auth.user.avatar"
+                  :alt="auth.user.name"
+                  class="w-full h-full object-cover"
+                >
+                <span v-else class="text-base font-bold text-dark">
+                  {{ auth.initials || 'P' }}
+                </span>
+              </div>
+              <div>
+                <p class="font-jakarta text-dark font-semibold">{{ auth.user?.name || 'Usuario' }}</p>
+                <p class="font-jakarta text-dark text-sm opacity-60">Ver perfil</p>
+              </div>
+            </div>
+            <button
+              class="font-jakarta text-dark text-lg font-semibold py-2 text-left"
+              @click="auth.logout(); closeMenu()"
+            >
+              Cerrar sesión
+            </button>
+          </template>
+
+          <template v-else>
+            <router-link
+              to="/login"
+              class="font-jakarta text-olive text-lg font-semibold py-2"
+              @click="closeMenu"
+            >
+              Iniciar sesión
+            </router-link>
+            <router-link
+              to="/registro"
+              class="font-jakarta bg-olive text-white text-lg font-semibold px-6 py-3 rounded-xl text-center"
+              @click="closeMenu"
+            >
+              Comenzar
+            </router-link>
+          </template>
+        </div>
+      </div>
+    </transition>
+  </nav>
+</template>
