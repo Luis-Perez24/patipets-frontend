@@ -29,18 +29,23 @@ const totalPages = ref(1)
 
 async function loadAnimals() {
   loading.value = true
-  const all = await useCase.execute({
-    ...filters.value,
-    search: searchQuery.value,
-  })
-  totalPages.value = Math.max(1, Math.ceil(all.length / ITEMS_PER_PAGE))
-  const start = (currentPage.value - 1) * ITEMS_PER_PAGE
-  animals.value = all.slice(start, start + ITEMS_PER_PAGE)
-  if (animals.value.length === 0 && currentPage.value > 1) {
-    currentPage.value = 1
-    return loadAnimals()
+  try {
+    const all = await useCase.execute({
+      ...filters.value,
+      search: searchQuery.value,
+    })
+    totalPages.value = Math.max(1, Math.ceil(all.length / ITEMS_PER_PAGE))
+    const start = (currentPage.value - 1) * ITEMS_PER_PAGE
+    animals.value = all.slice(start, start + ITEMS_PER_PAGE)
+    if (animals.value.length === 0 && currentPage.value > 1) {
+      currentPage.value = 1
+      return loadAnimals()
+    }
+  } catch (e) {
+    console.error('Error al cargar catálogo:', e)
+  } finally {
+    loading.value = false
   }
-  loading.value = false
 }
 
 function applyFilters(newFilters) {

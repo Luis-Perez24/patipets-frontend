@@ -1,6 +1,5 @@
 import { IAnimalRepository } from '@/domain/repositories/IAnimalRepository'
 import { Animal } from '@/domain/entities/Animal'
-import { httpClient } from '@/infrastructure/api/httpClient'
 
 const MOCK_ANIMALS = [
   { id: '1', name: 'Luna', species: 'Perro', breed: 'Labrador', age: 3, health: 'Excelente', status: 'disponible', size: 'grande', ageGroup: 'adulto', location: 'Araucanía', shelterName: 'Patita Feliz', photos: [] },
@@ -18,7 +17,10 @@ const FILTER_FIELDS = ['species', 'size', 'ageGroup', 'location', 'search']
 function matchesFilters(animal, filters) {
   return FILTER_FIELDS.every((field) => {
     const value = filters[field]
-    if (!value || value === 'todas') return true
+    if (!value || value.length === 0 || value === 'todas') return true
+    if (field === 'size') {
+      return value.includes(animal.size)
+    }
     if (field === 'search') {
       const q = value.toLowerCase()
       return animal.name.toLowerCase().includes(q)
@@ -30,24 +32,14 @@ function matchesFilters(animal, filters) {
 
 export class AnimalRepository extends IAnimalRepository {
   async getAll(filters = {}) {
-    try {
-      const data = await httpClient.get('/animals', { params: filters })
-      return data.map(item => new Animal(item))
-    } catch {
-      await new Promise(r => setTimeout(r, 200))
-      const filtered = MOCK_ANIMALS.filter(a => matchesFilters(a, filters))
-      return filtered.map(item => new Animal(item))
-    }
+    await new Promise(r => setTimeout(r, 200))
+    const filtered = MOCK_ANIMALS.filter(a => matchesFilters(a, filters))
+    return filtered.map(item => new Animal(item))
   }
 
   async getById(id) {
-    try {
-      const data = await httpClient.get(`/animals/${id}`)
-      return new Animal(data)
-    } catch {
-      await new Promise(r => setTimeout(r, 150))
-      const animal = MOCK_ANIMALS.find(a => a.id === id)
-      return animal ? new Animal(animal) : null
-    }
+    await new Promise(r => setTimeout(r, 150))
+    const animal = MOCK_ANIMALS.find(a => a.id === id)
+    return animal ? new Animal(animal) : null
   }
 }
