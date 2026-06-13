@@ -13,6 +13,9 @@ dist
 dist-ssr
 coverage
 *.local
+.env
+.env.*
+!.env.example
 
 # Editor directories and files
 .vscode/*
@@ -38,4 +41,7 @@ __screenshots__/
 # Vite
 *.timestamp-*-*.mjs
 
-.vscode
+.vscode/
+designs
+
+opencode-context/
