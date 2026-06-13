@@ -1,0 +1,45 @@
+<script setup>
+defineProps({
+  animal: {
+    type: Object,
+    required: true,
+  },
+})
+
+const STATUS_LABELS = {
+  disponible: 'Disponible',
+  'en proceso': 'En proceso',
+  adoptado: 'Adoptado',
+}
+
+const STATUS_CLASSES = {
+  disponible: 'bg-green-100 text-green-800',
+  'en proceso': 'bg-amber-100 text-amber-800',
+  adoptado: 'bg-gray-200 text-gray-600',
+}
+</script>
+
+<template>
+  <div class="bg-white rounded-2xl shadow-sm border border-[#e5e2df] overflow-hidden flex flex-col">
+    <div class="h-44 bg-olive/10 flex items-center justify-center relative">
+      <span class="text-olive/30 text-5xl font-bold">{{ animal.name[0] }}</span>
+      <span
+        :class="STATUS_CLASSES[animal.status]"
+        class="absolute top-3 right-3 text-xs font-semibold px-2.5 py-1 rounded-full"
+      >
+        {{ STATUS_LABELS[animal.status] }}
+      </span>
+    </div>
+    <div class="p-4 flex flex-col gap-1.5 flex-1">
+      <h3 class="text-lg font-bold text-[#1c1b1a]">{{ animal.name }}</h3>
+      <p class="text-sm text-dark">{{ animal.breed }} · {{ animal.age }} años</p>
+      <div class="flex items-center gap-1.5 mt-1">
+        <svg class="w-4 h-4 text-dark/60 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="text-xs text-dark/70">{{ animal.location }} · {{ animal.shelterName }}</span>
+      </div>
+    </div>
+  </div>
+</template>
