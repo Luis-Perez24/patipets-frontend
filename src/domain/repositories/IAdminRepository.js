@@ -1,0 +1,25 @@
+export class IAdminRepository {
+  async getUsers(_filters) {
+    throw new Error('IAdminRepository: getUsers() not implemented')
+  }
+
+  async getUser(_id) {
+    throw new Error('IAdminRepository: getUser() not implemented')
+  }
+
+  async updateUser(_id, _data) {
+    throw new Error('IAdminRepository: updateUser() not implemented')
+  }
+
+  async blockUser(_id) {
+    throw new Error('IAdminRepository: blockUser() not implemented')
+  }
+
+  async unblockUser(_id) {
+    throw new Error('IAdminRepository: unblockUser() not implemented')
+  }
+
+  async getPendingSolicitudes() {
+    throw new Error('IAdminRepository: getPendingSolicitudes() not implemented')
+  }
+}

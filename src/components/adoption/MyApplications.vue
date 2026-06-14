@@ -12,12 +12,13 @@ const useCase = new GetMyApplicationsUseCase(repo)
 
 const applications = ref([])
 const loading = ref(true)
+const error = ref('')
 
 onMounted(async () => {
   try {
     applications.value = await useCase.execute(auth.user?.id)
-  } catch {
-    // silencio
+  } catch (e) {
+    error.value = e.message || 'Error al cargar postulaciones.'
   } finally {
     loading.value = false
   }
@@ -30,6 +31,10 @@ onMounted(async () => {
 
     <div v-if="loading" class="flex items-center justify-center py-8">
       <AppSpinner size="sm" />
+    </div>
+
+    <div v-else-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm text-center">
+      {{ error }}
     </div>
 
     <div v-else-if="applications.length === 0" class="bg-card-bg rounded-xl p-6 text-center">

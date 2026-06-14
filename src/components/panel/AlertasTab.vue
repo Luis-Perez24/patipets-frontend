@@ -86,12 +86,13 @@ async function handleResolve(alert) {
 async function handleDelete(alert) {
   if (!confirm('¿Eliminar esta alerta permanentemente?')) return
   processing.value = alert.id
+  error.value = ''
   try {
     await deleteUseCase.execute(alert.id)
     await loadAlerts()
     emit('refresh')
-  } catch {
-    // silencio
+  } catch (e) {
+    error.value = e.message || 'Error al eliminar alerta.'
   } finally {
     processing.value = null
   }

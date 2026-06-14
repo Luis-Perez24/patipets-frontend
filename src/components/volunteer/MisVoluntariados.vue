@@ -14,12 +14,13 @@ const useCase = new GetMyVolunteerApplicationsUseCase(repo)
 
 const applications = ref([])
 const loading = ref(true)
+const error = ref('')
 
 onMounted(async () => {
   try {
     applications.value = await useCase.execute(props.userId)
-  } catch {
-    // silencio
+  } catch (e) {
+    error.value = e.message || 'Error al cargar tus voluntariados.'
   } finally {
     loading.value = false
   }
@@ -38,6 +39,10 @@ const STATUS_STYLES = {
 
     <div v-if="loading" class="flex items-center justify-center py-8">
       <AppSpinner size="md" />
+    </div>
+
+    <div v-else-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm text-center">
+      {{ error }}
     </div>
 
     <div v-else-if="applications.length === 0" class="bg-white rounded-xl border border-muted p-6 text-center">

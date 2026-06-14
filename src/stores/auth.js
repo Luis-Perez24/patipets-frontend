@@ -1,9 +1,13 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import { AuthRepository } from '@/infrastructure/repositories/AuthRepository'
+import { LoginUseCase } from '@/application/use-cases/auth/LoginUseCase'
+import { LogoutUseCase } from '@/application/use-cases/auth/LogoutUseCase'
 import { RegisterUseCase } from '@/application/use-cases/auth/RegisterUseCase'
 
 const authRepo = new AuthRepository()
+const loginUseCase = new LoginUseCase(authRepo)
+const logoutUseCase = new LogoutUseCase(authRepo)
 const registerUseCase = new RegisterUseCase(authRepo)
 
 export const useAuthStore = defineStore('auth', () => {
@@ -16,7 +20,7 @@ export const useAuthStore = defineStore('auth', () => {
   })
 
   async function login(userData) {
-    const domainUser = await authRepo.login(userData.email, userData.password || '')
+    const domainUser = await loginUseCase.execute(userData.email, userData.password || '')
     user.value = { ...domainUser, name: userData.name || domainUser.name }
     isAuthenticated.value = true
   }
@@ -36,7 +40,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   function logout() {
-    authRepo.logout()
+    logoutUseCase.execute()
     user.value = null
     isAuthenticated.value = false
   }

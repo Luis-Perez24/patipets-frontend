@@ -10,12 +10,13 @@ const useCase = new GetVolunteerOpportunitiesUseCase(repo)
 
 const opportunities = ref([])
 const loading = ref(true)
+const error = ref('')
 
 onMounted(async () => {
   try {
     opportunities.value = await useCase.execute()
-  } catch {
-    // silencio
+  } catch (e) {
+    error.value = e.message || 'Error al cargar convocatorias.'
   } finally {
     loading.value = false
   }
@@ -45,6 +46,10 @@ function goToInscribirse(opp) {
 
       <div v-if="loading" class="flex items-center justify-center py-32">
         <div class="w-8 h-8 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
+      </div>
+
+      <div v-else-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm text-center">
+        {{ error }}
       </div>
 
       <div v-else-if="opportunities.length === 0" class="bg-white rounded-xl border border-muted p-8 text-center">

@@ -35,14 +35,18 @@ onMounted(async () => {
   }
 })
 
+const activationError = ref('')
+
 async function onActivate(roleKey) {
+  activationError.value = ''
   try {
     await auth.activarRol(roleKey)
     if (profile.value && !profile.value.roles.includes(roleKey)) {
       profile.value.roles.push(roleKey)
     }
-  } catch {
-    // silencio
+  } catch (e) {
+    activationError.value = e.message || 'Error al activar rol.'
+    return
   }
   if (roleKey === 'voluntario') {
     router.push('/voluntariado')
@@ -91,6 +95,8 @@ function onRequestShelter() {
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
               </svg>
             </router-link>
+
+            <p v-if="activationError" class="text-red-600 text-xs">{{ activationError }}</p>
 
             <RoleActivationCards
               :active-roles="profile.roles"

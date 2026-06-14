@@ -4,11 +4,13 @@ import { useAuthStore } from '@/stores/auth'
 import { ProfileRepository } from '@/infrastructure/repositories/ProfileRepository'
 import { GetProfileUseCase } from '@/application/use-cases/profile/GetProfileUseCase'
 import { UpdateProfileUseCase } from '@/application/use-cases/profile/UpdateProfileUseCase'
+import { UpdatePasswordUseCase } from '@/application/use-cases/profile/UpdatePasswordUseCase'
 
 const auth = useAuthStore()
 const repo = new ProfileRepository()
 const getUseCase = new GetProfileUseCase(repo)
 const updateUseCase = new UpdateProfileUseCase(repo)
+const updatePasswordUseCase = new UpdatePasswordUseCase(repo)
 
 const initial = ref(null)
 const loading = ref(true)
@@ -90,12 +92,11 @@ async function handleChangePassword() {
   }
 
   try {
-    await repo.updatePassword(auth.user?.id || '1', currentPassword.value, newPassword.value)
+    await updatePasswordUseCase.execute(auth.user?.id || '1', currentPassword.value, newPassword.value)
     currentPassword.value = ''
     newPassword.value = ''
     confirmPassword.value = ''
     passwordError.value = ''
-    alert('Contraseña actualizada correctamente.')
   } catch (e) {
     passwordError.value = e.message
   }

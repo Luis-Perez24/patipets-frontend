@@ -1,9 +1,9 @@
-import { IShelterRepository } from '@/domain/repositories/IShelterRepository'
+import { IAdminRepository } from '@/domain/repositories/IAdminRepository'
 
 export class GetPendingSolicitudesUseCase {
   constructor(repo) {
-    if (!(repo instanceof IShelterRepository)) {
-      throw new Error('GetPendingSolicitudesUseCase: repo must implement IShelterRepository')
+    if (!(repo instanceof IAdminRepository)) {
+      throw new Error('GetPendingSolicitudesUseCase: repo must implement IAdminRepository')
     }
     this.repo = repo
   }

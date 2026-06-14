@@ -1,8 +1,8 @@
 <script setup>
-import { AdoptionRepository } from '@/infrastructure/repositories/AdoptionRepository'
-import { getAdoptionStatusClass } from '@/utils/statusStyles'
-
 import { ref } from 'vue'
+import { AdoptionRepository } from '@/infrastructure/repositories/AdoptionRepository'
+import { UpdateAdoptionStatusUseCase } from '@/application/use-cases/adoption/UpdateAdoptionStatusUseCase'
+import { getAdoptionStatusClass } from '@/utils/statusStyles'
 
 defineProps({
   applications: { type: Array, required: true },
@@ -10,12 +10,13 @@ defineProps({
 const emit = defineEmits(['refresh'])
 
 const repo = new AdoptionRepository()
+const updateStatusUseCase = new UpdateAdoptionStatusUseCase(repo)
 const error = ref('')
 
 async function handleApprove(app) {
   error.value = ''
   try {
-    await repo.updateStatus(app.id, 'aprobada')
+    await updateStatusUseCase.approve(app.id)
     emit('refresh')
   } catch (e) {
     error.value = e.message || 'Error al aprobar postulación.'
@@ -25,7 +26,7 @@ async function handleApprove(app) {
 async function handleReject(app) {
   error.value = ''
   try {
-    await repo.updateStatus(app.id, 'rechazada')
+    await updateStatusUseCase.reject(app.id)
     emit('refresh')
   } catch (e) {
     error.value = e.message || 'Error al rechazar postulación.'

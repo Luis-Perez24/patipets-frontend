@@ -1,6 +1,6 @@
 <script setup>
 import { ref, watch } from 'vue'
-import { ShelterRepository } from '@/infrastructure/repositories/ShelterRepository'
+import { AdminRepository } from '@/infrastructure/repositories/AdminRepository'
 import { GetUserUseCase } from '@/application/use-cases/admin/GetUserUseCase'
 import { UpdateUserUseCase } from '@/application/use-cases/admin/UpdateUserUseCase'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
@@ -11,7 +11,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['close', 'updated'])
 
-const repo = new ShelterRepository()
+const repo = new AdminRepository()
 const getUserUseCase = new GetUserUseCase(repo)
 const updateUserUseCase = new UpdateUserUseCase(repo)
 

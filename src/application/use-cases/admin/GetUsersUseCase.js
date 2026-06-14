@@ -1,9 +1,14 @@
+import { IAdminRepository } from '@/domain/repositories/IAdminRepository'
+
 export class GetUsersUseCase {
-  constructor(shelterRepository) {
-    this.shelterRepository = shelterRepository
+  constructor(repo) {
+    if (!(repo instanceof IAdminRepository)) {
+      throw new Error('GetUsersUseCase: repo must implement IAdminRepository')
+    }
+    this.repo = repo
   }
 
   async execute(filters = {}) {
-    return this.shelterRepository.getUsers(filters)
+    return this.repo.getUsers(filters)
   }
 }
