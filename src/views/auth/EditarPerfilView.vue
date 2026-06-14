@@ -1,13 +1,11 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { ProfileRepository } from '@/infrastructure/repositories/ProfileRepository'
 import { GetProfileUseCase } from '@/application/use-cases/profile/GetProfileUseCase'
 import { UpdateProfileUseCase } from '@/application/use-cases/profile/UpdateProfileUseCase'
 
 const auth = useAuthStore()
-const router = useRouter()
 const repo = new ProfileRepository()
 const getUseCase = new GetProfileUseCase(repo)
 const updateUseCase = new UpdateProfileUseCase(repo)
@@ -113,7 +111,7 @@ async function handleChangePassword() {
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
         </router-link>
-        <h1 class="text-2xl font-bold text-[#1c1b1a]">Editar perfil</h1>
+        <h1 class="text-2xl font-bold text-heading">Editar perfil</h1>
       </div>
 
       <div v-if="loading" class="flex items-center justify-center py-32">
@@ -121,41 +119,41 @@ async function handleChangePassword() {
       </div>
 
       <template v-else>
-        <div class="bg-white rounded-xl border border-[#e5e2df] p-6 md:p-8 flex flex-col gap-6">
-          <h2 class="text-lg font-bold text-[#1c1b1a]">Información personal</h2>
+        <div class="bg-white rounded-xl border border-muted p-6 md:p-8 flex flex-col gap-6">
+          <h2 class="text-lg font-bold text-heading">Información personal</h2>
 
           <div class="grid sm:grid-cols-2 gap-4">
             <div class="flex flex-col gap-1.5">
               <label class="text-xs font-semibold text-dark">Nombre</label>
-              <input v-model="name" class="w-full bg-[#e5e2df] rounded-md px-3 py-2.5 text-sm text-dark outline-none focus:ring-2 focus:ring-olive/40">
+              <input v-model="name" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow">
             </div>
             <div class="flex flex-col gap-1.5">
               <label class="text-xs font-semibold text-dark">Correo electrónico</label>
-              <input v-model="email" type="email" class="w-full bg-[#e5e2df] rounded-md px-3 py-2.5 text-sm text-dark outline-none focus:ring-2 focus:ring-olive/40">
+              <input v-model="email" type="email" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow">
             </div>
           </div>
 
           <div class="grid sm:grid-cols-2 gap-4">
             <div class="flex flex-col gap-1.5">
               <label class="text-xs font-semibold text-dark">Teléfono</label>
-              <input v-model="phone" class="w-full bg-[#e5e2df] rounded-md px-3 py-2.5 text-sm text-dark outline-none focus:ring-2 focus:ring-olive/40">
+              <input v-model="phone" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow">
             </div>
             <div class="flex flex-col gap-1.5">
               <label class="text-xs font-semibold text-dark">Ubicación</label>
-              <input v-model="location" class="w-full bg-[#e5e2df] rounded-md px-3 py-2.5 text-sm text-dark outline-none focus:ring-2 focus:ring-olive/40">
+              <input v-model="location" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow">
             </div>
           </div>
 
           <div class="flex flex-col gap-1.5">
             <label class="text-xs font-semibold text-dark">Biografía</label>
-            <textarea v-model="bio" rows="3" class="w-full bg-[#e5e2df] rounded-md px-3 py-2.5 text-sm text-dark outline-none resize-none focus:ring-2 focus:ring-olive/40" />
+            <textarea v-model="bio" rows="3" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow resize-none" />
           </div>
 
           <p v-if="error" class="text-red-600 text-sm">{{ error }}</p>
           <p v-if="success" class="text-green-600 text-sm">Perfil actualizado correctamente.</p>
 
           <div class="flex gap-3 justify-end pt-2">
-            <router-link to="/perfil" class="px-4 py-2 rounded-md text-sm font-medium text-dark bg-[#e5e2df] hover:bg-[#d6d2ce]">
+            <router-link to="/perfil" class="px-4 py-2 rounded-md text-sm font-medium text-dark bg-muted hover:bg-muted-hover">
               Cancelar
             </router-link>
             <button
@@ -172,30 +170,30 @@ async function handleChangePassword() {
           </div>
         </div>
 
-        <div class="mt-8 bg-white rounded-xl border border-[#e5e2df] p-6 md:p-8 flex flex-col gap-6">
-          <h2 class="text-lg font-bold text-[#1c1b1a]">Cambiar contraseña</h2>
+        <div class="mt-8 bg-white rounded-xl border border-muted p-6 md:p-8 flex flex-col gap-6">
+          <h2 class="text-lg font-bold text-heading">Cambiar contraseña</h2>
 
           <div class="grid sm:grid-cols-2 gap-4">
             <div class="flex flex-col gap-1.5">
               <label class="text-xs font-semibold text-dark">Contraseña actual</label>
-              <input v-model="currentPassword" type="password" class="w-full bg-[#e5e2df] rounded-md px-3 py-2.5 text-sm text-dark outline-none focus:ring-2 focus:ring-olive/40">
+              <input v-model="currentPassword" type="password" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow">
             </div>
             <div class="flex flex-col gap-1.5">
               <label class="text-xs font-semibold text-dark">Nueva contraseña</label>
-              <input v-model="newPassword" type="password" class="w-full bg-[#e5e2df] rounded-md px-3 py-2.5 text-sm text-dark outline-none focus:ring-2 focus:ring-olive/40">
+              <input v-model="newPassword" type="password" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow">
             </div>
           </div>
 
           <div class="flex flex-col gap-1.5 sm:max-w-xs">
             <label class="text-xs font-semibold text-dark">Confirmar nueva contraseña</label>
-            <input v-model="confirmPassword" type="password" class="w-full bg-[#e5e2df] rounded-md px-3 py-2.5 text-sm text-dark outline-none focus:ring-2 focus:ring-olive/40">
+            <input v-model="confirmPassword" type="password" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow">
           </div>
 
           <p v-if="passwordError" class="text-red-600 text-sm">{{ passwordError }}</p>
 
           <div class="flex justify-end pt-2">
             <button
-              class="px-6 py-2 rounded-md text-sm font-medium text-white bg-[#8e4e14] hover:opacity-90 transition-opacity"
+              class="px-6 py-2 rounded-md text-sm font-medium text-white bg-brown hover:opacity-90 transition-opacity"
               @click="handleChangePassword"
             >
               Actualizar contraseña

@@ -4,6 +4,19 @@
   --color-cream: #fdf9f6;
   --color-olive: #506447;
   --color-dark: #444840;
+  --color-heading: #1c1b1a;
+  --color-muted: #e5e2df;
+  --color-muted-hover: #d6d2ce;
+  --color-placeholder: #74786f;
+  --color-card-bg: #f7f3f0;
+  --color-border-subtle: #c4c8bd;
+  --color-panel-bg: #f5f3f0;
+  --color-brown: #8e4e14;
+  --color-peach: #ffdcc4;
+  --color-green-light: #d2eac5;
+  --shadow-card: 0 1px 3px 0 rgb(28 27 26 / 0.04);
+  --shadow-card-hover: 0 4px 12px -4px rgb(28 27 26 / 0.08);
+  --shadow-modal: 0 8px 30px rgb(28 27 26 / 0.04);
   --font-jakarta: "Plus Jakarta Sans", sans-serif;
 }
 

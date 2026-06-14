@@ -1,19 +1,13 @@
 <script setup>
 import { AdoptionRepository } from '@/infrastructure/repositories/AdoptionRepository'
+import { getAdoptionStatusClass } from '@/utils/statusStyles'
 
-const props = defineProps({
+defineProps({
   applications: { type: Array, required: true },
 })
 const emit = defineEmits(['refresh'])
 
 const repo = new AdoptionRepository()
-
-const STATUS_STYLES = {
-  pendiente: 'bg-amber-100 text-amber-800',
-  en_revision: 'bg-blue-100 text-blue-800',
-  aprobada: 'bg-green-100 text-green-800',
-  rechazada: 'bg-red-100 text-red-800',
-}
 
 async function handleApprove(app) {
   try {
@@ -36,9 +30,9 @@ async function handleReject(app) {
 
 <template>
   <div class="flex flex-col gap-6">
-    <h2 class="text-xl font-bold text-[#1c1b1a]">Postulaciones ({{ applications.length }})</h2>
+    <h2 class="text-xl font-bold text-heading">Postulaciones ({{ applications.length }})</h2>
 
-    <div v-if="applications.length === 0" class="bg-white rounded-xl border border-[#e5e2df] p-8 text-center">
+    <div v-if="applications.length === 0" class="bg-white rounded-xl border border-muted p-8 text-center">
       <p class="text-dark/60">No hay postulaciones recibidas.</p>
     </div>
 
@@ -46,14 +40,14 @@ async function handleReject(app) {
       <div
         v-for="app in applications"
         :key="app.id"
-        class="bg-white rounded-xl border border-[#e5e2df] p-4 flex items-center gap-4"
+        class="bg-white rounded-xl border border-muted p-4 flex items-center gap-4"
       >
         <div class="w-10 h-10 rounded-full bg-olive/20 flex items-center justify-center shrink-0">
           <span class="text-olive font-bold text-sm">{{ app.animalName[0] }}</span>
         </div>
 
         <div class="flex-1 min-w-0">
-          <p class="font-semibold text-[#1c1b1a] truncate">
+          <p class="font-semibold text-heading truncate">
             {{ app.animalName }}
           </p>
           <p class="text-xs text-dark/60">
@@ -62,7 +56,7 @@ async function handleReject(app) {
         </div>
 
         <span
-          :class="STATUS_STYLES[app.status]"
+          :class="getAdoptionStatusClass(app.status)"
           class="text-xs font-semibold px-2.5 py-1 rounded-full shrink-0"
         >
           {{ app.statusLabel }}

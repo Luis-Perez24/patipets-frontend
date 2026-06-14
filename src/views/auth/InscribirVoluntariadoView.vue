@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import AppSpinner from '@/components/ui/AppSpinner.vue'
 import { useAuthStore } from '@/stores/auth'
 import { VolunteerRepository } from '@/infrastructure/repositories/VolunteerRepository'
 import { GetVolunteerOpportunitiesUseCase } from '@/application/use-cases/volunteer/GetVolunteerOpportunitiesUseCase'
@@ -85,7 +86,7 @@ function handleCancel() {
       </div>
 
       <div v-if="loading" class="flex items-center justify-center py-32">
-        <div class="w-8 h-8 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
+        <AppSpinner size="lg" />
       </div>
 
       <div v-else-if="error && !opportunity" class="text-center py-32">
@@ -93,18 +94,18 @@ function handleCancel() {
       </div>
 
       <template v-else-if="opportunity">
-        <h1 class="text-2xl font-bold text-[#1c1b1a] mb-2">{{ opportunity.title }}</h1>
+        <h1 class="text-2xl font-bold text-heading mb-2">{{ opportunity.title }}</h1>
         <p class="text-sm text-dark/60 mb-8">{{ opportunity.shelterName }} · {{ opportunity.formattedDate }}</p>
 
         <div v-if="submitting" class="flex items-center justify-center py-16">
           <div class="flex flex-col items-center gap-4">
-            <div class="w-10 h-10 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
+            <AppSpinner size="lg" />
             <p class="text-dark/70">Enviando postulación...</p>
           </div>
         </div>
 
-        <form v-else class="bg-white rounded-xl border border-[#e5e2df] p-6 md:p-8 flex flex-col gap-6" @submit.prevent="handleSubmit">
-          <p class="text-sm text-dark/80 leading-relaxed bg-[#f7f3f0] rounded-lg p-4">
+        <form v-else class="bg-white rounded-xl border border-muted p-6 md:p-8 flex flex-col gap-6" @submit.prevent="handleSubmit">
+          <p class="text-sm text-dark/80 leading-relaxed bg-card-bg rounded-lg p-4">
             {{ opportunity.description }}
           </p>
 
@@ -119,11 +120,11 @@ function handleCancel() {
                   'text-left p-3 rounded-lg border-2 transition-all',
                   helpType === t.key
                     ? 'border-olive bg-olive/5'
-                    : 'border-[#e5e2df] hover:border-olive/40',
+                    : 'border-muted hover:border-olive/40',
                 ]"
                 @click="helpType = t.key"
               >
-                <p class="font-semibold text-[#1c1b1a] text-sm">{{ t.label }}</p>
+                <p class="font-semibold text-heading text-sm">{{ t.label }}</p>
                 <p class="text-xs text-dark/60">{{ t.desc }}</p>
               </button>
             </div>
@@ -134,7 +135,7 @@ function handleCancel() {
             <input
               v-model="availability"
               placeholder="Ej: Fines de semana, martes y jueves en la tarde..."
-              class="w-full bg-[#e5e2df] rounded-md px-3 py-2.5 text-sm text-dark outline-none focus:ring-2 focus:ring-olive/40"
+               class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
             >
           </div>
 
@@ -144,14 +145,14 @@ function handleCancel() {
               v-model="message"
               rows="3"
               placeholder="Cuéntanos por qué te interesa ayudar..."
-              class="w-full bg-[#e5e2df] rounded-md px-3 py-2.5 text-sm text-dark outline-none resize-none focus:ring-2 focus:ring-olive/40"
+               class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow resize-none"
             />
           </div>
 
           <p v-if="error" class="text-red-600 text-sm">{{ error }}</p>
 
           <div class="flex gap-3 justify-end pt-2">
-            <button type="button" class="px-4 py-2 rounded-md text-sm font-medium text-dark bg-[#e5e2df] hover:bg-[#d6d2ce]" @click="handleCancel">
+            <button type="button" class="px-4 py-2 rounded-md text-sm font-medium text-dark bg-muted hover:bg-muted-hover" @click="handleCancel">
               Cancelar
             </button>
             <button type="submit" class="px-6 py-2 rounded-md text-sm font-medium text-white bg-olive hover:opacity-90">

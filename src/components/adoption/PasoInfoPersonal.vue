@@ -42,7 +42,7 @@ function handleCancel() {
 
 <template>
   <form class="flex flex-col gap-5" @submit.prevent="handleNext">
-    <h2 class="text-xl font-bold text-[#1c1b1a]">Información personal</h2>
+    <h2 class="text-xl font-bold text-heading">Información personal</h2>
 
     <div class="flex flex-col gap-2">
       <label class="text-sm font-medium text-dark">Nombre completo</label>
@@ -50,7 +50,7 @@ function handleCancel() {
         v-model="local.userName"
         type="text"
         readonly
-        class="w-full bg-[#e5e2df]/50 rounded-md px-4 py-3 text-dark/60 text-sm outline-none cursor-not-allowed"
+        class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow cursor-not-allowed"
       >
     </div>
 
@@ -60,7 +60,7 @@ function handleCancel() {
         v-model="local.email"
         type="email"
         readonly
-        class="w-full bg-[#e5e2df]/50 rounded-md px-4 py-3 text-dark/60 text-sm outline-none cursor-not-allowed"
+        class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow cursor-not-allowed"
       >
     </div>
 
@@ -70,7 +70,7 @@ function handleCancel() {
         v-model="local.phone"
         type="tel"
         placeholder="+56 9 1234 5678"
-        class="w-full bg-[#e5e2df] rounded-md px-4 py-3 text-dark placeholder-[#74786f] text-sm outline-none focus:ring-2 focus:ring-olive/40 transition-shadow"
+        class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
       >
     </div>
 
@@ -80,7 +80,7 @@ function handleCancel() {
         v-model="local.address"
         type="text"
         placeholder="Calle, número, comuna"
-        class="w-full bg-[#e5e2df] rounded-md px-4 py-3 text-dark placeholder-[#74786f] text-sm outline-none focus:ring-2 focus:ring-olive/40 transition-shadow"
+        class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
       >
     </div>
 
@@ -89,7 +89,7 @@ function handleCancel() {
       <div class="relative">
         <select
           v-model="local.region"
-          class="w-full appearance-none bg-[#e5e2df] rounded-md px-4 py-3 text-sm text-dark outline-none focus:ring-2 focus:ring-olive/40 transition-shadow cursor-pointer"
+          class="w-full appearance-none rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow cursor-pointer"
         >
           <option value="">Selecciona una región</option>
           <option value="Araucanía">Araucanía</option>
@@ -109,7 +109,7 @@ function handleCancel() {
     <div class="flex gap-3 justify-end pt-2">
       <button
         type="button"
-        class="px-5 py-2.5 rounded-md text-sm font-medium text-dark bg-[#e5e2df] hover:bg-[#d6d2ce] transition-colors"
+        class="px-5 py-2.5 rounded-md text-sm font-medium text-dark bg-muted hover:bg-muted-hover transition-colors"
         @click="handleCancel"
       >
         Cancelar

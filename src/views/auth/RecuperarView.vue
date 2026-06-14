@@ -32,9 +32,9 @@ async function handleSubmit() {
 <template>
   <main class="min-h-screen bg-cream font-jakarta flex items-center justify-center p-4">
     <div class="w-full max-w-[448px]">
-      <div class="bg-white border border-[#c4c8bd]/20 rounded-xl shadow-[0_8px_30px_#1c1b1a0a] p-8 md:p-12">
+      <div class="bg-white border border-border-subtle/20 rounded-xl shadow-modal p-8 md:p-12">
         <template v-if="!sent">
-          <h1 class="text-[#1c1b1a] text-2xl font-semibold">Recuperar contraseña</h1>
+          <h1 class="text-heading text-2xl font-semibold">Recuperar contraseña</h1>
           <p class="text-dark text-sm mt-2">Ingresa tu correo y te enviaremos un enlace para restablecer tu contraseña.</p>
 
           <form class="mt-6 flex flex-col gap-6" @submit.prevent="handleSubmit">
@@ -48,7 +48,7 @@ async function handleSubmit() {
                   v-model="email"
                   type="email"
                   placeholder="hola@ejemplo.com"
-                  class="w-full bg-[#e5e2df] rounded-md py-3.5 pl-10 pr-4 text-dark placeholder-[#74786f] text-base outline-none transition-shadow duration-200 focus:ring-2 focus:ring-olive/40"
+                  class="w-full rounded-md border border-muted bg-white py-2.5 pl-10 pr-4 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
                 >
               </div>
             </div>
@@ -82,7 +82,7 @@ async function handleSubmit() {
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <h2 class="text-[#1c1b1a] text-xl font-semibold">Revisa tu correo</h2>
+            <h2 class="text-heading text-xl font-semibold">Revisa tu correo</h2>
             <p class="text-dark text-sm mt-2 max-w-xs">
               Si el correo está registrado, recibirás un enlace para restablecer tu contraseña.
             </p>

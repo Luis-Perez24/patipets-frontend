@@ -28,7 +28,7 @@ const HELP_LABELS = {
 <template>
   <div class="flex flex-col gap-6">
     <div class="flex items-center justify-between">
-      <h2 class="text-xl font-bold text-[#1c1b1a]">Convocatorias ({{ opportunities.length }})</h2>
+      <h2 class="text-xl font-bold text-heading">Convocatorias ({{ opportunities.length }})</h2>
       <button
         class="bg-olive text-white text-sm font-medium px-4 py-2 rounded-md hover:opacity-90 transition-opacity flex items-center gap-1.5"
         @click="showForm = true"
@@ -40,7 +40,7 @@ const HELP_LABELS = {
       </button>
     </div>
 
-    <div v-if="opportunities.length === 0" class="bg-white rounded-xl border border-[#e5e2df] p-8 text-center">
+    <div v-if="opportunities.length === 0" class="bg-white rounded-xl border border-muted p-8 text-center">
       <p class="text-dark/60">No hay convocatorias publicadas.</p>
     </div>
 
@@ -48,7 +48,7 @@ const HELP_LABELS = {
       <div
         v-for="opp in opportunities"
         :key="opp.id"
-        class="bg-white rounded-xl border border-[#e5e2df] p-4 flex items-center gap-4"
+        class="bg-white rounded-xl border border-muted p-4 flex items-center gap-4"
       >
         <div class="w-10 h-10 rounded-full bg-olive/15 flex items-center justify-center shrink-0">
           <svg class="w-5 h-5 text-olive" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
@@ -57,7 +57,7 @@ const HELP_LABELS = {
         </div>
 
         <div class="flex-1 min-w-0">
-          <p class="font-semibold text-[#1c1b1a] truncate">{{ opp.title }}</p>
+          <p class="font-semibold text-heading truncate">{{ opp.title }}</p>
           <p class="text-xs text-dark/60">
             {{ HELP_LABELS[opp.helpType] || opp.helpType }} · {{ opp.formattedDate }}
           </p>

@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import AppSpinner from '@/components/ui/AppSpinner.vue'
 import { useAuthStore } from '@/stores/auth'
 import { ShelterRepository } from '@/infrastructure/repositories/ShelterRepository'
 import { RequestShelterUseCase } from '@/application/use-cases/shelter/RequestShelterUseCase'
@@ -60,7 +61,7 @@ async function onSubmit() {
         Volver al perfil
       </router-link>
 
-      <div class="bg-white rounded-xl border border-[#e5e2df] shadow-[0_8px_30px_#1c1b1a0a] p-8">
+      <div class="bg-white rounded-xl border border-muted shadow-modal p-8">
         <div class="flex items-center gap-3 mb-6">
           <div class="w-10 h-10 rounded-full bg-olive/15 flex items-center justify-center shrink-0">
             <svg class="w-5 h-5 text-olive" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
@@ -68,7 +69,7 @@ async function onSubmit() {
             </svg>
           </div>
           <div>
-            <h1 class="text-xl font-bold text-[#1c1b1a]">Solicitar registro de refugio</h1>
+            <h1 class="text-xl font-bold text-heading">Solicitar registro de refugio</h1>
             <p class="text-sm text-dark/60">Completa el formulario para solicitar una cuenta oficial en PatiPets</p>
           </div>
         </div>
@@ -79,40 +80,40 @@ async function onSubmit() {
 
         <form @submit.prevent="onSubmit" class="space-y-5">
           <div>
-            <label class="block text-sm font-semibold text-[#1c1b1a] mb-1">Nombre del refugio</label>
+            <label class="block text-sm font-semibold text-heading mb-1">Nombre del refugio</label>
             <input
               v-model="form.nombre"
               type="text"
               placeholder="Ej: Patita Feliz"
-              class="w-full rounded-md border border-[#e5e2df] bg-white px-4 py-2.5 text-sm text-[#1c1b1a] placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+              class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
             />
           </div>
 
           <div>
-            <label class="block text-sm font-semibold text-[#1c1b1a] mb-1">Descripción</label>
+            <label class="block text-sm font-semibold text-heading mb-1">Descripción</label>
             <textarea
               v-model="form.descripcion"
               rows="3"
               placeholder="Cuéntanos sobre la misión de tu refugio..."
-              class="w-full rounded-md border border-[#e5e2df] bg-white px-4 py-2.5 text-sm text-[#1c1b1a] placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow resize-none"
+              class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow resize-none"
             />
           </div>
 
           <div>
-            <label class="block text-sm font-semibold text-[#1c1b1a] mb-1">Dirección</label>
+            <label class="block text-sm font-semibold text-heading mb-1">Dirección</label>
             <input
               v-model="form.direccion"
               type="text"
               placeholder="Ej: Av. Alemania 123, Temuco"
-              class="w-full rounded-md border border-[#e5e2df] bg-white px-4 py-2.5 text-sm text-[#1c1b1a] placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+              class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
             />
           </div>
 
           <div>
-            <label class="block text-sm font-semibold text-[#1c1b1a] mb-1">Región</label>
+            <label class="block text-sm font-semibold text-heading mb-1">Región</label>
             <select
               v-model="form.region"
-              class="w-full rounded-md border border-[#e5e2df] bg-white px-4 py-2.5 text-sm text-[#1c1b1a] focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+              class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none"
             >
               <option value="" disabled>Selecciona una región</option>
               <option v-for="r in REGIONS" :key="r" :value="r">{{ r }}</option>
@@ -120,13 +121,13 @@ async function onSubmit() {
           </div>
 
           <div>
-            <label class="block text-sm font-semibold text-[#1c1b1a] mb-1">Capacidad de animales</label>
+            <label class="block text-sm font-semibold text-heading mb-1">Capacidad de animales</label>
             <input
               v-model="form.capacidad"
               type="number"
               min="1"
               placeholder="Ej: 50"
-              class="w-full rounded-md border border-[#e5e2df] bg-white px-4 py-2.5 text-sm text-[#1c1b1a] placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+              class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
             />
           </div>
 
@@ -136,7 +137,7 @@ async function onSubmit() {
               :disabled="submitting"
               class="bg-olive text-white font-medium text-sm rounded-md px-6 py-2.5 hover:opacity-90 transition-opacity disabled:opacity-50"
             >
-              <span v-if="submitting" class="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2 align-middle" />
+              <AppSpinner v-if="submitting" size="sm" class="mr-2" />
               {{ submitting ? 'Enviando...' : 'Enviar solicitud' }}
             </button>
             <router-link

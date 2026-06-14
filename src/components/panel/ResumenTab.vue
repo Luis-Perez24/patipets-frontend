@@ -5,14 +5,14 @@ defineProps({
   applications: { type: Array, default: () => [] },
 })
 
-const STATS_CARD = 'bg-white rounded-xl border border-[#e5e2df] p-5 flex flex-col gap-1'
-const STATS_VAL = 'text-3xl font-bold text-[#1c1b1a]'
+const STATS_CARD = 'bg-white rounded-xl border border-muted p-5 flex flex-col gap-1'
+const STATS_VAL = 'text-3xl font-bold text-heading'
 const STATS_LBL = 'text-xs text-dark/60 font-medium uppercase tracking-wide'
 </script>
 
 <template>
   <div class="flex flex-col gap-6">
-    <h2 class="text-xl font-bold text-[#1c1b1a]">Resumen</h2>
+    <h2 class="text-xl font-bold text-heading">Resumen</h2>
 
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
       <div :class="STATS_CARD">
@@ -33,8 +33,8 @@ const STATS_LBL = 'text-xs text-dark/60 font-medium uppercase tracking-wide'
       </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-[#e5e2df] p-5">
-      <h3 class="text-sm font-bold text-[#1c1b1a] mb-3">Actividad reciente</h3>
+    <div class="bg-white rounded-xl border border-muted p-5">
+      <h3 class="text-sm font-bold text-heading mb-3">Actividad reciente</h3>
       <div v-if="animals.length === 0 && applications.length === 0" class="text-sm text-dark/60 py-4 text-center">
         No hay actividad registrada aún.
       </div>

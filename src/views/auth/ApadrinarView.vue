@@ -94,7 +94,7 @@ function handleCancel() {
           </router-link>
         </div>
 
-        <h1 class="text-2xl font-bold text-[#1c1b1a] mb-8">Apadrinar a {{ animal.name }}</h1>
+        <h1 class="text-2xl font-bold text-heading mb-8">Apadrinar a {{ animal.name }}</h1>
 
         <div v-if="submitting" class="flex items-center justify-center py-16">
           <div class="flex flex-col items-center gap-4">
@@ -105,9 +105,9 @@ function handleCancel() {
 
         <template v-else>
           <div class="grid lg:grid-cols-3 gap-8 items-start">
-            <div class="lg:col-span-2 bg-white rounded-xl border border-[#e5e2df] p-6 md:p-8 flex flex-col gap-6">
+            <div class="lg:col-span-2 bg-white rounded-xl border border-muted p-6 md:p-8 flex flex-col gap-6">
               <div>
-                <h2 class="text-lg font-bold text-[#1c1b1a] mb-4">Tipo de apoyo</h2>
+                <h2 class="text-lg font-bold text-heading mb-4">Tipo de apoyo</h2>
                 <div class="grid sm:grid-cols-2 gap-3">
                   <button
                     v-for="t in SUPPORT_TYPES"
@@ -117,11 +117,11 @@ function handleCancel() {
                       'text-left p-4 rounded-xl border-2 transition-all',
                       supportType === t.key
                         ? 'border-olive bg-olive/5'
-                        : 'border-[#e5e2df] hover:border-olive/40',
+                        : 'border-muted hover:border-olive/40',
                     ]"
                     @click="supportType = t.key"
                   >
-                    <p class="font-semibold text-[#1c1b1a] text-sm">{{ t.label }}</p>
+                    <p class="font-semibold text-heading text-sm">{{ t.label }}</p>
                     <p class="text-xs text-dark/60 mt-0.5">{{ t.desc }}</p>
                   </button>
                 </div>
@@ -133,12 +133,12 @@ function handleCancel() {
                   v-model="commitment"
                   rows="4"
                   placeholder="Ej: Me comprometo a visitar a Luna una vez por semana y llevarle alimento..."
-                  class="w-full bg-[#e5e2df] rounded-md px-3 py-2.5 text-sm text-dark outline-none resize-none focus:ring-2 focus:ring-olive/40"
+                  class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow resize-none"
                 />
               </div>
 
               <label class="flex items-start gap-3 cursor-pointer">
-                <input v-model="accepted" type="checkbox" class="mt-0.5 w-5 h-5 border border-[#c4c8bd] rounded text-olive accent-olive shrink-0">
+                <input v-model="accepted" type="checkbox" class="mt-0.5 w-5 h-5 border border-border-subtle rounded text-olive accent-olive shrink-0">
                 <span class="text-sm text-dark leading-relaxed">
                   Confirmo mi compromiso de apoyo periódico y acepto que el refugio se comunique conmigo para coordinar.
                 </span>
@@ -148,7 +148,7 @@ function handleCancel() {
 
               <div class="flex gap-3 justify-end pt-2">
                 <button
-                  class="px-4 py-2 rounded-md text-sm font-medium text-dark bg-[#e5e2df] hover:bg-[#d6d2ce]"
+                  class="px-4 py-2 rounded-md text-sm font-medium text-dark bg-muted hover:bg-muted-hover"
                   @click="handleCancel"
                 >
                   Cancelar

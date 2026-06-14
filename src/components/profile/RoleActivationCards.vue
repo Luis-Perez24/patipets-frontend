@@ -10,7 +10,7 @@ const ROLES = [
     title: 'Conviértete en Voluntario',
     description: 'Ofrece tu tiempo y habilidades para ayudar a los refugios con tareas diarias, eventos y cuidado animal.',
     buttonLabel: 'Postular Ahora',
-    buttonClass: 'bg-[#e5e2df] text-olive hover:bg-[#d6d2ce]',
+    buttonClass: 'bg-muted text-olive hover:bg-muted-hover',
     overlayClass: 'bg-olive/5',
     icon: 'hand',
   },
@@ -19,8 +19,8 @@ const ROLES = [
     title: 'Conviértete en Padrino',
     description: 'Brinda apoyo para atención médica, alimentación y proyectos específicos del refugio.',
     buttonLabel: 'Explorar Apadrinamiento',
-    buttonClass: 'bg-[#e5e2df] text-[#8e4e14] hover:bg-[#d6d2ce]',
-    overlayClass: 'bg-[#8e4e14]/5',
+    buttonClass: 'bg-muted text-brown hover:bg-muted-hover',
+    overlayClass: 'bg-brown/5',
     icon: 'heart',
   },
   {
@@ -38,7 +38,7 @@ const ROLES = [
 
 <template>
   <div>
-    <h3 class="text-lg font-bold text-[#1c1b1a] mb-6">Aumenta tu Impacto</h3>
+    <h3 class="text-lg font-bold text-heading mb-6">Aumenta tu Impacto</h3>
     <div class="grid grid-cols-2 gap-6">
       <template v-for="role in ROLES" :key="role.key">
         <div
@@ -54,10 +54,10 @@ const ROLES = [
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.05 4.575a1.575 1.575 0 10-3.15 0v3m3.15-3l-2.14 1.444a.63.63 0 00.213 1.105l1.857.647M10.05 4.575L14.7 7.808M11.145 6.95l2.545 1.857 2.35-.016a1.575 1.575 0 00-.593-3.075 1.575 1.575 0 00-1.54 1.587v2.383" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75l-.758 5.35a2 2 0 01-1.97 1.65H5.496a2 2 0 01-1.96-1.63L3.75 10.5l1.5-2.25h12l1.5 2.25v2.25l-1.5 2.25H12" />
             </svg>
-            <svg v-else-if="role.icon === 'heart'" class="w-6 h-6 text-[#8e4e14]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <svg v-else-if="role.icon === 'heart'" class="w-6 h-6 text-brown" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
             </svg>
-            <h4 class="text-base font-bold text-[#1c1b1a]">{{ role.title }}</h4>
+            <h4 class="text-base font-bold text-heading">{{ role.title }}</h4>
             <p class="text-sm text-dark leading-relaxed flex-1">{{ role.description }}</p>
             <button
               @click="emit('activate', role.key)"
@@ -79,7 +79,7 @@ const ROLES = [
             </svg>
           </div>
           <div class="flex-1 flex flex-col gap-2">
-            <h4 class="text-base font-bold text-[#1c1b1a]">Registrar un Refugio</h4>
+            <h4 class="text-base font-bold text-heading">Registrar un Refugio</h4>
             <p class="text-sm text-dark">¿Eres administrador de un refugio? Solicita una cuenta oficial para gestionar tu santuario en PatiPets.</p>
           </div>
           <button

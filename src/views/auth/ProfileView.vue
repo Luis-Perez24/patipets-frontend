@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import AppSpinner from '@/components/ui/AppSpinner.vue'
 import { useAuthStore } from '@/stores/auth'
 import { ProfileRepository } from '@/infrastructure/repositories/ProfileRepository'
 import { GetProfileUseCase } from '@/application/use-cases/profile/GetProfileUseCase'
@@ -48,7 +49,7 @@ function onRequestShelter() {
   <main class="min-h-screen bg-cream font-jakarta">
     <div class="max-w-5xl mx-auto px-4 md:px-8 py-8 lg:py-12">
       <div v-if="loading" class="flex items-center justify-center py-32">
-        <div class="w-8 h-8 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
+        <AppSpinner size="lg" />
       </div>
 
       <template v-else-if="profile">
@@ -60,15 +61,15 @@ function onRequestShelter() {
           <div class="lg:col-span-2 flex flex-col gap-8">
             <router-link
               to="/perfil/editar"
-              class="flex items-center gap-3 bg-white rounded-xl border border-[#e5e2df] p-4 hover:shadow-md transition-shadow"
+              class="flex items-center gap-3 bg-white rounded-xl border border-muted p-4 hover:shadow-md transition-shadow"
             >
-              <div class="w-10 h-10 rounded-full bg-[#e5e2df] flex items-center justify-center shrink-0">
+              <div class="w-10 h-10 rounded-full bg-muted flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5 text-dark/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
                 </svg>
               </div>
               <div class="flex-1">
-                <p class="font-semibold text-[#1c1b1a] text-sm">Editar perfil</p>
+                <p class="font-semibold text-heading text-sm">Editar perfil</p>
                 <p class="text-xs text-dark/50">Actualiza tu información personal y contraseña</p>
               </div>
               <svg class="w-4 h-4 text-dark/30 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -87,7 +88,7 @@ function onRequestShelter() {
         <router-link
           v-if="profile.shelterId"
           :to="`/panel-refugio/${profile.shelterId}`"
-          class="mt-8 block bg-white rounded-xl border border-[#e5e2df] p-5 hover:shadow-md transition-shadow"
+          class="mt-8 block bg-white rounded-xl border border-muted p-5 hover:shadow-md transition-shadow"
         >
           <div class="flex items-center gap-4">
             <div class="w-12 h-12 rounded-full bg-olive/15 flex items-center justify-center shrink-0">
@@ -96,7 +97,7 @@ function onRequestShelter() {
               </svg>
             </div>
             <div class="flex-1">
-              <h4 class="font-bold text-[#1c1b1a]">Panel de tu Refugio</h4>
+              <h4 class="font-bold text-heading">Panel de tu Refugio</h4>
               <p class="text-sm text-dark/60">Administra animales, revisa postulaciones y gestiona tu refugio.</p>
             </div>
             <svg class="w-5 h-5 text-dark/40 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

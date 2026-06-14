@@ -124,7 +124,7 @@ async function handleSubmit(agreementData) {
         </div>
 
         <div class="grid lg:grid-cols-3 gap-8 items-start">
-          <div class="lg:col-span-2 bg-white rounded-xl border border-[#e5e2df] p-6 md:p-8">
+          <div class="lg:col-span-2 bg-white rounded-xl border border-muted p-6 md:p-8">
             <div v-if="submitting" class="flex flex-col items-center justify-center py-16 gap-4">
               <div class="w-10 h-10 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
               <p class="text-dark/70">Enviando solicitud...</p>

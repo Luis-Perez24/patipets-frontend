@@ -64,14 +64,14 @@ async function handleSubmit() {
 <template>
   <main class="min-h-screen bg-cream font-jakarta flex items-center justify-center p-4 md:p-6 overflow-hidden relative">
     <div
-      class="absolute top-[272px] -left-12 w-48 h-48 bg-[#d2eac5] rounded-full blur-[40px] opacity-30 hidden md:block"
+      class="absolute top-[272px] -left-12 w-48 h-48 bg-green-light rounded-full blur-[40px] opacity-30 hidden md:block"
     />
     <div
-      class="absolute bottom-8 right-8 w-32 h-32 bg-[#ffdcc4] rounded-full blur-[32px] opacity-40 hidden md:block"
+      class="absolute bottom-8 right-8 w-32 h-32 bg-peach rounded-full blur-[32px] opacity-40 hidden md:block"
     />
 
     <div
-      class="w-full max-w-[1152px] bg-[#f7f3f0] rounded-[32px] shadow-[0_1px_2px_#0000000d] grid md:grid-cols-2 overflow-hidden relative z-10"
+      class="w-full max-w-[1152px] bg-card-bg rounded-[32px] shadow-card grid md:grid-cols-2 overflow-hidden relative z-10"
     >
       <div
         class="hidden md:block relative h-[918px] bg-cover bg-center"
@@ -100,7 +100,7 @@ async function handleSubmit() {
       <div class="bg-white p-8 md:p-12 flex flex-col justify-center">
         <div class="w-full max-w-[448px] mx-auto">
           <header class="flex flex-col gap-2">
-            <h1 class="text-[#1c1b1a] text-2xl font-semibold">
+            <h1 class="text-heading text-2xl font-semibold">
               Únete a PatiPets
             </h1>
             <p class="text-dark text-sm">
@@ -124,7 +124,7 @@ async function handleSubmit() {
                   v-model="name"
                   type="text"
                   placeholder="Tu nombre"
-                  class="w-full bg-[#e5e2df] rounded-md py-3.5 pl-10 pr-4 text-dark placeholder-[#74786f] text-base outline-none transition-shadow duration-200 focus:ring-2 focus:ring-olive/40"
+                  class="w-full rounded-md border border-muted bg-white py-2.5 pl-10 pr-4 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
                 >
               </div>
             </div>
@@ -145,7 +145,7 @@ async function handleSubmit() {
                   v-model="email"
                   type="email"
                   placeholder="hola@ejemplo.com"
-                  class="w-full bg-[#e5e2df] rounded-md py-3.5 pl-10 pr-4 text-dark placeholder-[#74786f] text-base outline-none transition-shadow duration-200 focus:ring-2 focus:ring-olive/40"
+                  class="w-full rounded-md border border-muted bg-white py-2.5 pl-10 pr-4 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
                 >
               </div>
             </div>
@@ -166,7 +166,7 @@ async function handleSubmit() {
                     v-model="password"
                     type="password"
                     placeholder="••••••••"
-                    class="w-full bg-[#e5e2df] rounded-md py-3.5 pl-10 pr-4 text-dark placeholder-[#74786f] text-base outline-none transition-shadow duration-200 focus:ring-2 focus:ring-olive/40"
+                    class="w-full rounded-md border border-muted bg-white py-2.5 pl-10 pr-4 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
                   >
                 </div>
               </div>
@@ -186,7 +186,7 @@ async function handleSubmit() {
                     v-model="confirmPassword"
                     type="password"
                     placeholder="••••••••"
-                    class="w-full bg-[#e5e2df] rounded-md py-3.5 pl-10 pr-4 text-dark placeholder-[#74786f] text-base outline-none transition-shadow duration-200 focus:ring-2 focus:ring-olive/40"
+                    class="w-full rounded-md border border-muted bg-white py-2.5 pl-10 pr-4 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
                   >
                 </div>
               </div>
@@ -196,7 +196,7 @@ async function handleSubmit() {
               <input
                 v-model="acceptTerms"
                 type="checkbox"
-                class="mt-0.5 w-5 h-5 border border-[#c4c8bd] rounded-[4px] text-olive accent-olive shrink-0"
+                class="mt-0.5 w-5 h-5 border border-border-subtle rounded-[4px] text-olive accent-olive shrink-0"
               >
               <p class="text-sm leading-[17.5px]">
                 <span class="text-dark">Acepto los </span>

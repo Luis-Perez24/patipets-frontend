@@ -59,7 +59,7 @@ onMounted(load)
 <template>
   <div class="flex flex-col gap-6">
     <div class="flex items-center justify-between">
-      <h2 class="text-xl font-bold text-[#1c1b1a]">Solicitudes pendientes ({{ requests.length }})</h2>
+      <h2 class="text-xl font-bold text-heading">Solicitudes pendientes ({{ requests.length }})</h2>
       <button
         class="text-sm text-olive font-medium hover:underline"
         @click="load"
@@ -72,7 +72,7 @@ onMounted(load)
       <div class="w-8 h-8 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
     </div>
 
-    <div v-else-if="requests.length === 0" class="bg-white rounded-xl border border-[#e5e2df] p-8 text-center">
+    <div v-else-if="requests.length === 0" class="bg-white rounded-xl border border-muted p-8 text-center">
       <p class="text-dark/60">No hay solicitudes pendientes.</p>
     </div>
 
@@ -80,7 +80,7 @@ onMounted(load)
       <div
         v-for="req in requests"
         :key="req.id"
-        class="bg-white rounded-xl border border-[#e5e2df] p-5"
+        class="bg-white rounded-xl border border-muted p-5"
       >
         <div class="flex items-start gap-4">
           <div class="w-12 h-12 rounded-full bg-olive/15 flex items-center justify-center shrink-0">
@@ -89,7 +89,7 @@ onMounted(load)
 
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-3 flex-wrap">
-              <h3 class="font-bold text-[#1c1b1a]">{{ req.nombre }}</h3>
+              <h3 class="font-bold text-heading">{{ req.nombre }}</h3>
               <span class="bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-1 rounded-full">
                 Pendiente
               </span>

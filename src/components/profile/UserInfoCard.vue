@@ -5,7 +5,7 @@ defineProps({
 </script>
 
 <template>
-  <div class="bg-[#f7f3f0] rounded-xl p-6 flex flex-col items-center gap-4">
+  <div class="bg-card-bg rounded-xl p-6 flex flex-col items-center gap-4">
     <div class="w-[130px] h-[152px] flex items-center justify-center">
       <div class="w-24 h-24 rounded-full bg-olive/20 flex items-center justify-center">
         <span v-if="!profile.avatar" class="text-3xl font-bold text-olive">{{ profile.initials }}</span>
@@ -13,7 +13,7 @@ defineProps({
       </div>
     </div>
 
-    <h2 class="text-xl font-bold text-[#1c1b1a] text-center">{{ profile.name }}</h2>
+    <h2 class="text-xl font-bold text-heading text-center">{{ profile.name }}</h2>
 
     <div class="flex items-center gap-1.5">
       <svg class="w-3 h-3 text-dark/50 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

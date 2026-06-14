@@ -13,7 +13,7 @@ function goToCatalog() {
 </script>
 
 <template>
-  <div class="bg-white rounded-2xl shadow-sm border border-[#e5e2df] overflow-hidden flex flex-col hover:shadow-md transition-shadow">
+  <div class="bg-white rounded-2xl shadow-sm border border-muted overflow-hidden flex flex-col hover:shadow-md transition-shadow">
     <div class="h-36 bg-gradient-to-br from-olive/20 to-olive/5 flex items-center justify-center relative">
       <span class="text-olive/30 text-6xl font-bold">{{ shelter.initial }}</span>
       <div class="absolute top-3 right-3 bg-olive text-white text-xs font-semibold px-2.5 py-1 rounded-full">
@@ -23,13 +23,13 @@ function goToCatalog() {
 
     <div class="p-5 flex flex-col gap-4 flex-1">
       <div>
-        <h3 class="text-lg font-bold text-[#1c1b1a]">{{ shelter.name }}</h3>
+        <h3 class="text-lg font-bold text-heading">{{ shelter.name }}</h3>
         <p class="text-sm text-dark/70 mt-0.5">{{ shelter.location }}, {{ shelter.region }}</p>
       </div>
 
       <p class="text-sm text-dark/80 leading-relaxed line-clamp-3">{{ shelter.description }}</p>
 
-      <div class="h-px bg-[#e5e2df]" />
+      <div class="h-px bg-muted" />
 
       <div class="flex flex-col gap-2.5">
         <div class="flex items-center gap-2.5 text-sm text-dark">

@@ -23,7 +23,7 @@ const error = ref('')
 
 const RADIO_CLASS = (val, current) => [
   'px-4 py-2 rounded-full text-sm font-medium transition-colors cursor-pointer',
-  val === current ? 'bg-olive text-white' : 'bg-[#e5e2df] text-dark hover:bg-[#d6d2ce]',
+  val === current ? 'bg-olive text-white' : 'bg-muted text-dark hover:bg-muted-hover',
 ].join(' ')
 
 function handleNext() {
@@ -42,7 +42,7 @@ function handleNext() {
 
 <template>
   <form class="flex flex-col gap-5" @submit.prevent="handleNext">
-    <h2 class="text-xl font-bold text-[#1c1b1a]">Estilo de vida</h2>
+    <h2 class="text-xl font-bold text-heading">Estilo de vida</h2>
 
     <div>
       <p class="text-sm font-medium text-dark mb-2">Tipo de vivienda <span class="text-red-500">*</span></p>
@@ -75,7 +75,7 @@ function handleNext() {
         v-model="local.childrenAges"
         type="text"
         placeholder="Edades de los niños"
-        class="mt-2 w-full bg-[#e5e2df] rounded-md px-4 py-2.5 text-dark placeholder-[#74786f] text-sm outline-none focus:ring-2 focus:ring-olive/40 transition-shadow"
+        class="mt-2 w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
       >
     </div>
 
@@ -90,7 +90,7 @@ function handleNext() {
         v-model="local.otherPetsDetail"
         type="text"
         placeholder="¿Qué mascotas?"
-        class="mt-2 w-full bg-[#e5e2df] rounded-md px-4 py-2.5 text-dark placeholder-[#74786f] text-sm outline-none focus:ring-2 focus:ring-olive/40 transition-shadow"
+        class="mt-2 w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
       >
     </div>
 
@@ -123,7 +123,7 @@ function handleNext() {
     <div class="flex gap-3 justify-end pt-2">
       <button
         type="button"
-        class="px-5 py-2.5 rounded-md text-sm font-medium text-dark bg-[#e5e2df] hover:bg-[#d6d2ce] transition-colors"
+        class="px-5 py-2.5 rounded-md text-sm font-medium text-dark bg-muted hover:bg-muted-hover transition-colors"
         @click="emit('prev')"
       >
         Anterior

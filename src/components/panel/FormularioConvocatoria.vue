@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue'
 import { VolunteerRepository } from '@/infrastructure/repositories/VolunteerRepository'
 import { CreateVolunteerOpportunityUseCase } from '@/application/use-cases/volunteer/CreateVolunteerOpportunityUseCase'
+import AppSpinner from '@/components/ui/AppSpinner.vue'
 
 const props = defineProps({
   show: { type: Boolean, default: false },
@@ -74,7 +75,7 @@ function handleClose() {
 
 const RADIO = (val, cur) => [
   'px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer',
-  val === cur ? 'bg-olive text-white' : 'bg-[#e5e2df] text-dark hover:bg-[#d6d2ce]',
+  val === cur ? 'bg-olive text-white' : 'bg-muted text-dark hover:bg-muted-hover',
 ].join(' ')
 </script>
 
@@ -87,7 +88,7 @@ const RADIO = (val, cur) => [
     >
       <div class="bg-white rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl">
         <div class="flex items-center justify-between p-6 pb-0">
-          <h3 class="text-lg font-bold text-[#1c1b1a]">Nueva convocatoria</h3>
+          <h3 class="text-lg font-bold text-heading">Nueva convocatoria</h3>
           <button @click="handleClose" class="text-dark/50 hover:text-dark">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -98,12 +99,12 @@ const RADIO = (val, cur) => [
         <form class="p-6 flex flex-col gap-4" @submit.prevent="handleSubmit">
           <div class="flex flex-col gap-1.5">
             <label class="text-xs font-semibold text-dark">Título <span class="text-red-500">*</span></label>
-            <input v-model="local.title" class="w-full bg-[#e5e2df] rounded-md px-3 py-2.5 text-sm text-dark outline-none focus:ring-2 focus:ring-olive/40" placeholder="Ej: Paseos de perros">
+            <input v-model="local.title" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow" placeholder="Ej: Paseos de perros">
           </div>
 
           <div class="flex flex-col gap-1.5">
             <label class="text-xs font-semibold text-dark">Descripción</label>
-            <textarea v-model="local.description" rows="3" class="w-full bg-[#e5e2df] rounded-md px-3 py-2.5 text-sm text-dark outline-none resize-none focus:ring-2 focus:ring-olive/40" placeholder="Describe las actividades que realizarán los voluntarios..." />
+            <textarea v-model="local.description" rows="3" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow resize-none" placeholder="Describe las actividades que realizarán los voluntarios..." />
           </div>
 
           <div class="flex flex-col gap-1.5">
@@ -123,25 +124,22 @@ const RADIO = (val, cur) => [
 
           <div class="flex flex-col gap-1.5">
             <label class="text-xs font-semibold text-dark">Fecha <span class="text-red-500">*</span></label>
-            <input v-model="local.date" type="date" class="w-full bg-[#e5e2df] rounded-md px-3 py-2.5 text-sm text-dark outline-none focus:ring-2 focus:ring-olive/40">
+            <input v-model="local.date" type="date" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow">
           </div>
 
           <div class="flex flex-col gap-1.5">
             <label class="text-xs font-semibold text-dark">Perfil requerido</label>
-            <input v-model="local.requiredProfile" class="w-full bg-[#e5e2df] rounded-md px-3 py-2.5 text-sm text-dark outline-none focus:ring-2 focus:ring-olive/40" placeholder="Ej: Mayor de 18 años, disponible 2h por la mañana">
+            <input v-model="local.requiredProfile" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow" placeholder="Ej: Mayor de 18 años, disponible 2h por la mañana">
           </div>
 
           <p v-if="error" class="text-red-600 text-sm">{{ error }}</p>
 
           <div class="flex gap-3 justify-end pt-2">
-            <button type="button" class="px-4 py-2 rounded-md text-sm font-medium text-dark bg-[#e5e2df] hover:bg-[#d6d2ce]" @click="handleClose">
+            <button type="button" class="px-4 py-2 rounded-md text-sm font-medium text-dark bg-muted hover:bg-muted-hover" @click="handleClose">
               Cancelar
             </button>
             <button type="submit" :disabled="loading" class="px-4 py-2 rounded-md text-sm font-medium text-white bg-olive hover:opacity-90 disabled:opacity-60 flex items-center gap-2">
-              <svg v-if="loading" class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-              </svg>
+              <AppSpinner v-if="loading" size="sm" />
               Publicar convocatoria
             </button>
           </div>

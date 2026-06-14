@@ -47,7 +47,7 @@ function goToInscribirse(opp) {
         <div class="w-8 h-8 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
       </div>
 
-      <div v-else-if="opportunities.length === 0" class="bg-white rounded-xl border border-[#e5e2df] p-8 text-center">
+      <div v-else-if="opportunities.length === 0" class="bg-white rounded-xl border border-muted p-8 text-center">
         <p class="text-dark/60">No hay convocatorias abiertas por ahora.</p>
       </div>
 
@@ -55,7 +55,7 @@ function goToInscribirse(opp) {
         <div
           v-for="opp in opportunities"
           :key="opp.id"
-          class="bg-white rounded-xl border border-[#e5e2df] p-5 flex flex-col gap-4 hover:shadow-md transition-shadow"
+          class="bg-white rounded-xl border border-muted p-5 flex flex-col gap-4 hover:shadow-md transition-shadow"
         >
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-full bg-olive/15 flex items-center justify-center shrink-0">
@@ -64,7 +64,7 @@ function goToInscribirse(opp) {
               </svg>
             </div>
             <div>
-              <h3 class="font-bold text-[#1c1b1a] text-sm">{{ opp.title }}</h3>
+              <h3 class="font-bold text-heading text-sm">{{ opp.title }}</h3>
               <p class="text-xs text-dark/60">{{ opp.shelterName }}, {{ opp.shelterLocation }}</p>
             </div>
           </div>
@@ -72,7 +72,7 @@ function goToInscribirse(opp) {
           <p class="text-sm text-dark/80 leading-relaxed line-clamp-2">{{ opp.description }}</p>
 
           <div class="flex flex-wrap gap-2">
-            <span class="bg-[#e5e2df] text-dark text-xs font-medium px-2.5 py-1 rounded-full">
+            <span class="bg-muted text-dark text-xs font-medium px-2.5 py-1 rounded-full">
               {{ opp.helpTypeLabel }}
             </span>
             <span class="bg-olive/10 text-olive text-xs font-medium px-2.5 py-1 rounded-full">

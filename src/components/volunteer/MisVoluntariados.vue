@@ -2,6 +2,8 @@
 import { ref, onMounted } from 'vue'
 import { VolunteerRepository } from '@/infrastructure/repositories/VolunteerRepository'
 import { GetMyVolunteerApplicationsUseCase } from '@/application/use-cases/volunteer/GetMyVolunteerApplicationsUseCase'
+import { getVolunteerStatusClass } from '@/utils/statusStyles'
+import AppSpinner from '@/components/ui/AppSpinner.vue'
 
 const props = defineProps({
   userId: { type: String, required: true },
@@ -24,21 +26,21 @@ onMounted(async () => {
 })
 
 const STATUS_STYLES = {
-  pendiente: 'bg-amber-100 text-amber-700',
-  aceptada: 'bg-green-100 text-green-700',
-  rechazada: 'bg-red-100 text-red-700',
+  pendiente: getVolunteerStatusClass('pendiente'),
+  aceptada: getVolunteerStatusClass('aceptada'),
+  rechazada: getVolunteerStatusClass('rechazada'),
 }
 </script>
 
 <template>
   <div>
-    <h3 class="text-lg font-bold text-[#1c1b1a] mb-4">Mis Voluntariados</h3>
+    <h3 class="text-lg font-bold text-heading mb-4">Mis Voluntariados</h3>
 
     <div v-if="loading" class="flex items-center justify-center py-8">
-      <div class="w-6 h-6 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
+      <AppSpinner size="md" />
     </div>
 
-    <div v-else-if="applications.length === 0" class="bg-white rounded-xl border border-[#e5e2df] p-6 text-center">
+    <div v-else-if="applications.length === 0" class="bg-white rounded-xl border border-muted p-6 text-center">
       <p class="text-sm text-dark/60">Aún no te has inscrito en ninguna convocatoria.</p>
       <router-link to="/voluntariado" class="inline-block mt-3 text-sm text-olive font-medium hover:opacity-80">
         Explorar convocatorias
@@ -49,7 +51,7 @@ const STATUS_STYLES = {
       <div
         v-for="app in applications"
         :key="app.id"
-        class="bg-white rounded-xl border border-[#e5e2df] p-4 flex items-center gap-4"
+        class="bg-white rounded-xl border border-muted p-4 flex items-center gap-4"
       >
         <div class="w-10 h-10 rounded-full bg-olive/20 flex items-center justify-center shrink-0">
           <svg class="w-5 h-5 text-olive" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
@@ -58,7 +60,7 @@ const STATUS_STYLES = {
         </div>
 
         <div class="flex-1 min-w-0">
-          <p class="font-semibold text-[#1c1b1a] truncate">{{ app.shelterName }}</p>
+          <p class="font-semibold text-heading truncate">{{ app.shelterName }}</p>
           <p class="text-xs text-dark/60">{{ app.helpTypeLabel }} · {{ app.formattedDate }}</p>
         </div>
 

@@ -5,18 +5,18 @@ defineProps({
 </script>
 
 <template>
-  <div class="bg-[#f7f3f0] rounded-xl p-6 flex flex-col gap-4">
+  <div class="bg-card-bg rounded-xl p-6 flex flex-col gap-4">
     <div class="flex items-center gap-3">
       <div class="w-12 h-12 rounded-full bg-olive/20 flex items-center justify-center">
         <span class="text-olive font-bold text-lg">{{ animal.shelterName[0] }}</span>
       </div>
       <div>
-        <h3 class="text-lg font-semibold text-[#1c1b1a]">{{ animal.shelterName }}</h3>
+        <h3 class="text-lg font-semibold text-heading">{{ animal.shelterName }}</h3>
         <p class="text-sm text-dark/70">{{ animal.location }}</p>
       </div>
     </div>
 
-    <div class="h-px bg-[#e5e2df]" />
+    <div class="h-px bg-muted" />
 
     <div class="flex flex-col gap-3">
       <div class="flex items-center gap-3 text-sm text-dark">

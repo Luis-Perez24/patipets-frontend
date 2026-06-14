@@ -22,7 +22,7 @@ const STATUS_CLASSES = {
 <template>
   <router-link
     :to="`/animal/${animal.id}`"
-    class="bg-white rounded-2xl shadow-sm border border-[#e5e2df] overflow-hidden flex flex-col hover:shadow-md transition-shadow"
+    class="bg-white rounded-2xl shadow-sm border border-muted overflow-hidden flex flex-col hover:shadow-md transition-shadow"
   >
     <div class="h-44 bg-olive/10 flex items-center justify-center relative">
       <span class="text-olive/30 text-5xl font-bold">{{ animal.name[0] }}</span>
@@ -34,7 +34,7 @@ const STATUS_CLASSES = {
       </span>
     </div>
     <div class="p-4 flex flex-col gap-1.5 flex-1">
-      <h3 class="text-lg font-bold text-[#1c1b1a]">{{ animal.name }}</h3>
+      <h3 class="text-lg font-bold text-heading">{{ animal.name }}</h3>
       <p class="text-sm text-dark">{{ animal.breed }} · {{ animal.age }} años</p>
       <div class="flex items-center gap-1.5 mt-1">
         <svg class="w-4 h-4 text-dark/60 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

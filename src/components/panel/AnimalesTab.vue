@@ -5,7 +5,7 @@ import { DeleteAnimalUseCase } from '@/application/use-cases/shelter/DeleteAnima
 import AnimalCard from '@/components/catalog/AnimalCard.vue'
 import FormularioAnimal from '@/components/panel/FormularioAnimal.vue'
 
-const props = defineProps({
+defineProps({
   animals: { type: Array, required: true },
   shelterName: { type: String, default: '' },
   shelterId: { type: String, default: '' },
@@ -49,7 +49,7 @@ function handleSaved() {
 <template>
   <div class="flex flex-col gap-6">
     <div class="flex items-center justify-between">
-      <h2 class="text-xl font-bold text-[#1c1b1a]">Animales ({{ animals.length }})</h2>
+      <h2 class="text-xl font-bold text-heading">Animales ({{ animals.length }})</h2>
       <button
         class="bg-olive text-white text-sm font-medium px-4 py-2 rounded-md hover:opacity-90 transition-opacity flex items-center gap-1.5"
         @click="openCreate"
@@ -61,7 +61,7 @@ function handleSaved() {
       </button>
     </div>
 
-    <div v-if="animals.length === 0" class="bg-white rounded-xl border border-[#e5e2df] p-8 text-center">
+    <div v-if="animals.length === 0" class="bg-white rounded-xl border border-muted p-8 text-center">
       <p class="text-dark/60">No hay animales registrados en este refugio.</p>
     </div>
 

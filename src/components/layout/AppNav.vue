@@ -55,8 +55,8 @@ function closeMenu() {
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 20 20"
-              fill="#444840"
-              class="w-5 h-5"
+              fill="currentColor"
+              class="w-5 h-5 text-dark"
             >
               <path
                 d="M10 2a6 6 0 0 0-6 6v3.586l-.707.707A1 1 0 0 0 4 14h12a1 1 0 0 0 .707-1.707L16 11.586V8a6 6 0 0 0-6-6Z"
@@ -65,7 +65,7 @@ function closeMenu() {
                 d="M10 18a3 3 0 0 1-3-3h6a3 3 0 0 1-3 3Z"
               />
             </svg>
-            <span class="absolute -top-0.5 -right-0.5 w-2 h-2 bg-[#8e4e14] rounded-full" />
+            <span class="absolute -top-0.5 -right-0.5 w-2 h-2 bg-brown rounded-full" />
           </button>
 
           <transition
@@ -78,7 +78,7 @@ function closeMenu() {
           >
             <div
               v-if="showNotif"
-              class="absolute right-0 top-full mt-2 w-72 bg-white rounded-xl border border-[#e5e2df] shadow-lg overflow-hidden"
+              class="absolute right-0 top-full mt-2 w-72 bg-white rounded-xl border border-muted shadow-lg overflow-hidden"
             >
               <div class="p-4 text-center">
                 <p class="text-sm text-dark/60">No tienes notificaciones aún.</p>
@@ -105,7 +105,7 @@ function closeMenu() {
         <div class="pl-4">
           <router-link
             to="/perfil"
-            class="w-9 h-9 rounded-full bg-[#e5e2df] flex items-center justify-center overflow-hidden"
+            class="w-9 h-9 rounded-full bg-muted flex items-center justify-center overflow-hidden"
           >
             <img
               v-if="auth.user?.avatar"
@@ -129,7 +129,7 @@ function closeMenu() {
         </router-link>
         <router-link
           to="/registro"
-          class="font-jakarta bg-olive text-white text-base font-semibold px-6 py-2 rounded-xl shadow-[0_4px_24px_-4px_#1c1b1a14] transition-opacity duration-200 hover:opacity-90"
+          class="font-jakarta bg-olive text-white text-base font-semibold px-6 py-2 rounded-xl shadow-card-hover transition-opacity duration-200 hover:opacity-90"
         >
           Comenzar
         </router-link>
@@ -183,7 +183,7 @@ function closeMenu() {
 
           <template v-if="auth.isAuthenticated">
             <div class="flex items-center gap-3 py-2">
-              <div class="w-10 h-10 rounded-full bg-[#e5e2df] flex items-center justify-center overflow-hidden">
+              <div class="w-10 h-10 rounded-full bg-muted flex items-center justify-center overflow-hidden">
                 <img
                   v-if="auth.user?.avatar"
                   :src="auth.user.avatar"

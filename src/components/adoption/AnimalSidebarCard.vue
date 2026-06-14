@@ -11,14 +11,14 @@ const STATUS_LABELS = {
 </script>
 
 <template>
-  <div class="bg-white rounded-xl border border-[#e5e2df] overflow-hidden">
+  <div class="bg-white rounded-xl border border-muted overflow-hidden">
     <div class="h-40 bg-gradient-to-br from-olive/20 to-olive/5 flex items-center justify-center">
       <span class="text-olive/30 text-6xl font-bold">{{ animal.name[0] }}</span>
     </div>
 
     <div class="p-5 flex flex-col gap-3">
       <div>
-        <h3 class="text-lg font-bold text-[#1c1b1a]">{{ animal.name }}</h3>
+        <h3 class="text-lg font-bold text-heading">{{ animal.name }}</h3>
         <p class="text-sm text-dark/70">{{ animal.breed }} · {{ animal.age }} años</p>
       </div>
 
@@ -26,7 +26,7 @@ const STATUS_LABELS = {
         <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-olive/10 text-olive">
           {{ animal.species }}
         </span>
-        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#e5e2df] text-dark">
+        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-muted text-dark">
           {{ animal.size }}
         </span>
         <span
@@ -41,7 +41,7 @@ const STATUS_LABELS = {
         </span>
       </div>
 
-      <div class="h-px bg-[#e5e2df]" />
+      <div class="h-px bg-muted" />
 
       <div class="flex flex-col gap-2 text-sm text-dark">
         <div class="flex items-center gap-2">

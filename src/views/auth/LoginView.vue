@@ -47,12 +47,12 @@ async function handleSubmit() {
     <div class="w-full max-w-[1024px] grid md:grid-cols-2 gap-8 items-center">
       <div class="hidden md:block relative h-[604px]">
         <div
-          class="absolute -top-10 -left-10 w-64 h-64 bg-[#d2eac5] rounded-full blur-[32px] opacity-40"
+          class="absolute -top-10 -left-10 w-64 h-64 bg-green-light rounded-full blur-[32px] opacity-40"
         />
 
         <div class="relative z-10 flex flex-col gap-8 px-8">
           <h1 class="text-[56px] font-bold leading-[56px]">
-            <span class="text-[#1c1b1a]">Bienvenido a<br></span>
+            <span class="text-heading">Bienvenido a<br></span>
             <span class="text-olive">PatiPets</span>
           </h1>
 
@@ -63,8 +63,8 @@ async function handleSubmit() {
       </div>
 
       <div class="w-full max-w-[448px] mx-auto">
-        <div class="bg-white border border-[#c4c8bd]/20 rounded-xl shadow-[0_8px_30px_#1c1b1a0a] p-8 md:p-12">
-          <h2 class="text-[#1c1b1a] text-2xl font-semibold">
+        <div class="bg-white border border-border-subtle/20 rounded-xl shadow-modal p-8 md:p-12">
+          <h2 class="text-heading text-2xl font-semibold">
             Iniciar sesión
           </h2>
 
@@ -89,7 +89,7 @@ async function handleSubmit() {
                   v-model="email"
                   type="email"
                   placeholder="hola@ejemplo.com"
-                  class="w-full bg-[#e5e2df] rounded-md py-3.5 pl-10 pr-4 text-dark placeholder-[#74786f] text-base outline-none transition-shadow duration-200 focus:ring-2 focus:ring-olive/40"
+                  class="w-full rounded-md border border-muted bg-white py-2.5 pl-10 pr-4 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
                 >
               </div>
             </div>
@@ -121,7 +121,7 @@ async function handleSubmit() {
                   v-model="password"
                   type="password"
                   placeholder="••••••••"
-                  class="w-full bg-[#e5e2df] rounded-md py-3.5 pl-10 pr-4 text-dark placeholder-[#74786f] text-base outline-none transition-shadow duration-200 focus:ring-2 focus:ring-olive/40"
+                  class="w-full rounded-md border border-muted bg-white py-2.5 pl-10 pr-4 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
                 >
               </div>
             </div>
