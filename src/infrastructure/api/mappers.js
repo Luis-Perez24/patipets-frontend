@@ -1,0 +1,232 @@
+export function mapUserFromBackend(raw) {
+  return {
+    id: String(raw.id ?? ''),
+    name: raw.nombre ?? raw.name ?? '',
+    email: raw.email ?? '',
+    roles: raw.roles ?? ['ciudadano'],
+    avatar: raw.avatar ?? null,
+  }
+}
+
+export function mapUserToBackend(data) {
+  return {
+    nombre: data.name,
+    email: data.email,
+    password: data.password,
+  }
+}
+
+export function mapAnimalFromBackend(raw) {
+  return {
+    id: String(raw.id ?? ''),
+    name: raw.nombre ?? '',
+    species: raw.especie ?? '',
+    breed: raw.raza ?? '',
+    age: raw.edad ?? 0,
+    health: raw.estadoSalud ?? '',
+    status: raw.estado ?? 'disponible',
+    shelterId: String(raw.refugioId ?? ''),
+    photos: raw.fotos ?? [],
+    description: raw.descripcion ?? '',
+    story: raw.historia ?? '',
+    personality: raw.personalidad ?? '',
+    size: raw.tamano ?? '',
+    ageGroup: raw.grupoEdad ?? '',
+    location: raw.ubicacion ?? raw.refugioRegion ?? '',
+    shelterName: raw.refugioNombre ?? '',
+    shelterPhone: raw.refugioTelefono ?? '',
+    shelterEmail: raw.refugioEmail ?? '',
+    shelterAddress: raw.refugioDireccion ?? '',
+  }
+}
+
+export function mapAnimalToBackend(data) {
+  const body = {
+    nombre: data.name,
+    especie: data.species,
+    raza: data.breed,
+    edad: data.age,
+    tamano: data.size,
+    estadoSalud: data.health,
+    historia: data.story || data.description,
+    refugioId: Number(data.shelterId) || null,
+  }
+  if (data.fotos) body.fotos = data.fotos
+  return body
+}
+
+export function mapAnimalFiltersToBackend(filters = {}) {
+  const params = {}
+  if (filters.species) params.especie = filters.species
+  if (filters.size) params.tamano = filters.size
+  if (filters.ageGroup) params.grupoEdad = filters.ageGroup
+  if (filters.location) params.ubicacion = filters.location
+  if (filters.shelterName) params.refugio = filters.shelterName
+  if (filters.search) params.q = filters.search
+  return params
+}
+
+export function mapShelterFromBackend(raw) {
+  return {
+    id: String(raw.id ?? ''),
+    name: raw.nombre ?? '',
+    description: raw.descripcion ?? '',
+    location: raw.ubicacion ?? raw.location ?? '',
+    region: raw.region ?? '',
+    address: raw.direccion ?? '',
+    phone: raw.telefono ?? '',
+    email: raw.email ?? '',
+    animalCount: raw.cantidadAnimales ?? raw.animalCount ?? 0,
+    foundedYear: raw.anioFundacion ?? raw.foundedYear ?? '',
+  }
+}
+
+export function mapShelterRequestToBackend(data) {
+  return {
+    nombre: data.nombre,
+    direccion: data.direccion,
+    region: data.region,
+    capacidad: Number(data.capacidad) || 0,
+  }
+}
+
+export function mapShelterRequestFromBackend(raw) {
+  return {
+    id: String(raw.id ?? ''),
+    userId: String(raw.usuarioId ?? ''),
+    userName: raw.usuarioNombre ?? raw.nombreSolicitante ?? '',
+    nombre: raw.nombre ?? '',
+    direccion: raw.direccion ?? '',
+    region: raw.region ?? '',
+    capacidad: raw.capacidad ?? 0,
+    descripcion: raw.descripcion ?? '',
+    status: raw.estado ?? 'pendiente',
+    requestDate: raw.fechaSolicitud ?? raw.createdAt ?? new Date().toISOString(),
+  }
+}
+
+export function mapAdoptionToBackend(data) {
+  return {
+    animalId: Number(data.animalId),
+    nombreCompleto: data.userName || data.nombreCompleto,
+    email: data.email,
+    numeroContacto: data.phone,
+    direccion: data.address,
+    region: data.region,
+    tipoVivienda: data.housingType,
+    tienePatio: data.hasYard,
+    tieneNinos: data.hasChildren,
+    edadesNinos: data.childrenAges,
+    tieneOtrasMascotas: data.hasOtherPets,
+    detalleMascotas: data.otherPetsDetail,
+    horasSolo: Number(data.hoursAlone) || 0,
+    cuidadorVacaciones: data.caretaker,
+  }
+}
+
+export function mapAdoptionFromBackend(raw) {
+  return {
+    id: String(raw.id ?? ''),
+    animalId: String(raw.animalId ?? ''),
+    animalName: raw.animalNombre ?? '',
+    shelterId: String(raw.refugioId ?? raw.shelterId ?? ''),
+    shelterName: raw.refugioNombre ?? '',
+    userId: String(raw.usuarioId ?? ''),
+    userName: raw.nombreCompleto ?? raw.usuarioNombre ?? '',
+    email: raw.email ?? '',
+    phone: raw.numeroContacto ?? '',
+    address: raw.direccion ?? '',
+    region: raw.region ?? '',
+    housingType: raw.tipoVivienda ?? '',
+    hasYard: raw.tienePatio ?? false,
+    hasChildren: raw.tieneNinos ?? false,
+    childrenAges: raw.edadesNinos ?? '',
+    hasOtherPets: raw.tieneOtrasMascotas ?? false,
+    otherPetsDetail: raw.detalleMascotas ?? '',
+    hoursAlone: raw.horasSolo ?? 0,
+    caretaker: raw.cuidadorVacaciones ?? '',
+    agreements: raw.acuerdos ?? [],
+    signature: raw.firma ?? '',
+    status: raw.estado ?? 'pendiente',
+    createdAt: raw.fechaCreacion ?? raw.createdAt ?? new Date().toISOString(),
+  }
+}
+
+export function mapAlertToBackend(data) {
+  return {
+    titulo: data.title,
+    descripcion: data.description || '',
+    nivelUrgencia: data.urgencyLevel,
+    refugioId: Number(data.shelterId),
+  }
+}
+
+export function mapAlertFromBackend(raw) {
+  return {
+    id: String(raw.id ?? ''),
+    shelterId: String(raw.refugioId ?? ''),
+    shelterName: raw.refugioNombre ?? '',
+    title: raw.titulo ?? '',
+    description: raw.descripcion ?? '',
+    urgencyLevel: raw.nivelUrgencia ?? 'MEDIO',
+    status: raw.estado ?? 'activa',
+    createdAt: raw.fechaCreacion ?? raw.createdAt ?? new Date().toISOString(),
+  }
+}
+
+export function mapDashboardStatsFromBackend(raw) {
+  return {
+    totalAnimals: raw.totalAnimales ?? raw.totalAnimals ?? 0,
+    availableAnimals: raw.animalesDisponibles ?? raw.availableAnimals ?? 0,
+    totalAdoptions: raw.totalAdopciones ?? raw.totalAdoptions ?? 0,
+    pendingRequests: raw.solicitudesPendientes ?? raw.pendingRequests ?? 0,
+    approvedShelters: raw.refugiosAprobados ?? raw.approvedShelters ?? 0,
+    pendingShelters: raw.refugiosPendientes ?? raw.pendingShelters ?? 0,
+    totalUsers: raw.totalUsuarios ?? raw.totalUsers ?? 0,
+    blockedUsers: raw.usuariosBloqueados ?? raw.blockedUsers ?? 0,
+  }
+}
+
+export function mapUserFromAdminBackend(raw) {
+  return {
+    id: String(raw.id ?? ''),
+    name: raw.nombre ?? raw.name ?? '',
+    email: raw.email ?? '',
+    roles: raw.roles ?? ['ciudadano'],
+    blocked: raw.bloqueado ?? raw.blocked ?? false,
+    createdAt: raw.fechaCreacion ?? raw.createdAt ?? new Date().toISOString(),
+  }
+}
+
+export function mapUserToAdminBackend(data) {
+  const body = {}
+  if (data.name) body.nombre = data.name
+  if (data.roles) body.rol = data.roles[0]
+  return body
+}
+
+export function mapProfileFromBackend(raw) {
+  return {
+    id: String(raw.id ?? ''),
+    userId: String(raw.usuarioId ?? raw.userId ?? ''),
+    name: raw.nombre ?? raw.name ?? '',
+    email: raw.email ?? '',
+    avatar: raw.avatar ?? null,
+    location: raw.ubicacion ?? raw.location ?? '',
+    phone: raw.telefono ?? raw.phone ?? '',
+    bio: raw.biografia ?? raw.bio ?? '',
+    joinDate: raw.fechaRegistro ?? raw.joinDate ?? new Date().toISOString(),
+    roles: raw.roles ?? ['ciudadano'],
+    shelterId: raw.refugioId ? String(raw.refugioId) : null,
+  }
+}
+
+export function mapProfileToBackend(data) {
+  return {
+    nombre: data.name,
+    email: data.email,
+    ubicacion: data.location,
+    telefono: data.phone,
+    biografia: data.bio,
+  }
+}

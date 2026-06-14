@@ -1,8 +1,10 @@
 import { IAuthRepository } from '@/domain/repositories/IAuthRepository'
 import { User } from '@/domain/entities/User'
+import { httpClient } from '@/infrastructure/api/httpClient'
+import { mapUserFromBackend } from '@/infrastructure/api/mappers'
 
-function persistUser(user) {
-  localStorage.setItem('auth_token', 'simulated-token')
+function persistSession(token, user) {
+  localStorage.setItem('auth_token', token)
   localStorage.setItem('auth_user', JSON.stringify(user))
 }
 
@@ -16,22 +18,26 @@ function loadUser() {
 }
 
 export class AuthRepository extends IAuthRepository {
-  async login(email, _password) {
-    await new Promise(r => setTimeout(r, 300))
-    const roles = email === 'admin@test.cl' ? ['ciudadano', 'admin'] : ['ciudadano']
-    const user = { id: email === 'admin@test.cl' ? 'admin1' : '1', name: email.split('@')[0], email, roles }
-    persistUser(user)
-    return new User(user)
+  async login(email, password) {
+    const data = await httpClient.post('/auth/login', { email, password })
+    const token = data.token
+    const rawUser = data.usuario ?? data
+    const mapped = mapUserFromBackend(rawUser)
+    persistSession(token, mapped)
+    return new User(mapped)
   }
 
-  async register({ name, email, password: _password }) {
-    await new Promise(r => setTimeout(r, 300))
-    const user = {
-      id: crypto.randomUUID?.() || Date.now().toString(),
-      name, email, roles: ['ciudadano'],
-    }
-    persistUser(user)
-    return new User(user)
+  async register({ name, email, password }) {
+    const data = await httpClient.post('/auth/register', {
+      nombre: name,
+      email,
+      password,
+    })
+    const token = data.token
+    const rawUser = data.usuario ?? data
+    const mapped = mapUserFromBackend(rawUser)
+    persistSession(token, mapped)
+    return new User(mapped)
   }
 
   async logout() {
@@ -41,18 +47,23 @@ export class AuthRepository extends IAuthRepository {
 
   async getCurrentUser() {
     if (!localStorage.getItem('auth_token')) return null
-    const data = loadUser()
-    return data ? new User(data) : null
+    try {
+      const data = await httpClient.get('/auth/me')
+      const rawUser = data.usuario ?? data
+      const mapped = mapUserFromBackend(rawUser)
+      persistSession(localStorage.getItem('auth_token'), mapped)
+      return new User(mapped)
+    } catch {
+      const cached = loadUser()
+      return cached ? new User(cached) : null
+    }
   }
 
   async activarRol(rol) {
-    await new Promise(r => setTimeout(r, 200))
-    const data = loadUser()
-    if (!data) throw new Error('No hay sesión activa')
-    if (!data.roles.includes(rol)) {
-      data.roles.push(rol)
-    }
-    persistUser(data)
-    return new User(data)
+    const data = await httpClient.post('/auth/activar-rol', { rol })
+    const rawUser = data.usuario ?? data
+    const mapped = mapUserFromBackend(rawUser)
+    persistSession(localStorage.getItem('auth_token'), mapped)
+    return new User(mapped)
   }
 }

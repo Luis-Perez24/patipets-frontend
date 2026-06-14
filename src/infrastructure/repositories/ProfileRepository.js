@@ -1,64 +1,42 @@
 import { IProfileRepository } from '@/domain/repositories/IProfileRepository'
 import { Profile } from '@/domain/entities/Profile'
-
-const MOCK_ACTIVITIES = [
-  {
-    id: '1', type: 'adopcion', title: 'Adoptó a Luna',
-    description: ', la mezcla de Labrador.',
-    timestamp: new Date(Date.now() - 14 * 86400000).toISOString(),
-  },
-  {
-    id: '2', type: 'postulacion', title: 'Envió postulación',
-    description: ' para voluntariado de fin de semana en El Santuario Vivo.',
-    timestamp: new Date(Date.now() - 30 * 86400000).toISOString(),
-  },
-]
-
-let storedProfile = null
-
-function defaultProfile(userId) {
-  return {
-    id: 'p1',
-    userId: userId || '1',
-    name: 'Jane Doe',
-    email: 'jane.doe@example.com',
-    location: 'Temuco, Chile',
-    phone: '+56 9 1234 5678',
-    bio: 'Amante de los animales y comprometida con el bienestar animal.',
-    joinDate: '2024-02-15T00:00:00.000Z',
-    roles: ['ciudadano'],
-    shelterId: 's1',
-  }
-}
+import { httpClient } from '@/infrastructure/api/httpClient'
+import { mapProfileFromBackend, mapProfileToBackend } from '@/infrastructure/api/mappers'
 
 export class ProfileRepository extends IProfileRepository {
-  async getProfile(userId) {
-    await new Promise(r => setTimeout(r, 150))
-    if (!storedProfile) {
-      storedProfile = defaultProfile(userId)
-    }
-    return new Profile({ ...storedProfile })
+  async getProfile(_userId) {
+    const data = await httpClient.get('/auth/me')
+    const rawUser = data.usuario ?? data
+    return new Profile(mapProfileFromBackend(rawUser))
   }
 
   async updateProfile(userId, data) {
-    await new Promise(r => setTimeout(r, 200))
-    if (!storedProfile) {
-      storedProfile = defaultProfile(userId)
-    }
-    Object.assign(storedProfile, data)
-    return new Profile({ ...storedProfile })
+    const body = mapProfileToBackend(data)
+    const result = await httpClient.put('/auth/me', body)
+    return new Profile(mapProfileFromBackend(result))
   }
 
   async updatePassword(_userId, currentPassword, newPassword) {
-    await new Promise(r => setTimeout(r, 200))
-    if (!currentPassword) throw new Error('Debes ingresar tu contraseña actual.')
-    if (currentPassword.length < 6) throw new Error('Contraseña actual incorrecta.')
-    if (!newPassword || newPassword.length < 6) throw new Error('La nueva contraseña debe tener al menos 6 caracteres.')
+    await httpClient.put('/auth/password', {
+      passwordActual: currentPassword,
+      nuevaPassword: newPassword,
+    })
     return true
   }
 
   async getActivities() {
-    await new Promise(r => setTimeout(r, 100))
-    return MOCK_ACTIVITIES
+    try {
+      const data = await httpClient.get('/auth/actividades')
+      const list = Array.isArray(data) ? data : []
+      return list.map(item => ({
+        id: String(item.id ?? ''),
+        type: item.tipo ?? 'postulacion',
+        title: item.titulo ?? '',
+        description: item.descripcion ?? '',
+        timestamp: item.fecha ?? item.createdAt ?? new Date().toISOString(),
+      }))
+    } catch {
+      return []
+    }
   }
 }
