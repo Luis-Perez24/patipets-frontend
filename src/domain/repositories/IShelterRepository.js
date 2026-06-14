@@ -18,4 +18,28 @@ export class IShelterRepository {
   async rejectRequest(_id) {
     throw new Error('IShelterRepository: rejectRequest() not implemented')
   }
+
+  async getDashboardStats() {
+    throw new Error('IShelterRepository: getDashboardStats() not implemented')
+  }
+
+  async getUsers(_filters) {
+    throw new Error('IShelterRepository: getUsers() not implemented')
+  }
+
+  async getUser(_id) {
+    throw new Error('IShelterRepository: getUser() not implemented')
+  }
+
+  async updateUser(_id, _data) {
+    throw new Error('IShelterRepository: updateUser() not implemented')
+  }
+
+  async blockUser(_id) {
+    throw new Error('IShelterRepository: blockUser() not implemented')
+  }
+
+  async unblockUser(_id) {
+    throw new Error('IShelterRepository: unblockUser() not implemented')
+  }
 }

@@ -11,6 +11,7 @@ import ResumenTab from '@/components/panel/ResumenTab.vue'
 import AnimalesTab from '@/components/panel/AnimalesTab.vue'
 import PostulacionesTab from '@/components/panel/PostulacionesTab.vue'
 import ConvocatoriasTab from '@/components/panel/ConvocatoriasTab.vue'
+import AlertasTab from '@/components/panel/AlertasTab.vue'
 
 const route = useRoute()
 const shelterRepo = new ShelterRepository()
@@ -30,6 +31,7 @@ const TABS = [
   { key: 'animales', label: 'Animales' },
   { key: 'postulaciones', label: 'Postulaciones' },
   { key: 'convocatorias', label: 'Convocatorias' },
+  { key: 'alertas', label: 'Alertas' },
 ]
 
 async function loadData() {
@@ -120,6 +122,12 @@ onMounted(loadData)
           :shelter-name="shelter.name"
           :shelter-id="shelter.id"
           :shelter-location="shelter.location"
+          @refresh="loadData"
+        />
+        <AlertasTab
+          v-if="activeTab === 'alertas'"
+          :shelter-id="shelter.id"
+          :shelter-name="shelter.name"
           @refresh="loadData"
         />
       </div>

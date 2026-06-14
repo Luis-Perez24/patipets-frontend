@@ -44,4 +44,15 @@ export class AuthRepository extends IAuthRepository {
     const data = loadUser()
     return data ? new User(data) : null
   }
+
+  async activarRol(rol) {
+    await new Promise(r => setTimeout(r, 200))
+    const data = loadUser()
+    if (!data) throw new Error('No hay sesión activa')
+    if (!data.roles.includes(rol)) {
+      data.roles.push(rol)
+    }
+    persistUser(data)
+    return new User(data)
+  }
 }

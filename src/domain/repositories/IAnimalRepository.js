@@ -18,4 +18,8 @@ export class IAnimalRepository {
   async delete(_id) {
     throw new Error('IAnimalRepository: delete() not implemented')
   }
+
+  async getByShelterId(_shelterId) {
+    throw new Error('IAnimalRepository: getByShelterId() not implemented')
+  }
 }

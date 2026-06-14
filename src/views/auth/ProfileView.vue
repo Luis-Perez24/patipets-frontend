@@ -10,6 +10,7 @@ import RoleActivationCards from '@/components/profile/RoleActivationCards.vue'
 import MyApplications from '@/components/adoption/MyApplications.vue'
 import MisApadrinamientos from '@/components/sponsorship/MisApadrinamientos.vue'
 import MisVoluntariados from '@/components/volunteer/MisVoluntariados.vue'
+import ActivityTimeline from '@/components/profile/ActivityTimeline.vue'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -18,10 +19,13 @@ const useCase = new GetProfileUseCase(repo)
 
 const profile = ref(null)
 const loading = ref(true)
+const activities = ref([])
 
 onMounted(async () => {
   try {
     profile.value = await useCase.execute(auth.user?.id || '1')
+    const raw = await repo.getActivities()
+    activities.value = raw
   } catch {
     // fallback silencioso
   } finally {
@@ -29,9 +33,14 @@ onMounted(async () => {
   }
 })
 
-function onActivate(roleKey) {
-  if (!profile.value.roles.includes(roleKey)) {
-    profile.value.roles.push(roleKey)
+async function onActivate(roleKey) {
+  try {
+    await auth.activarRol(roleKey)
+    if (profile.value && !profile.value.roles.includes(roleKey)) {
+      profile.value.roles.push(roleKey)
+    }
+  } catch {
+    // silencio
   }
   if (roleKey === 'voluntario') {
     router.push('/voluntariado')
@@ -116,6 +125,10 @@ function onRequestShelter() {
 
         <div class="mt-10">
           <MisVoluntariados :user-id="auth.user?.id || '1'" />
+        </div>
+
+        <div class="mt-10">
+          <ActivityTimeline :activities="activities" />
         </div>
       </template>
     </div>

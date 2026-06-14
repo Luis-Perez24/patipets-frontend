@@ -149,4 +149,11 @@ export class AnimalRepository extends IAnimalRepository {
     MOCK_ANIMALS.splice(idx, 1)
     return true
   }
+
+  async getByShelterId(shelterId) {
+    await new Promise(r => setTimeout(r, 150))
+    return MOCK_ANIMALS
+      .filter(a => a.shelterId === shelterId)
+      .map(a => new Animal(a))
+  }
 }

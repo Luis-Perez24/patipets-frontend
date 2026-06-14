@@ -14,4 +14,8 @@ export class IAuthRepository {
   async getCurrentUser() {
     throw new Error('IAuthRepository: getCurrentUser() not implemented')
   }
+
+  async activarRol(_rol) {
+    throw new Error('IAuthRepository: activarRol() not implemented')
+  }
 }

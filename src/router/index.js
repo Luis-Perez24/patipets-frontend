@@ -50,6 +50,11 @@ const router = createRouter({
       component: () => import('@/views/public/TerminosView.vue'),
     },
     {
+      path: '/refugio/:id',
+      name: 'shelter-detail',
+      component: () => import('@/views/public/ShelterDetailView.vue'),
+    },
+    {
       path: '/contacto',
       name: 'contacto',
       component: () => import('@/views/public/ContactoView.vue'),

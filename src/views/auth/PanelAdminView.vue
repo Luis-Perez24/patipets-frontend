@@ -2,10 +2,14 @@
 import { ref } from 'vue'
 import { tabClass } from '@/utils/tabHelper'
 import SolicitudesPendientesTab from '@/components/admin/SolicitudesPendientesTab.vue'
-const activeTab = ref('solicitudes')
+import DashboardTab from '@/components/admin/DashboardTab.vue'
+import UsuariosTab from '@/components/admin/UsuariosTab.vue'
+const activeTab = ref('dashboard')
 
 const TABS = [
+  { key: 'dashboard', label: 'Dashboard' },
   { key: 'solicitudes', label: 'Solicitudes' },
+  { key: 'usuarios', label: 'Usuarios' },
 ]
 
 
@@ -39,7 +43,9 @@ const TABS = [
     </div>
 
     <div class="max-w-6xl mx-auto px-4 pt-6">
+      <DashboardTab v-if="activeTab === 'dashboard'" />
       <SolicitudesPendientesTab v-if="activeTab === 'solicitudes'" />
+      <UsuariosTab v-if="activeTab === 'usuarios'" />
     </div>
   </div>
 </template>

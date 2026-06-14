@@ -2,6 +2,15 @@ import { IShelterRepository } from '@/domain/repositories/IShelterRepository'
 import { Shelter } from '@/domain/entities/Shelter'
 import { ShelterRequest } from '@/domain/entities/ShelterRequest'
 
+const MOCK_USERS = [
+  { id: '1', name: 'Jane Doe', email: 'jane@example.com', roles: ['ciudadano'], blocked: false, createdAt: '2025-03-10T00:00:00.000Z' },
+  { id: '2', name: 'Admin Test', email: 'admin@test.cl', roles: ['ciudadano', 'admin'], blocked: false, createdAt: '2025-01-15T00:00:00.000Z' },
+  { id: '3', name: 'Refugio Test', email: 'refugio@test.cl', roles: ['ciudadano', 'refugio'], blocked: false, createdAt: '2025-02-20T00:00:00.000Z' },
+  { id: '4', name: 'Voluntario Test', email: 'voluntario@test.cl', roles: ['ciudadano', 'voluntario'], blocked: false, createdAt: '2025-04-05T00:00:00.000Z' },
+  { id: '5', name: 'Padrino Test', email: 'padrino@test.cl', roles: ['ciudadano', 'padrino'], blocked: false, createdAt: '2025-05-12T00:00:00.000Z' },
+  { id: '6', name: 'Ciudadano Test', email: 'ciudadano@test.cl', roles: ['ciudadano'], blocked: false, createdAt: '2025-06-01T00:00:00.000Z' },
+]
+
 const MOCK_SHELTERS = [
   {
     id: 's1',
@@ -89,5 +98,63 @@ export class ShelterRepository extends IShelterRepository {
     if (!req) throw new Error('Solicitud no encontrada')
     req.status = 'rechazado'
     return new ShelterRequest(req)
+  }
+
+  async getDashboardStats() {
+    await new Promise(r => setTimeout(r, 200))
+    return {
+      totalAnimals: 8,
+      availableAnimals: 6,
+      totalAdoptions: 12,
+      pendingRequests: MOCK_REQUESTS.filter(r => r.status === 'pendiente').length,
+      approvedShelters: MOCK_SHELTERS.length,
+      pendingShelters: 0,
+      totalUsers: MOCK_USERS.length,
+      blockedUsers: MOCK_USERS.filter(u => u.blocked).length,
+    }
+  }
+
+  async getUsers(filters = {}) {
+    await new Promise(r => setTimeout(r, 200))
+    let result = [...MOCK_USERS]
+    if (filters.rol) {
+      result = result.filter(u => u.roles.includes(filters.rol))
+    }
+    if (filters.search) {
+      const q = filters.search.toLowerCase()
+      result = result.filter(u => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q))
+    }
+    return result
+  }
+
+  async getUser(id) {
+    await new Promise(r => setTimeout(r, 100))
+    const user = MOCK_USERS.find(u => u.id === id)
+    if (!user) throw new Error('Usuario no encontrado')
+    return { ...user }
+  }
+
+  async updateUser(id, data) {
+    await new Promise(r => setTimeout(r, 200))
+    const idx = MOCK_USERS.findIndex(u => u.id === id)
+    if (idx === -1) throw new Error('Usuario no encontrado')
+    MOCK_USERS[idx] = { ...MOCK_USERS[idx], ...data }
+    return { ...MOCK_USERS[idx] }
+  }
+
+  async blockUser(id) {
+    await new Promise(r => setTimeout(r, 200))
+    const user = MOCK_USERS.find(u => u.id === id)
+    if (!user) throw new Error('Usuario no encontrado')
+    user.blocked = true
+    return { ...user }
+  }
+
+  async unblockUser(id) {
+    await new Promise(r => setTimeout(r, 200))
+    const user = MOCK_USERS.find(u => u.id === id)
+    if (!user) throw new Error('Usuario no encontrado')
+    user.blocked = false
+    return { ...user }
   }
 }

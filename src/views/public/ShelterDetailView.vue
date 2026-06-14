@@ -1,0 +1,142 @@
+<script setup>
+import { ref, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ShelterRepository } from '@/infrastructure/repositories/ShelterRepository'
+import { AnimalRepository } from '@/infrastructure/repositories/AnimalRepository'
+import AppSpinner from '@/components/ui/AppSpinner.vue'
+
+const route = useRoute()
+const router = useRouter()
+const shelterRepo = new ShelterRepository()
+const animalRepo = new AnimalRepository()
+
+const shelter = ref(null)
+const animals = ref([])
+const loading = ref(true)
+
+async function loadData() {
+  loading.value = true
+  try {
+    const allShelters = await shelterRepo.getAll()
+    shelter.value = allShelters.find(s => s.id === route.params.id) || null
+    if (shelter.value) {
+      const allAnimals = await animalRepo.getAll()
+      animals.value = allAnimals.filter(a => a.shelterId === route.params.id)
+    }
+  } catch {
+    // silencio
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(loadData)
+</script>
+
+<template>
+  <main class="min-h-screen bg-cream font-jakarta">
+    <div v-if="loading" class="flex items-center justify-center pt-24">
+      <AppSpinner size="lg" />
+    </div>
+
+    <div v-else-if="!shelter" class="max-w-4xl mx-auto pt-24 px-4 text-center">
+      <h1 class="text-2xl font-bold text-heading">Refugio no encontrado</h1>
+      <p class="text-dark/60 mt-2">El refugio que buscas no existe o ha sido eliminado.</p>
+      <router-link to="/refugios" class="inline-block mt-6 text-olive font-medium hover:underline">
+        ← Volver a refugios
+      </router-link>
+    </div>
+
+    <template v-else>
+      <div class="bg-white border-b border-muted">
+        <div class="max-w-6xl mx-auto px-4 md:px-8 py-8">
+          <button
+            class="text-sm text-olive font-medium hover:underline mb-4 inline-flex items-center gap-1"
+            @click="router.push('/refugios')"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            Volver a refugios
+          </button>
+
+          <div class="flex items-center gap-6">
+            <div class="w-20 h-20 rounded-full bg-olive flex items-center justify-center text-white text-3xl font-bold shrink-0">
+              {{ shelter.name[0] }}
+            </div>
+            <div>
+              <h1 class="text-3xl font-extrabold text-heading">{{ shelter.name }}</h1>
+              <p class="text-dark/60 mt-1">{{ shelter.address }}</p>
+              <p class="text-dark/60">{{ shelter.location }}, {{ shelter.region }}</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-6 mt-6 text-sm text-dark/60">
+            <span class="flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+              </svg>
+              {{ shelter.phone }}
+            </span>
+            <span class="flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+              </svg>
+              {{ shelter.email }}
+            </span>
+            <span class="flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Desde {{ shelter.foundedYear }}
+            </span>
+          </div>
+
+          <p v-if="shelter.description" class="mt-6 text-dark/70 leading-relaxed max-w-3xl">
+            {{ shelter.description }}
+          </p>
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-4 md:px-8 py-8">
+        <h2 class="text-2xl font-bold text-heading mb-6">
+          Animales en {{ shelter.name }} ({{ animals.length }})
+        </h2>
+
+        <div v-if="animals.length === 0" class="bg-white rounded-xl border border-muted p-8 text-center">
+          <p class="text-dark/60">Este refugio no tiene animales registrados actualmente.</p>
+        </div>
+
+        <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div
+            v-for="animal in animals"
+            :key="animal.id"
+            class="bg-white rounded-xl border border-muted overflow-hidden hover:shadow-card-hover transition-shadow cursor-pointer"
+            @click="router.push(`/animal/${animal.id}`)"
+          >
+            <div class="aspect-[4/3] bg-muted/30 flex items-center justify-center">
+              <span class="text-4xl font-bold text-olive/30">{{ animal.name[0] }}</span>
+            </div>
+            <div class="p-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-heading">{{ animal.name }}</h3>
+                <span
+                  class="text-xs font-semibold px-2 py-1 rounded-full"
+                  :class="{
+                    'bg-green-100 text-green-700': animal.status === 'disponible',
+                    'bg-amber-100 text-amber-700': animal.status === 'en proceso',
+                    'bg-gray-100 text-gray-700': animal.status === 'adoptado',
+                  }"
+                >
+                  {{ animal.status === 'disponible' ? 'Disponible' : animal.status === 'en proceso' ? 'En proceso' : 'Adoptado' }}
+                </span>
+              </div>
+              <p class="text-sm text-dark/60 mt-1">{{ animal.species }} - {{ animal.breed }}</p>
+              <p class="text-xs text-dark/50 mt-1">{{ animal.age }} años - {{ animal.location }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+  </main>
+</template>

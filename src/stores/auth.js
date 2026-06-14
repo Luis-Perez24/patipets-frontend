@@ -41,5 +41,10 @@ export const useAuthStore = defineStore('auth', () => {
     isAuthenticated.value = false
   }
 
-  return { user, isAuthenticated, initials, login, register, restoreSession, logout }
+  async function activarRol(rol) {
+    const updatedUser = await authRepo.activarRol(rol)
+    user.value = { ...user.value, roles: updatedUser.roles }
+  }
+
+  return { user, isAuthenticated, initials, login, register, restoreSession, logout, activarRol }
 })
