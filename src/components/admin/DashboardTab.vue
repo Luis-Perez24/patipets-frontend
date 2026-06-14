@@ -1,9 +1,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { ShelterRepository } from '@/infrastructure/repositories/ShelterRepository'
 import { GetDashboardStatsUseCase } from '@/application/use-cases/admin/GetDashboardStatsUseCase'
+import { useRepositories } from '@/composables/useRepositories'
 
-const repo = new ShelterRepository()
+const { shelter: repo } = useRepositories()
 const useCase = new GetDashboardStatsUseCase(repo)
 
 const stats = ref(null)

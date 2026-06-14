@@ -1,11 +1,11 @@
 <script setup>
 import { ref, watch } from 'vue'
-import { AnimalRepository } from '@/infrastructure/repositories/AnimalRepository'
 import { CreateAnimalUseCase } from '@/application/use-cases/shelter/CreateAnimalUseCase'
 import { UpdateAnimalUseCase } from '@/application/use-cases/shelter/UpdateAnimalUseCase'
 import { UploadAnimalImageUseCase } from '@/application/use-cases/animal/UploadAnimalImageUseCase'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import AppImageUploader from '@/components/ui/AppImageUploader.vue'
+import { useRepositories } from '@/composables/useRepositories'
 
 const props = defineProps({
   show: { type: Boolean, default: false },
@@ -16,7 +16,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['close', 'saved'])
 
-const repo = new AnimalRepository()
+const { animal: repo } = useRepositories()
 const createUseCase = new CreateAnimalUseCase(repo)
 const updateUseCase = new UpdateAnimalUseCase(repo)
 const uploadUseCase = new UploadAnimalImageUseCase(repo)

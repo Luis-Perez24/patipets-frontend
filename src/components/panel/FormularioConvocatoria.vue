@@ -1,8 +1,8 @@
 <script setup>
 import { ref, watch } from 'vue'
-import { VolunteerRepository } from '@/infrastructure/repositories/VolunteerRepository'
 import { CreateVolunteerOpportunityUseCase } from '@/application/use-cases/volunteer/CreateVolunteerOpportunityUseCase'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
+import { useRepositories } from '@/composables/useRepositories'
 
 const props = defineProps({
   show: { type: Boolean, default: false },
@@ -12,7 +12,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['close', 'saved'])
 
-const repo = new VolunteerRepository()
+const { volunteer: repo } = useRepositories()
 const createUseCase = new CreateVolunteerOpportunityUseCase(repo)
 
 const local = ref({

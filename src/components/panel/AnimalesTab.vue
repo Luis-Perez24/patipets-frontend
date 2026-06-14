@@ -1,9 +1,10 @@
 <script setup>
 import { ref } from 'vue'
-import { AnimalRepository } from '@/infrastructure/repositories/AnimalRepository'
 import { DeleteAnimalUseCase } from '@/application/use-cases/shelter/DeleteAnimalUseCase'
 import AnimalCard from '@/components/catalog/AnimalCard.vue'
 import FormularioAnimal from '@/components/panel/FormularioAnimal.vue'
+import { useRepositories } from '@/composables/useRepositories'
+import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 
 const props = defineProps({
   animals: { type: Array, required: true },
@@ -13,12 +14,14 @@ const props = defineProps({
 })
 const emit = defineEmits(['refresh'])
 
-const repo = new AnimalRepository()
+const { animal: repo } = useRepositories()
 const deleteUseCase = new DeleteAnimalUseCase(repo)
 
 const showForm = ref(false)
 const editingAnimal = ref(null)
 const error = ref('')
+const showDeleteConfirm = ref(false)
+const animalToDelete = ref(null)
 
 function openCreate() {
   editingAnimal.value = null
@@ -30,8 +33,16 @@ function openEdit(animal) {
   showForm.value = true
 }
 
-async function handleDelete(animal) {
-  if (!confirm(`¿Eliminar a ${animal.name}?`)) return
+function confirmDelete(animal) {
+  animalToDelete.value = animal
+  showDeleteConfirm.value = true
+}
+
+async function handleDelete() {
+  if (!animalToDelete.value) return
+  const animal = animalToDelete.value
+  showDeleteConfirm.value = false
+  animalToDelete.value = null
   try {
     await deleteUseCase.execute(props.shelterId, animal.id)
     emit('refresh')
@@ -90,7 +101,7 @@ function handleSaved() {
           <button
             class="bg-white rounded-full p-1.5 shadow-md hover:bg-red-500 hover:text-white transition-colors text-dark"
             title="Eliminar"
-            @click.prevent="handleDelete(animal)"
+            @click.prevent="confirmDelete(animal)"
           >
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -108,6 +119,16 @@ function handleSaved() {
       :location="location"
       @close="showForm = false; editingAnimal = null"
       @saved="handleSaved"
+    />
+
+    <ConfirmModal
+      :show="showDeleteConfirm"
+      title="Eliminar animal"
+      :message="`¿Eliminar a ${animalToDelete?.name}?`"
+      confirm-text="Eliminar"
+      :danger="true"
+      @confirm="handleDelete"
+      @cancel="showDeleteConfirm = false; animalToDelete = null"
     />
   </div>
 </template>

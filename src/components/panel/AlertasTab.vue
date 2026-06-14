@@ -1,10 +1,11 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { AlertRepository } from '@/infrastructure/repositories/AlertRepository'
 import { CreateAlertUseCase } from '@/application/use-cases/alert/CreateAlertUseCase'
 import { GetAlertsByShelterUseCase } from '@/application/use-cases/alert/GetAlertsByShelterUseCase'
 import { ResolveAlertUseCase } from '@/application/use-cases/alert/ResolveAlertUseCase'
 import { DeleteAlertUseCase } from '@/application/use-cases/alert/DeleteAlertUseCase'
+import { useRepositories } from '@/composables/useRepositories'
+import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 
 const props = defineProps({
   shelterId: { type: String, required: true },
@@ -13,7 +14,7 @@ const props = defineProps({
 
 const emit = defineEmits(['refresh'])
 
-const repo = new AlertRepository()
+const { alert: repo } = useRepositories()
 const createUseCase = new CreateAlertUseCase(repo)
 const getByShelterUseCase = new GetAlertsByShelterUseCase(repo)
 const resolveUseCase = new ResolveAlertUseCase(repo)
@@ -23,6 +24,8 @@ const alerts = ref([])
 const loading = ref(true)
 const processing = ref(null)
 const error = ref('')
+const showDeleteConfirm = ref(false)
+const alertToDelete = ref(null)
 const showForm = ref(false)
 const submitting = ref(false)
 const formError = ref('')
@@ -83,12 +86,19 @@ async function handleResolve(alert) {
   }
 }
 
-async function handleDelete(alert) {
-  if (!confirm('¿Eliminar esta alerta permanentemente?')) return
-  processing.value = alert.id
+function confirmDelete(alert) {
+  alertToDelete.value = alert
+  showDeleteConfirm.value = true
+}
+
+async function handleDelete() {
+  if (!alertToDelete.value) return
+  processing.value = alertToDelete.value.id
   error.value = ''
+  showDeleteConfirm.value = false
   try {
-    await deleteUseCase.execute(alert.id)
+    await deleteUseCase.execute(alertToDelete.value.id)
+    alertToDelete.value = null
     await loadAlerts()
     emit('refresh')
   } catch (e) {
@@ -207,16 +217,27 @@ onMounted(loadAlerts)
             >
               Resolver
             </button>
-            <button
-              :disabled="processing === alert.id"
-              class="bg-red-100 text-red-700 text-sm font-semibold px-3 py-1.5 rounded-md hover:bg-red-200 transition-colors disabled:opacity-50"
-              @click="handleDelete(alert)"
-            >
-              Eliminar
-            </button>
+                <button
+                  :disabled="processing === alert.id"
+                  class="bg-red-100 text-red-700 text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-red-200 transition-colors disabled:opacity-50"
+                  @click="confirmDelete(alert)"
+                >
+                  Eliminar
+                </button>
           </div>
         </div>
       </div>
     </div>
-  </div>
-</template>
+    </div>
+
+    <ConfirmModal
+      :show="showDeleteConfirm"
+      title="Eliminar alerta"
+      message="¿Eliminar esta alerta permanentemente?"
+      confirm-text="Eliminar"
+      :danger="true"
+      :loading="processing !== null"
+      @confirm="handleDelete"
+      @cancel="showDeleteConfirm = false; alertToDelete = null"
+    />
+  </template>

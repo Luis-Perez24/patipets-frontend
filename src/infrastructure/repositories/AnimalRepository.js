@@ -8,7 +8,7 @@ import {
 } from '@/infrastructure/api/mappers'
 
 export class AnimalRepository extends IAnimalRepository {
-  async getAll(filters = {}) {
+  async getAll(filters = {}, options = {}) {
     const params = mapAnimalFiltersToBackend(filters)
     const searchParams = new URLSearchParams()
     Object.entries(params).forEach(([k, v]) => {
@@ -16,7 +16,7 @@ export class AnimalRepository extends IAnimalRepository {
     })
     const qs = searchParams.toString()
     const path = `/public/animales${qs ? `?${qs}` : ''}`
-    const data = await httpClient.get(path)
+    const data = await httpClient.get(path, { signal: options.signal })
     const list = Array.isArray(data) ? data : []
     return list.map(item => new Animal(mapAnimalFromBackend(item)))
   }

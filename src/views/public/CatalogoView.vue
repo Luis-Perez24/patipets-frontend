@@ -1,8 +1,8 @@
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { AnimalRepository } from '@/infrastructure/repositories/AnimalRepository'
 import { GetCatalogUseCase } from '@/application/use-cases/catalog/GetCatalogUseCase'
+import { useRepositories } from '@/composables/useRepositories'
 import CatalogoFilter from '@/components/catalog/CatalogoFilter.vue'
 import SearchBar from '@/components/catalog/SearchBar.vue'
 import AnimalCard from '@/components/catalog/AnimalCard.vue'
@@ -11,11 +11,12 @@ import CatalogPagination from '@/components/catalog/CatalogPagination.vue'
 const ITEMS_PER_PAGE = 6
 const route = useRoute()
 
-const repo = new AnimalRepository()
+const { animal: repo } = useRepositories()
 const useCase = new GetCatalogUseCase(repo)
 
 const animals = ref([])
-const loading = ref(true)
+const loading = ref(false)
+const error = ref('')
 const searchQuery = ref('')
 const currentPage = ref(1)
 const showFilters = ref(false)
@@ -29,25 +30,39 @@ const filters = ref({
 })
 
 const totalPages = ref(1)
+let controller = null
+let unmounted = false
+
+onUnmounted(() => {
+  unmounted = true
+  controller?.abort()
+})
 
 async function loadAnimals() {
+  if (loading.value) return
+  controller?.abort()
+  controller = new AbortController()
   loading.value = true
+  error.value = ''
   try {
-    const all = await useCase.execute({
-      ...filters.value,
-      search: searchQuery.value,
-    })
+    const all = await useCase.execute(
+      { ...filters.value, search: searchQuery.value },
+      { signal: controller.signal },
+    )
+    if (unmounted) return
     totalPages.value = Math.max(1, Math.ceil(all.length / ITEMS_PER_PAGE))
     const start = (currentPage.value - 1) * ITEMS_PER_PAGE
     animals.value = all.slice(start, start + ITEMS_PER_PAGE)
     if (animals.value.length === 0 && currentPage.value > 1) {
       currentPage.value = 1
+      loading.value = false
       return loadAnimals()
     }
   } catch (e) {
-    console.error('Error al cargar catálogo:', e)
+    if (e?.name === 'AbortError') return
+    error.value = e.message || 'Error al cargar el catálogo.'
   } finally {
-    loading.value = false
+    if (!unmounted) loading.value = false
   }
 }
 
@@ -101,7 +116,11 @@ onMounted(loadAnimals)
             />
           </div>
 
-          <div v-if="loading" class="flex items-center justify-center py-20">
+          <div v-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">
+            {{ error }}
+          </div>
+
+          <div v-else-if="loading" class="flex items-center justify-center py-20">
             <div class="w-8 h-8 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
           </div>
 

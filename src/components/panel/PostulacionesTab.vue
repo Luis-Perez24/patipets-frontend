@@ -1,15 +1,15 @@
 <script setup>
 import { ref } from 'vue'
-import { AdoptionRepository } from '@/infrastructure/repositories/AdoptionRepository'
 import { UpdateAdoptionStatusUseCase } from '@/application/use-cases/adoption/UpdateAdoptionStatusUseCase'
 import { getAdoptionStatusClass } from '@/utils/statusStyles'
+import { useRepositories } from '@/composables/useRepositories'
 
 defineProps({
   applications: { type: Array, required: true },
 })
 const emit = defineEmits(['refresh'])
 
-const repo = new AdoptionRepository()
+const { adoption: repo } = useRepositories()
 const updateStatusUseCase = new UpdateAdoptionStatusUseCase(repo)
 const error = ref('')
 

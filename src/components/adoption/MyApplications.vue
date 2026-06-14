@@ -3,11 +3,11 @@ import { ref, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import { getAdoptionStatusClass } from '@/utils/statusStyles'
-import { AdoptionRepository } from '@/infrastructure/repositories/AdoptionRepository'
 import { GetMyApplicationsUseCase } from '@/application/use-cases/adoption/GetMyApplicationsUseCase'
+import { useRepositories } from '@/composables/useRepositories'
 
 const auth = useAuthStore()
-const repo = new AdoptionRepository()
+const { adoption: repo } = useRepositories()
 const useCase = new GetMyApplicationsUseCase(repo)
 
 const applications = ref([])

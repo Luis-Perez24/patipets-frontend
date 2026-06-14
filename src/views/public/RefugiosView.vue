@@ -1,20 +1,21 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { ShelterRepository } from '@/infrastructure/repositories/ShelterRepository'
 import { GetSheltersUseCase } from '@/application/use-cases/shelter/GetSheltersUseCase'
+import { useRepositories } from '@/composables/useRepositories'
 import ShelterListingCard from '@/components/shelter/ShelterListingCard.vue'
 
-const repo = new ShelterRepository()
+const { shelter: repo } = useRepositories()
 const useCase = new GetSheltersUseCase(repo)
 
 const shelters = ref([])
 const loading = ref(true)
+const error = ref('')
 
 onMounted(async () => {
   try {
     shelters.value = await useCase.execute()
-  } catch {
-    console.error('Error al cargar refugios')
+  } catch (e) {
+    error.value = e.message || 'Error al cargar refugios.'
   } finally {
     loading.value = false
   }
@@ -29,6 +30,10 @@ onMounted(async () => {
         <p class="mt-2 text-dark text-lg">
           Conoce los refugios registrados en la plataforma y los animales que esperan un hogar.
         </p>
+      </div>
+
+      <div v-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm mb-6">
+        {{ error }}
       </div>
 
       <div v-if="loading" class="flex items-center justify-center py-32">

@@ -1,11 +1,11 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { AdminRepository } from '@/infrastructure/repositories/AdminRepository'
 import { GetUsersUseCase } from '@/application/use-cases/admin/GetUsersUseCase'
 import { ToggleUserBlockUseCase } from '@/application/use-cases/admin/ToggleUserBlockUseCase'
 import UserDetailModal from '@/components/admin/UserDetailModal.vue'
+import { useRepositories } from '@/composables/useRepositories'
 
-const repo = new AdminRepository()
+const { admin: repo } = useRepositories()
 const getUseCase = new GetUsersUseCase(repo)
 const blockUseCase = new ToggleUserBlockUseCase(repo)
 

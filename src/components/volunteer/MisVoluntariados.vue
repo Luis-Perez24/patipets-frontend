@@ -1,15 +1,15 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { VolunteerRepository } from '@/infrastructure/repositories/VolunteerRepository'
 import { GetMyVolunteerApplicationsUseCase } from '@/application/use-cases/volunteer/GetMyVolunteerApplicationsUseCase'
 import { getVolunteerStatusClass } from '@/utils/statusStyles'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
+import { useRepositories } from '@/composables/useRepositories'
 
 const props = defineProps({
   userId: { type: String, required: true },
 })
 
-const repo = new VolunteerRepository()
+const { volunteer: repo } = useRepositories()
 const useCase = new GetMyVolunteerApplicationsUseCase(repo)
 
 const applications = ref([])

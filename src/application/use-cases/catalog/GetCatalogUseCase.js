@@ -3,7 +3,7 @@ export class GetCatalogUseCase {
     this.animalRepository = animalRepository
   }
 
-  async execute(filters = {}) {
-    return this.animalRepository.getAll(filters)
+  async execute(filters = {}, options = {}) {
+    return this.animalRepository.getAll(filters, options)
   }
 }

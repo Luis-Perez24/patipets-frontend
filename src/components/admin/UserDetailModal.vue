@@ -1,9 +1,9 @@
 <script setup>
 import { ref, watch } from 'vue'
-import { AdminRepository } from '@/infrastructure/repositories/AdminRepository'
 import { GetUserUseCase } from '@/application/use-cases/admin/GetUserUseCase'
 import { UpdateUserUseCase } from '@/application/use-cases/admin/UpdateUserUseCase'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
+import { useRepositories } from '@/composables/useRepositories'
 
 const props = defineProps({
   userId: { type: String, default: null },
@@ -11,7 +11,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['close', 'updated'])
 
-const repo = new AdminRepository()
+const { admin: repo } = useRepositories()
 const getUserUseCase = new GetUserUseCase(repo)
 const updateUserUseCase = new UpdateUserUseCase(repo)
 

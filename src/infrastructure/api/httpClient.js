@@ -17,17 +17,18 @@ class HttpClient {
     return headers
   }
 
-  async request(method, path, body = null) {
+  async request(method, path, body = null, options = {}) {
     const url = `${this.baseUrl}${path}`
-    const options = {
+    const opts = {
       method,
       headers: this.getBaseHeaders(),
+      signal: options.signal,
     }
     if (body) {
-      options.body = JSON.stringify(body)
+      opts.body = JSON.stringify(body)
     }
 
-    const response = await fetch(url, options)
+    const response = await fetch(url, opts)
     const json = await response.json().catch(() => ({}))
 
     if (!response.ok) {
@@ -37,7 +38,7 @@ class HttpClient {
     return json.datos ?? json.data ?? json
   }
 
-  async requestFormData(method, path, formData) {
+  async requestFormData(method, path, formData, options = {}) {
     const url = `${this.baseUrl}${path}`
     const headers = { Accept: 'application/json' }
     const token = localStorage.getItem('auth_token')
@@ -45,11 +46,11 @@ class HttpClient {
       headers['Authorization'] = `Bearer ${token}`
     }
 
-    const options = { method, headers }
+    const opts = { method, headers, signal: options.signal }
     if (formData && method !== 'GET') {
-      options.body = formData
+      opts.body = formData
     }
-    const response = await fetch(url, options)
+    const response = await fetch(url, opts)
     const json = await response.json().catch(() => ({}))
 
     if (!response.ok) {
@@ -59,20 +60,20 @@ class HttpClient {
     return json.datos ?? json.data ?? json
   }
 
-  get(path) {
-    return this.request('GET', path)
+  get(path, options = {}) {
+    return this.request('GET', path, null, options)
   }
 
-  post(path, body) {
-    return this.request('POST', path, body)
+  post(path, body, options = {}) {
+    return this.request('POST', path, body, options)
   }
 
-  put(path, body) {
-    return this.request('PUT', path, body)
+  put(path, body, options = {}) {
+    return this.request('PUT', path, body, options)
   }
 
-  delete(path) {
-    return this.request('DELETE', path)
+  delete(path, options = {}) {
+    return this.request('DELETE', path, null, options)
   }
 }
 

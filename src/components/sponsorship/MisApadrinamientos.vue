@@ -1,15 +1,15 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { SponsorshipRepository } from '@/infrastructure/repositories/SponsorshipRepository'
 import { GetMySponsorshipsUseCase } from '@/application/use-cases/sponsorship/GetMySponsorshipsUseCase'
 import { getSponsorshipStatusClass } from '@/utils/statusStyles'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
+import { useRepositories } from '@/composables/useRepositories'
 
 const props = defineProps({
   userId: { type: String, required: true },
 })
 
-const repo = new SponsorshipRepository()
+const { sponsorship: repo } = useRepositories()
 const useCase = new GetMySponsorshipsUseCase(repo)
 
 const sponsorships = ref([])
