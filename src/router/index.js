@@ -130,6 +130,36 @@ const router = createRouter({
       },
     },
     {
+      path: '/voluntariado',
+      name: 'voluntariado',
+      component: () => import('@/views/auth/VoluntariadoView.vue'),
+      beforeEnter: (_to, _from, next) => {
+        const auth = useAuthStore()
+        if (!auth.isAuthenticated) return next('/login?redirect=/voluntariado')
+        next()
+      },
+    },
+    {
+      path: '/voluntariado/inscribirse/:id',
+      name: 'inscribir-voluntariado',
+      component: () => import('@/views/auth/InscribirVoluntariadoView.vue'),
+      beforeEnter: (_to, _from, next) => {
+        const auth = useAuthStore()
+        if (!auth.isAuthenticated) return next(`/login?redirect=/voluntariado/inscribirse/${_to.params.id}`)
+        next()
+      },
+    },
+    {
+      path: '/voluntariado-exitoso',
+      name: 'voluntariado-exitoso',
+      component: () => import('@/views/auth/VoluntariadoExitosaView.vue'),
+      beforeEnter: (_to, _from, next) => {
+        const auth = useAuthStore()
+        if (!auth.isAuthenticated) return next('/login')
+        next()
+      },
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/views/public/NotFoundView.vue'),

@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { ProfileRepository } from '@/infrastructure/repositories/ProfileRepository'
 import { GetProfileUseCase } from '@/application/use-cases/profile/GetProfileUseCase'
@@ -7,7 +8,9 @@ import UserInfoCard from '@/components/profile/UserInfoCard.vue'
 import RoleActivationCards from '@/components/profile/RoleActivationCards.vue'
 import MyApplications from '@/components/adoption/MyApplications.vue'
 import MisApadrinamientos from '@/components/sponsorship/MisApadrinamientos.vue'
+import MisVoluntariados from '@/components/volunteer/MisVoluntariados.vue'
 
+const router = useRouter()
 const auth = useAuthStore()
 const repo = new ProfileRepository()
 const useCase = new GetProfileUseCase(repo)
@@ -26,8 +29,14 @@ onMounted(async () => {
 })
 
 function onActivate(roleKey) {
-  profile.value.roles.push(roleKey)
-  alert(`Te has inscrito como ${roleKey === 'voluntario' ? 'Voluntario' : 'Padrino'}. Esta funcionalidad se completará próximamente.`)
+  if (!profile.value.roles.includes(roleKey)) {
+    profile.value.roles.push(roleKey)
+  }
+  if (roleKey === 'voluntario') {
+    router.push('/voluntariado')
+  } else if (roleKey === 'padrino') {
+    router.push('/catalogo')
+  }
 }
 
 function onRequestShelter() {
@@ -102,6 +111,10 @@ function onRequestShelter() {
 
         <div class="mt-10">
           <MisApadrinamientos :user-id="auth.user?.id || '1'" />
+        </div>
+
+        <div class="mt-10">
+          <MisVoluntariados :user-id="auth.user?.id || '1'" />
         </div>
       </template>
     </div>
