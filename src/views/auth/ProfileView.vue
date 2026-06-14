@@ -40,7 +40,7 @@ function onActivate(roleKey) {
 }
 
 function onRequestShelter() {
-  alert('Solicitud de registro de refugio enviada. Recibirás una respuesta pronto.')
+  router.push('/solicitar-refugio')
 }
 </script>
 

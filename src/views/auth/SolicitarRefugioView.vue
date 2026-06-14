@@ -1,0 +1,153 @@
+<script setup>
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+import { ShelterRepository } from '@/infrastructure/repositories/ShelterRepository'
+import { RequestShelterUseCase } from '@/application/use-cases/shelter/RequestShelterUseCase'
+
+const router = useRouter()
+const auth = useAuthStore()
+const repo = new ShelterRepository()
+const useCase = new RequestShelterUseCase(repo)
+
+const form = ref({
+  nombre: '',
+  descripcion: '',
+  direccion: '',
+  region: '',
+  capacidad: '',
+})
+
+const error = ref('')
+const submitting = ref(false)
+
+const REGIONS = [
+  'Arica y Parinacota', 'Tarapacá', 'Antofagasta', 'Atacama',
+  'Coquimbo', 'Valparaíso', 'Metropolitana', "O'Higgins",
+  'Maule', 'Ñuble', 'Biobío', 'Araucanía', 'Los Ríos',
+  'Los Lagos', 'Aysén', 'Magallanes',
+]
+
+async function onSubmit() {
+  error.value = ''
+  submitting.value = true
+  try {
+    await useCase.execute({
+      userId: auth.user?.id || '1',
+      userName: auth.user?.name || '',
+      nombre: form.value.nombre,
+      descripcion: form.value.descripcion,
+      direccion: form.value.direccion,
+      region: form.value.region,
+      capacidad: Number(form.value.capacidad),
+    })
+    router.push('/solicitud-enviada')
+  } catch (e) {
+    error.value = e.message
+  } finally {
+    submitting.value = false
+  }
+}
+</script>
+
+<template>
+  <main class="min-h-screen bg-cream font-jakarta">
+    <div class="max-w-2xl mx-auto px-4 md:px-8 py-8 lg:py-12">
+      <router-link to="/perfil" class="inline-flex items-center gap-1 text-sm text-dark/60 hover:text-olive transition-colors mb-6">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        Volver al perfil
+      </router-link>
+
+      <div class="bg-white rounded-xl border border-[#e5e2df] shadow-[0_8px_30px_#1c1b1a0a] p-8">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-full bg-olive/15 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-olive" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl font-bold text-[#1c1b1a]">Solicitar registro de refugio</h1>
+            <p class="text-sm text-dark/60">Completa el formulario para solicitar una cuenta oficial en PatiPets</p>
+          </div>
+        </div>
+
+        <div v-if="error" class="bg-red-50 text-red-700 text-sm rounded-md p-4 mb-6 border border-red-200">
+          {{ error }}
+        </div>
+
+        <form @submit.prevent="onSubmit" class="space-y-5">
+          <div>
+            <label class="block text-sm font-semibold text-[#1c1b1a] mb-1">Nombre del refugio</label>
+            <input
+              v-model="form.nombre"
+              type="text"
+              placeholder="Ej: Patita Feliz"
+              class="w-full rounded-md border border-[#e5e2df] bg-white px-4 py-2.5 text-sm text-[#1c1b1a] placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-[#1c1b1a] mb-1">Descripción</label>
+            <textarea
+              v-model="form.descripcion"
+              rows="3"
+              placeholder="Cuéntanos sobre la misión de tu refugio..."
+              class="w-full rounded-md border border-[#e5e2df] bg-white px-4 py-2.5 text-sm text-[#1c1b1a] placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow resize-none"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-[#1c1b1a] mb-1">Dirección</label>
+            <input
+              v-model="form.direccion"
+              type="text"
+              placeholder="Ej: Av. Alemania 123, Temuco"
+              class="w-full rounded-md border border-[#e5e2df] bg-white px-4 py-2.5 text-sm text-[#1c1b1a] placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-[#1c1b1a] mb-1">Región</label>
+            <select
+              v-model="form.region"
+              class="w-full rounded-md border border-[#e5e2df] bg-white px-4 py-2.5 text-sm text-[#1c1b1a] focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+            >
+              <option value="" disabled>Selecciona una región</option>
+              <option v-for="r in REGIONS" :key="r" :value="r">{{ r }}</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-[#1c1b1a] mb-1">Capacidad de animales</label>
+            <input
+              v-model="form.capacidad"
+              type="number"
+              min="1"
+              placeholder="Ej: 50"
+              class="w-full rounded-md border border-[#e5e2df] bg-white px-4 py-2.5 text-sm text-[#1c1b1a] placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+            />
+          </div>
+
+          <div class="flex items-center gap-3 pt-2">
+            <button
+              type="submit"
+              :disabled="submitting"
+              class="bg-olive text-white font-medium text-sm rounded-md px-6 py-2.5 hover:opacity-90 transition-opacity disabled:opacity-50"
+            >
+              <span v-if="submitting" class="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2 align-middle" />
+              {{ submitting ? 'Enviando...' : 'Enviar solicitud' }}
+            </button>
+            <router-link
+              to="/perfil"
+              class="text-sm text-dark/60 hover:text-dark transition-colors"
+            >
+              Cancelar
+            </router-link>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</template>

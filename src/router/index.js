@@ -160,6 +160,26 @@ const router = createRouter({
       },
     },
     {
+      path: '/solicitar-refugio',
+      name: 'solicitar-refugio',
+      component: () => import('@/views/auth/SolicitarRefugioView.vue'),
+      beforeEnter: (_to, _from, next) => {
+        const auth = useAuthStore()
+        if (!auth.isAuthenticated) return next('/login?redirect=/solicitar-refugio')
+        next()
+      },
+    },
+    {
+      path: '/solicitud-enviada',
+      name: 'solicitud-enviada',
+      component: () => import('@/views/auth/SolicitudEnviadaView.vue'),
+      beforeEnter: (_to, _from, next) => {
+        const auth = useAuthStore()
+        if (!auth.isAuthenticated) return next('/login')
+        next()
+      },
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/views/public/NotFoundView.vue'),

@@ -1,5 +1,6 @@
 import { IShelterRepository } from '@/domain/repositories/IShelterRepository'
 import { Shelter } from '@/domain/entities/Shelter'
+import { ShelterRequest } from '@/domain/entities/ShelterRequest'
 
 const MOCK_SHELTERS = [
   {
@@ -40,9 +41,30 @@ const MOCK_SHELTERS = [
   },
 ]
 
+const MOCK_REQUESTS = []
+
+let requestCounter = 0
+
 export class ShelterRepository extends IShelterRepository {
   async getAll() {
     await new Promise(r => setTimeout(r, 200))
     return MOCK_SHELTERS.map(data => new Shelter(data))
+  }
+
+  async requestShelter(data) {
+    await new Promise(r => setTimeout(r, 300))
+    requestCounter++
+    const request = new ShelterRequest({
+      id: `sr_${requestCounter}`,
+      userId: data.userId,
+      userName: data.userName,
+      nombre: data.nombre,
+      direccion: data.direccion,
+      region: data.region,
+      capacidad: data.capacidad,
+      descripcion: data.descripcion || '',
+    })
+    MOCK_REQUESTS.push(request)
+    return request
   }
 }
