@@ -1,0 +1,17 @@
+export class IVolunteerRepository {
+  async getOpportunities() {
+    throw new Error('IVolunteerRepository: getOpportunities() not implemented')
+  }
+
+  async getOpportunityById(_id) {
+    throw new Error('IVolunteerRepository: getOpportunityById() not implemented')
+  }
+
+  async apply(_data) {
+    throw new Error('IVolunteerRepository: apply() not implemented')
+  }
+
+  async getByUserId(_userId) {
+    throw new Error('IVolunteerRepository: getByUserId() not implemented')
+  }
+}

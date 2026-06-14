@@ -44,7 +44,7 @@ function onAdoptar() {
 }
 
 function onApadrinar(animal) {
-  alert(`Has iniciado el proceso de apadrinamiento para ${animal.name}.`)
+  router.push(`/apadrinar/${animal.id}`)
 }
 </script>
 

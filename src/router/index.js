@@ -110,6 +110,26 @@ const router = createRouter({
       },
     },
     {
+      path: '/apadrinar/:id',
+      name: 'apadrinar',
+      component: () => import('@/views/auth/ApadrinarView.vue'),
+      beforeEnter: (_to, _from, next) => {
+        const auth = useAuthStore()
+        if (!auth.isAuthenticated) return next(`/login?redirect=/apadrinar/${_to.params.id}`)
+        next()
+      },
+    },
+    {
+      path: '/apadrinamiento-exitoso',
+      name: 'apadrinamiento-exitoso',
+      component: () => import('@/views/auth/ApadrinamientoExitosaView.vue'),
+      beforeEnter: (_to, _from, next) => {
+        const auth = useAuthStore()
+        if (!auth.isAuthenticated) return next('/login')
+        next()
+      },
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/views/public/NotFoundView.vue'),

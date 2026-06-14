@@ -6,6 +6,7 @@ import { GetProfileUseCase } from '@/application/use-cases/profile/GetProfileUse
 import UserInfoCard from '@/components/profile/UserInfoCard.vue'
 import RoleActivationCards from '@/components/profile/RoleActivationCards.vue'
 import MyApplications from '@/components/adoption/MyApplications.vue'
+import MisApadrinamientos from '@/components/sponsorship/MisApadrinamientos.vue'
 
 const auth = useAuthStore()
 const repo = new ProfileRepository()
@@ -97,6 +98,10 @@ function onRequestShelter() {
 
         <div class="mt-10">
           <MyApplications />
+        </div>
+
+        <div class="mt-10">
+          <MisApadrinamientos :user-id="auth.user?.id || '1'" />
         </div>
       </template>
     </div>
