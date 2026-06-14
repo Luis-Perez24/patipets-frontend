@@ -46,4 +46,8 @@ export class IShelterRepository {
   async unblockUser(_id) {
     throw new Error('IShelterRepository: unblockUser() not implemented')
   }
+
+  async getPendingSolicitudes() {
+    throw new Error('IShelterRepository: getPendingSolicitudes() not implemented')
+  }
 }

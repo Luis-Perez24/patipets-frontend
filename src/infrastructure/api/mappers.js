@@ -229,3 +229,18 @@ export function mapProfileToBackend(data) {
     biografia: data.bio,
   }
 }
+
+export function mapSolicitudFromBackend(raw) {
+  return {
+    id: String(raw.id ?? ''),
+    tipo: raw.tipo ?? raw.tipoSolicitud ?? '',
+    nombre: raw.nombre ?? raw.nombreRefugio ?? raw.animalNombre ?? raw.titulo ?? '',
+    solicitante: raw.nombreSolicitante ?? raw.nombreCompleto ?? raw.usuarioNombre ?? '',
+    descripcion: raw.descripcion ?? raw.historia ?? '',
+    direccion: raw.direccion ?? '',
+    region: raw.region ?? '',
+    fecha: raw.fechaSolicitud ?? raw.fechaCreacion ?? raw.createdAt ?? new Date().toISOString(),
+    estado: raw.estado ?? 'pendiente',
+    usuarioId: String(raw.usuarioId ?? raw.userId ?? ''),
+  }
+}

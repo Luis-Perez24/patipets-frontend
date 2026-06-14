@@ -6,6 +6,7 @@ import {
   mapShelterFromBackend,
   mapShelterRequestToBackend,
   mapShelterRequestFromBackend,
+  mapSolicitudFromBackend,
   mapDashboardStatsFromBackend,
   mapUserFromAdminBackend,
   mapUserToAdminBackend,
@@ -83,5 +84,11 @@ export class ShelterRepository extends IShelterRepository {
   async unblockUser(id) {
     const result = await httpClient.put(`/admin/usuarios/${id}/desbloquear`)
     return mapUserFromAdminBackend(result)
+  }
+
+  async getPendingSolicitudes() {
+    const data = await httpClient.get('/admin/solicitudes/pendientes')
+    const list = Array.isArray(data) ? data : (data.contenido ?? data.content ?? [])
+    return list.map(mapSolicitudFromBackend)
   }
 }
