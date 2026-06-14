@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { ShelterRepository } from '@/infrastructure/repositories/ShelterRepository'
 import { GetUsersUseCase } from '@/application/use-cases/admin/GetUsersUseCase'
 import { ToggleUserBlockUseCase } from '@/application/use-cases/admin/ToggleUserBlockUseCase'
+import UserDetailModal from '@/components/admin/UserDetailModal.vue'
 
 const repo = new ShelterRepository()
 const getUseCase = new GetUsersUseCase(repo)
@@ -16,6 +17,13 @@ const search = ref('')
 const roleFilter = ref('')
 const fechaDesde = ref('')
 const fechaHasta = ref('')
+const selectedUserId = ref(null)
+const showDetailModal = ref(false)
+
+function openDetail(userId) {
+  selectedUserId.value = userId
+  showDetailModal.value = true
+}
 
 async function loadUsers() {
   loading.value = true
@@ -131,7 +139,7 @@ onMounted(loadUsers)
           </tr>
         </thead>
         <tbody class="divide-y divide-muted">
-          <tr v-for="user in users" :key="user.id" class="hover:bg-cream/50 transition-colors">
+          <tr v-for="user in users" :key="user.id" class="hover:bg-cream/50 transition-colors cursor-pointer" @click="openDetail(user.id)">
             <td class="px-4 py-3 font-medium text-heading">{{ user.name }}</td>
             <td class="px-4 py-3 text-dark/70">{{ user.email }}</td>
             <td class="px-4 py-3">
@@ -167,5 +175,12 @@ onMounted(loadUsers)
         </tbody>
       </table>
     </div>
+
+    <UserDetailModal
+      :show="showDetailModal"
+      :user-id="selectedUserId"
+      @close="showDetailModal = false"
+      @updated="loadUsers"
+    />
   </div>
 </template>
