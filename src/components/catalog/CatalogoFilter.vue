@@ -21,7 +21,7 @@ watch(() => props.filters, (v) => {
 }, { deep: true })
 
 function clearAll() {
-  local.value = { species: '', location: '', size: [], ageGroup: '' }
+  local.value = { species: '', location: '', size: [], ageGroup: '', shelterName: '' }
   emit('clear')
 }
 

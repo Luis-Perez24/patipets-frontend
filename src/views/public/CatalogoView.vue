@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { AnimalRepository } from '@/infrastructure/repositories/AnimalRepository'
 import { GetCatalogUseCase } from '@/application/use-cases/catalog/GetCatalogUseCase'
 import CatalogoFilter from '@/components/catalog/CatalogoFilter.vue'
@@ -8,6 +9,7 @@ import AnimalCard from '@/components/catalog/AnimalCard.vue'
 import CatalogPagination from '@/components/catalog/CatalogPagination.vue'
 
 const ITEMS_PER_PAGE = 6
+const route = useRoute()
 
 const repo = new AnimalRepository()
 const useCase = new GetCatalogUseCase(repo)
@@ -23,6 +25,7 @@ const filters = ref({
   location: '',
   size: [],
   ageGroup: '',
+  shelterName: route.query.shelter || '',
 })
 
 const totalPages = ref(1)
@@ -55,7 +58,7 @@ function applyFilters(newFilters) {
 }
 
 function clearFilters() {
-  filters.value = { species: '', location: '', size: [], ageGroup: '' }
+  filters.value = { species: '', location: '', size: [], ageGroup: '', shelterName: '' }
   searchQuery.value = ''
   currentPage.value = 1
   loadAnimals()

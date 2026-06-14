@@ -92,7 +92,7 @@ const MOCK_ANIMALS = [
   },
 ]
 
-const FILTER_FIELDS = ['species', 'size', 'ageGroup', 'location', 'search']
+const FILTER_FIELDS = ['species', 'size', 'ageGroup', 'location', 'search', 'shelterName']
 
 function matchesFilters(animal, filters) {
   return FILTER_FIELDS.every((field) => {
