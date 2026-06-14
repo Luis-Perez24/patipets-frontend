@@ -89,6 +89,21 @@ const router = createRouter({
         next()
       },
     },
+    {
+      path: '/adopcion-exitosa',
+      name: 'adopcion-exitosa',
+      component: () => import('@/views/auth/AdopcionExitosaView.vue'),
+      beforeEnter: (_to, _from, next) => {
+        const auth = useAuthStore()
+        if (!auth.isAuthenticated) return next('/login')
+        next()
+      },
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('@/views/public/NotFoundView.vue'),
+    },
   ],
 })
 

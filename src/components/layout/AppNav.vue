@@ -4,6 +4,7 @@ import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
 const isMenuOpen = ref(false)
+const showNotif = ref(false)
 
 const links = [
   { to: '/catalogo', label: 'Catálogo' },
@@ -49,22 +50,49 @@ function closeMenu() {
       </div>
 
       <div v-if="auth.isAuthenticated" class="hidden md:flex items-center gap-4">
-        <button class="relative" aria-label="Notificaciones">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 20 20"
-            fill="#444840"
-            class="w-5 h-5"
+        <div class="relative">
+          <button class="relative" aria-label="Notificaciones" @click="showNotif = !showNotif">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              fill="#444840"
+              class="w-5 h-5"
+            >
+              <path
+                d="M10 2a6 6 0 0 0-6 6v3.586l-.707.707A1 1 0 0 0 4 14h12a1 1 0 0 0 .707-1.707L16 11.586V8a6 6 0 0 0-6-6Z"
+              />
+              <path
+                d="M10 18a3 3 0 0 1-3-3h6a3 3 0 0 1-3 3Z"
+              />
+            </svg>
+            <span class="absolute -top-0.5 -right-0.5 w-2 h-2 bg-[#8e4e14] rounded-full" />
+          </button>
+
+          <transition
+            enter-active-class="transition-all duration-150 ease-out"
+            enter-from-class="opacity-0 -translate-y-1"
+            enter-to-class="opacity-100 translate-y-0"
+            leave-active-class="transition-all duration-100 ease-in"
+            leave-from-class="opacity-100 translate-y-0"
+            leave-to-class="opacity-0 -translate-y-1"
           >
-            <path
-              d="M10 2a6 6 0 0 0-6 6v3.586l-.707.707A1 1 0 0 0 4 14h12a1 1 0 0 0 .707-1.707L16 11.586V8a6 6 0 0 0-6-6Z"
-            />
-            <path
-              d="M10 18a3 3 0 0 1-3-3h6a3 3 0 0 1-3 3Z"
-            />
-          </svg>
-          <span class="absolute -top-0.5 -right-0.5 w-2 h-2 bg-[#8e4e14] rounded-full" />
-        </button>
+            <div
+              v-if="showNotif"
+              class="absolute right-0 top-full mt-2 w-72 bg-white rounded-xl border border-[#e5e2df] shadow-lg overflow-hidden"
+            >
+              <div class="p-4 text-center">
+                <p class="text-sm text-dark/60">No tienes notificaciones aún.</p>
+                <router-link
+                  to="/perfil"
+                  class="inline-block mt-2 text-xs text-olive font-medium hover:opacity-80"
+                  @click="showNotif = false"
+                >
+                  Ir a mi perfil
+                </router-link>
+              </div>
+            </div>
+          </transition>
+        </div>
 
         <div class="pl-4">
           <router-link

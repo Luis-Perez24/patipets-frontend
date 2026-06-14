@@ -98,7 +98,7 @@ async function handleSubmit(agreementData) {
       agreements: formData.agreements,
       signature: formData.signature,
     })
-    router.push('/catalogo')
+    router.push(`/adopcion-exitosa?animal=${encodeURIComponent(animal.value.name)}`)
   } catch (e) {
     error.value = e.message
   } finally {
