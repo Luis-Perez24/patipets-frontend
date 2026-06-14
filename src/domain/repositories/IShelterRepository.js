@@ -23,6 +23,10 @@ export class IShelterRepository {
     throw new Error('IShelterRepository: getDashboardStats() not implemented')
   }
 
+  async getPublicDashboardStats() {
+    throw new Error('IShelterRepository: getPublicDashboardStats() not implemented')
+  }
+
   async getUsers(_filters) {
     throw new Error('IShelterRepository: getUsers() not implemented')
   }

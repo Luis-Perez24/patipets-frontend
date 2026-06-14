@@ -4,6 +4,7 @@ export class Adoption {
     userId, userName, email, phone, address, region,
     housingType, hasYard, hasChildren, childrenAges,
     hasOtherPets, otherPetsDetail, hoursAlone, caretaker,
+    nivelActividad, descripcionEspacio,
     agreements, signature,
     status = 'pendiente', createdAt,
   }) {
@@ -26,6 +27,8 @@ export class Adoption {
     this.otherPetsDetail = otherPetsDetail
     this.hoursAlone = hoursAlone
     this.caretaker = caretaker
+    this.nivelActividad = nivelActividad || 'MODERADO'
+    this.descripcionEspacio = descripcionEspacio || ''
     this.agreements = agreements
     this.signature = signature
     this.status = status

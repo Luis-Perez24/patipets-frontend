@@ -5,6 +5,8 @@ import { ShelterRepository } from '@/infrastructure/repositories/ShelterReposito
 import { AnimalRepository } from '@/infrastructure/repositories/AnimalRepository'
 import { AdoptionRepository } from '@/infrastructure/repositories/AdoptionRepository'
 import { VolunteerRepository } from '@/infrastructure/repositories/VolunteerRepository'
+import { GetShelterByIdUseCase } from '@/application/use-cases/shelter/GetShelterByIdUseCase'
+import { GetAnimalsByShelterUseCase } from '@/application/use-cases/shelter/GetAnimalsByShelterUseCase'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import { tabClass } from '@/utils/tabHelper'
 import ResumenTab from '@/components/panel/ResumenTab.vue'
@@ -18,6 +20,8 @@ const shelterRepo = new ShelterRepository()
 const animalRepo = new AnimalRepository()
 const adoptionRepo = new AdoptionRepository()
 const volunteerRepo = new VolunteerRepository()
+const getShelterById = new GetShelterByIdUseCase(shelterRepo)
+const getAnimalsByShelter = new GetAnimalsByShelterUseCase(animalRepo)
 
 const shelter = ref(null)
 const animals = ref([])
@@ -39,11 +43,8 @@ async function loadData() {
   loading.value = true
   error.value = ''
   try {
-    const allShelters = await shelterRepo.getAll()
-    shelter.value = allShelters.find(s => s.id === route.params.shelterId) || null
-
-    const allAnimals = await animalRepo.getAll()
-    animals.value = allAnimals.filter(a => a.shelterId === route.params.shelterId)
+    shelter.value = await getShelterById.execute(route.params.shelterId)
+    animals.value = await getAnimalsByShelter.execute(route.params.shelterId)
 
     applications.value = await adoptionRepo.getByShelterId(route.params.shelterId)
     opportunities.value = await volunteerRepo.getByShelterId(route.params.shelterId)

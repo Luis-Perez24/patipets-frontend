@@ -3,12 +3,16 @@ import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ShelterRepository } from '@/infrastructure/repositories/ShelterRepository'
 import { AnimalRepository } from '@/infrastructure/repositories/AnimalRepository'
+import { GetShelterByIdUseCase } from '@/application/use-cases/shelter/GetShelterByIdUseCase'
+import { GetAnimalsByShelterUseCase } from '@/application/use-cases/shelter/GetAnimalsByShelterUseCase'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 
 const route = useRoute()
 const router = useRouter()
 const shelterRepo = new ShelterRepository()
 const animalRepo = new AnimalRepository()
+const getShelterById = new GetShelterByIdUseCase(shelterRepo)
+const getAnimalsByShelter = new GetAnimalsByShelterUseCase(animalRepo)
 
 const shelter = ref(null)
 const animals = ref([])
@@ -19,11 +23,9 @@ async function loadData() {
   loading.value = true
   error.value = ''
   try {
-    const allShelters = await shelterRepo.getAll()
-    shelter.value = allShelters.find(s => s.id === route.params.id) || null
+    shelter.value = await getShelterById.execute(route.params.id)
     if (shelter.value) {
-      const allAnimals = await animalRepo.getAll()
-      animals.value = allAnimals.filter(a => a.shelterId === route.params.id)
+      animals.value = await getAnimalsByShelter.execute(route.params.id)
     }
   } catch (e) {
     error.value = e.message || 'Error al cargar datos del refugio.'

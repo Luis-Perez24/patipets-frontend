@@ -5,6 +5,7 @@ import AppSpinner from '@/components/ui/AppSpinner.vue'
 import { useAuthStore } from '@/stores/auth'
 import { ProfileRepository } from '@/infrastructure/repositories/ProfileRepository'
 import { GetProfileUseCase } from '@/application/use-cases/profile/GetProfileUseCase'
+import { GetProfileActivitiesUseCase } from '@/application/use-cases/profile/GetProfileActivitiesUseCase'
 import UserInfoCard from '@/components/profile/UserInfoCard.vue'
 import RoleActivationCards from '@/components/profile/RoleActivationCards.vue'
 import MyApplications from '@/components/adoption/MyApplications.vue'
@@ -16,6 +17,7 @@ const router = useRouter()
 const auth = useAuthStore()
 const repo = new ProfileRepository()
 const useCase = new GetProfileUseCase(repo)
+const getProfileActivities = new GetProfileActivitiesUseCase(repo)
 
 const profile = ref(null)
 const loading = ref(true)
@@ -25,8 +27,7 @@ const error = ref('')
 onMounted(async () => {
   try {
     profile.value = await useCase.execute(auth.user?.id || '1')
-    const raw = await repo.getActivities()
-    activities.value = raw
+    activities.value = await getProfileActivities.execute()
   } catch (e) {
     error.value = e.message || 'Error al cargar perfil.'
   } finally {

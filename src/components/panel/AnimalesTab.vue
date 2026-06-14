@@ -1,7 +1,6 @@
 <script setup>
 import { ref } from 'vue'
 import { AnimalRepository } from '@/infrastructure/repositories/AnimalRepository'
-import { Animal } from '@/domain/entities/Animal'
 import { DeleteAnimalUseCase } from '@/application/use-cases/shelter/DeleteAnimalUseCase'
 import AnimalCard from '@/components/catalog/AnimalCard.vue'
 import FormularioAnimal from '@/components/panel/FormularioAnimal.vue'
