@@ -1,12 +1,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { ShelterRepository } from '@/infrastructure/repositories/ShelterRepository'
-import { AnimalRepository } from '@/infrastructure/repositories/AnimalRepository'
-import { AdoptionRepository } from '@/infrastructure/repositories/AdoptionRepository'
-import { VolunteerRepository } from '@/infrastructure/repositories/VolunteerRepository'
 import { GetShelterByIdUseCase } from '@/application/use-cases/shelter/GetShelterByIdUseCase'
 import { GetAnimalsByShelterUseCase } from '@/application/use-cases/shelter/GetAnimalsByShelterUseCase'
+import { useRepositories } from '@/composables/useRepositories'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import { tabClass } from '@/utils/tabHelper'
 import ResumenTab from '@/components/panel/ResumenTab.vue'
@@ -16,10 +13,7 @@ import ConvocatoriasTab from '@/components/panel/ConvocatoriasTab.vue'
 import AlertasTab from '@/components/panel/AlertasTab.vue'
 
 const route = useRoute()
-const shelterRepo = new ShelterRepository()
-const animalRepo = new AnimalRepository()
-const adoptionRepo = new AdoptionRepository()
-const volunteerRepo = new VolunteerRepository()
+const { shelter: shelterRepo, animal: animalRepo, adoption: adoptionRepo, volunteer: volunteerRepo } = useRepositories()
 const getShelterById = new GetShelterByIdUseCase(shelterRepo)
 const getAnimalsByShelter = new GetAnimalsByShelterUseCase(animalRepo)
 

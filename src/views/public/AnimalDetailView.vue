@@ -1,9 +1,10 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { AnimalRepository } from '@/infrastructure/repositories/AnimalRepository'
 import { GetAnimalDetailUseCase } from '@/application/use-cases/catalog/GetAnimalDetailUseCase'
 import { GetCatalogUseCase } from '@/application/use-cases/catalog/GetCatalogUseCase'
+import { useRepositories } from '@/composables/useRepositories'
+import AppSpinner from '@/components/ui/AppSpinner.vue'
 import AnimalHero from '@/components/catalog/AnimalHero.vue'
 import AnimalStory from '@/components/catalog/AnimalStory.vue'
 import AnimalHealth from '@/components/catalog/AnimalHealth.vue'
@@ -12,7 +13,7 @@ import SuggestedAnimals from '@/components/catalog/SuggestedAnimals.vue'
 
 const route = useRoute()
 const router = useRouter()
-const repo = new AnimalRepository()
+const { animal: repo } = useRepositories()
 const detailUseCase = new GetAnimalDetailUseCase(repo)
 const catalogUseCase = new GetCatalogUseCase(repo)
 
@@ -53,7 +54,7 @@ function onApadrinar(animal) {
   <main class="min-h-screen bg-cream font-jakarta">
     <div class="max-w-7xl mx-auto px-4 md:px-8 py-8 lg:py-12">
       <div v-if="loading" class="flex items-center justify-center py-32">
-        <div class="w-8 h-8 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
+        <AppSpinner size="lg" />
       </div>
 
       <div v-else-if="error" class="text-center py-32">

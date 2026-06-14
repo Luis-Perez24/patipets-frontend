@@ -37,7 +37,8 @@ export class AuthRepository extends IAuthRepository {
       const rawUser = data.usuario ?? data
       const mapped = mapUserFromBackend(rawUser)
       return new User(mapped)
-    } catch {
+    } catch (e) {
+      console.warn('Error al obtener usuario actual:', e)
       return null
     }
   }

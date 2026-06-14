@@ -1,13 +1,14 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
-import { ProfileRepository } from '@/infrastructure/repositories/ProfileRepository'
 import { GetProfileUseCase } from '@/application/use-cases/profile/GetProfileUseCase'
 import { UpdateProfileUseCase } from '@/application/use-cases/profile/UpdateProfileUseCase'
 import { UpdatePasswordUseCase } from '@/application/use-cases/profile/UpdatePasswordUseCase'
+import { useRepositories } from '@/composables/useRepositories'
+import AppSpinner from '@/components/ui/AppSpinner.vue'
 
 const auth = useAuthStore()
-const repo = new ProfileRepository()
+const { profile: repo } = useRepositories()
 const getUseCase = new GetProfileUseCase(repo)
 const updateUseCase = new UpdateProfileUseCase(repo)
 const updatePasswordUseCase = new UpdatePasswordUseCase(repo)
@@ -116,7 +117,7 @@ async function handleChangePassword() {
       </div>
 
       <div v-if="loading" class="flex items-center justify-center py-32">
-        <div class="w-8 h-8 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
+        <AppSpinner size="lg" />
       </div>
 
       <template v-else>

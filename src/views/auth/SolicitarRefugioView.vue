@@ -3,12 +3,12 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import { useAuthStore } from '@/stores/auth'
-import { ShelterRepository } from '@/infrastructure/repositories/ShelterRepository'
 import { RequestShelterUseCase } from '@/application/use-cases/shelter/RequestShelterUseCase'
+import { useRepositories } from '@/composables/useRepositories'
 
 const router = useRouter()
 const auth = useAuthStore()
-const repo = new ShelterRepository()
+const { shelter: repo } = useRepositories()
 const useCase = new RequestShelterUseCase(repo)
 
 const form = ref({

@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { GetSheltersUseCase } from '@/application/use-cases/shelter/GetSheltersUseCase'
 import { useRepositories } from '@/composables/useRepositories'
+import AppSpinner from '@/components/ui/AppSpinner.vue'
 import ShelterListingCard from '@/components/shelter/ShelterListingCard.vue'
 
 const { shelter: repo } = useRepositories()
@@ -37,7 +38,7 @@ onMounted(async () => {
       </div>
 
       <div v-if="loading" class="flex items-center justify-center py-32">
-        <div class="w-8 h-8 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
+        <AppSpinner size="lg" />
       </div>
 
       <div v-else-if="shelters.length === 0" class="text-center py-32">

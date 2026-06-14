@@ -3,14 +3,14 @@ import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import { useAuthStore } from '@/stores/auth'
-import { VolunteerRepository } from '@/infrastructure/repositories/VolunteerRepository'
 import { GetVolunteerOpportunitiesUseCase } from '@/application/use-cases/volunteer/GetVolunteerOpportunitiesUseCase'
 import { ApplyForVolunteerUseCase } from '@/application/use-cases/volunteer/ApplyForVolunteerUseCase'
+import { useRepositories } from '@/composables/useRepositories'
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
-const repo = new VolunteerRepository()
+const { volunteer: repo } = useRepositories()
 const getOppsUseCase = new GetVolunteerOpportunitiesUseCase(repo)
 const applyUseCase = new ApplyForVolunteerUseCase(repo)
 

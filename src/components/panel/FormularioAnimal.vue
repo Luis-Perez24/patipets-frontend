@@ -6,6 +6,7 @@ import { UploadAnimalImageUseCase } from '@/application/use-cases/animal/UploadA
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import AppImageUploader from '@/components/ui/AppImageUploader.vue'
 import { useRepositories } from '@/composables/useRepositories'
+import { radioClass } from '@/utils/tabHelper'
 
 const props = defineProps({
   show: { type: Boolean, default: false },
@@ -101,10 +102,6 @@ function handleClose() {
   emit('close')
 }
 
-const RADIO = (val, cur) => [
-  'px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer',
-  val === cur ? 'bg-olive text-white' : 'bg-muted text-dark hover:bg-muted-hover',
-].join(' ')
 </script>
 
 <template>
@@ -142,9 +139,9 @@ const RADIO = (val, cur) => [
             <div class="flex flex-col gap-1.5">
               <label class="text-xs font-semibold text-dark">Especie <span class="text-red-500">*</span></label>
               <div class="flex gap-1.5">
-                <button type="button" :class="RADIO('Perro', local.species)" @click="local.species = 'Perro'">Perro</button>
-                <button type="button" :class="RADIO('Gato', local.species)" @click="local.species = 'Gato'">Gato</button>
-                <button type="button" :class="RADIO('Otro', local.species)" @click="local.species = 'Otro'">Otro</button>
+                <button type="button" :class="radioClass('Perro', local.species)" @click="local.species = 'Perro'">Perro</button>
+                <button type="button" :class="radioClass('Gato', local.species)" @click="local.species = 'Gato'">Gato</button>
+                <button type="button" :class="radioClass('Otro', local.species)" @click="local.species = 'Otro'">Otro</button>
               </div>
             </div>
             <div class="flex flex-col gap-1.5">
@@ -157,17 +154,17 @@ const RADIO = (val, cur) => [
             <div class="flex flex-col gap-1.5">
               <label class="text-xs font-semibold text-dark">Tamaño</label>
               <div class="flex gap-1.5">
-                <button type="button" :class="RADIO('pequeño', local.size)" @click="local.size = 'pequeño'">Pequeño</button>
-                <button type="button" :class="RADIO('mediano', local.size)" @click="local.size = 'mediano'">Mediano</button>
-                <button type="button" :class="RADIO('grande', local.size)" @click="local.size = 'grande'">Grande</button>
+                <button type="button" :class="radioClass('pequeño', local.size)" @click="local.size = 'pequeño'">Pequeño</button>
+                <button type="button" :class="radioClass('mediano', local.size)" @click="local.size = 'mediano'">Mediano</button>
+                <button type="button" :class="radioClass('grande', local.size)" @click="local.size = 'grande'">Grande</button>
               </div>
             </div>
             <div class="flex flex-col gap-1.5">
               <label class="text-xs font-semibold text-dark">Estado</label>
               <div class="flex gap-1.5">
-                <button type="button" :class="RADIO('disponible', local.status)" @click="local.status = 'disponible'">Disponible</button>
-                <button type="button" :class="RADIO('en proceso', local.status)" @click="local.status = 'en proceso'">En proceso</button>
-                <button type="button" :class="RADIO('adoptado', local.status)" @click="local.status = 'adoptado'">Adoptado</button>
+                <button type="button" :class="radioClass('disponible', local.status)" @click="local.status = 'disponible'">Disponible</button>
+                <button type="button" :class="radioClass('en proceso', local.status)" @click="local.status = 'en proceso'">En proceso</button>
+                <button type="button" :class="radioClass('adoptado', local.status)" @click="local.status = 'adoptado'">Adoptado</button>
               </div>
             </div>
           </div>

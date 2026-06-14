@@ -3,9 +3,9 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import { useAuthStore } from '@/stores/auth'
-import { ProfileRepository } from '@/infrastructure/repositories/ProfileRepository'
 import { GetProfileUseCase } from '@/application/use-cases/profile/GetProfileUseCase'
 import { GetProfileActivitiesUseCase } from '@/application/use-cases/profile/GetProfileActivitiesUseCase'
+import { useRepositories } from '@/composables/useRepositories'
 import UserInfoCard from '@/components/profile/UserInfoCard.vue'
 import RoleActivationCards from '@/components/profile/RoleActivationCards.vue'
 import MyApplications from '@/components/adoption/MyApplications.vue'
@@ -15,7 +15,7 @@ import ActivityTimeline from '@/components/profile/ActivityTimeline.vue'
 
 const router = useRouter()
 const auth = useAuthStore()
-const repo = new ProfileRepository()
+const { profile: repo } = useRepositories()
 const useCase = new GetProfileUseCase(repo)
 const getProfileActivities = new GetProfileActivitiesUseCase(repo)
 
@@ -26,7 +26,7 @@ const error = ref('')
 
 onMounted(async () => {
   try {
-    profile.value = await useCase.execute(auth.user?.id || '1')
+    profile.value = await useCase.execute(auth.user?.id)
     activities.value = await getProfileActivities.execute()
   } catch (e) {
     error.value = e.message || 'Error al cargar perfil.'

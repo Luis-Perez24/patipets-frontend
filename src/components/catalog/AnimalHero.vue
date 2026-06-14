@@ -1,6 +1,7 @@
 <script setup>
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { STATUS_LABELS as ANIMAL_STATUS_LABELS } from '@/utils/statusStyles'
 
 const props = defineProps({
   animal: { type: Object, required: true },
@@ -11,9 +12,8 @@ const auth = useAuthStore()
 const router = useRouter()
 
 const STATUS_LABELS = {
-  disponible: 'Disponible',
+  ...ANIMAL_STATUS_LABELS,
   'en proceso': 'En proceso de adopción',
-  adoptado: 'Adoptado',
 }
 
 function handleAdoptar() {

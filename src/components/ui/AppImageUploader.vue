@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import AppSpinner from '@/components/ui/AppSpinner.vue'
 
 const emit = defineEmits(['uploaded', 'removed'])
 defineProps({
@@ -72,7 +73,7 @@ function removePhoto(url) {
     </div>
 
     <div v-if="uploading" class="flex items-center gap-2 text-sm text-dark/60">
-      <div class="w-4 h-4 border-2 border-olive/30 border-t-olive rounded-full animate-spin" />
+      <AppSpinner size="sm" />
       Subiendo imagen...
     </div>
   </div>

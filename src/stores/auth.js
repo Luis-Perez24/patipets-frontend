@@ -1,11 +1,11 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
-import { AuthRepository } from '@/infrastructure/repositories/AuthRepository'
 import { LoginUseCase } from '@/application/use-cases/auth/LoginUseCase'
 import { LogoutUseCase } from '@/application/use-cases/auth/LogoutUseCase'
 import { RegisterUseCase } from '@/application/use-cases/auth/RegisterUseCase'
+import { useRepositories } from '@/composables/useRepositories'
 
-const authRepo = new AuthRepository()
+const { auth: authRepo } = useRepositories()
 const loginUseCase = new LoginUseCase(authRepo)
 const logoutUseCase = new LogoutUseCase(authRepo)
 const registerUseCase = new RegisterUseCase(authRepo)

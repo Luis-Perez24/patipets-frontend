@@ -4,6 +4,7 @@ import { GetUsersUseCase } from '@/application/use-cases/admin/GetUsersUseCase'
 import { ToggleUserBlockUseCase } from '@/application/use-cases/admin/ToggleUserBlockUseCase'
 import UserDetailModal from '@/components/admin/UserDetailModal.vue'
 import { useRepositories } from '@/composables/useRepositories'
+import AppSpinner from '@/components/ui/AppSpinner.vue'
 
 const { admin: repo } = useRepositories()
 const getUseCase = new GetUsersUseCase(repo)
@@ -116,7 +117,7 @@ onMounted(loadUsers)
     </div>
 
     <div v-if="loading" class="flex items-center justify-center py-20">
-      <div class="w-8 h-8 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
+      <AppSpinner size="lg" />
     </div>
 
     <div v-else-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">

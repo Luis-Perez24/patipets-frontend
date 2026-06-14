@@ -2,10 +2,10 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { AnimalRepository } from '@/infrastructure/repositories/AnimalRepository'
 import { GetAnimalDetailUseCase } from '@/application/use-cases/catalog/GetAnimalDetailUseCase'
-import { AdoptionRepository } from '@/infrastructure/repositories/AdoptionRepository'
 import { ApplyForAdoptionUseCase } from '@/application/use-cases/adoption/ApplyForAdoptionUseCase'
+import { useRepositories } from '@/composables/useRepositories'
+import AppSpinner from '@/components/ui/AppSpinner.vue'
 import StepIndicator from '@/components/adoption/StepIndicator.vue'
 import AnimalSidebarCard from '@/components/adoption/AnimalSidebarCard.vue'
 import PasoInfoPersonal from '@/components/adoption/PasoInfoPersonal.vue'
@@ -16,9 +16,8 @@ const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 
-const animalRepo = new AnimalRepository()
+const { animal: animalRepo, adoption: adoptionRepo } = useRepositories()
 const detailUseCase = new GetAnimalDetailUseCase(animalRepo)
-const adoptionRepo = new AdoptionRepository()
 const applyUseCase = new ApplyForAdoptionUseCase(adoptionRepo)
 
 const animal = ref(null)
@@ -111,7 +110,7 @@ async function handleSubmit(agreementData) {
   <main class="min-h-screen bg-cream font-jakarta">
     <div class="max-w-7xl mx-auto px-4 md:px-8 py-8 lg:py-10">
       <div v-if="loading" class="flex items-center justify-center py-32">
-        <div class="w-8 h-8 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
+        <AppSpinner size="lg" />
       </div>
 
       <div v-else-if="error && !animal" class="text-center py-32">
@@ -126,7 +125,7 @@ async function handleSubmit(agreementData) {
         <div class="grid lg:grid-cols-3 gap-8 items-start">
           <div class="lg:col-span-2 bg-white rounded-xl border border-muted p-6 md:p-8">
             <div v-if="submitting" class="flex flex-col items-center justify-center py-16 gap-4">
-              <div class="w-10 h-10 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
+              <AppSpinner size="xl" />
               <p class="text-dark/70">Enviando solicitud...</p>
             </div>
 

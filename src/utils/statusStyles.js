@@ -1,3 +1,9 @@
+export const STATUS_LABELS = {
+  disponible: 'Disponible',
+  'en proceso': 'En proceso',
+  adoptado: 'Adoptado',
+}
+
 const ADOPTION_STATUS = {
   pendiente: 'bg-amber-100 text-amber-800',
   en_revision: 'bg-blue-100 text-blue-800',

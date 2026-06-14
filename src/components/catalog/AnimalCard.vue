@@ -1,22 +1,12 @@
 <script setup>
+import { STATUS_LABELS, getAnimalStatusClass } from '@/utils/statusStyles'
+
 defineProps({
   animal: {
     type: Object,
     required: true,
   },
 })
-
-const STATUS_LABELS = {
-  disponible: 'Disponible',
-  'en proceso': 'En proceso',
-  adoptado: 'Adoptado',
-}
-
-const STATUS_CLASSES = {
-  disponible: 'bg-green-100 text-green-800',
-  'en proceso': 'bg-amber-100 text-amber-800',
-  adoptado: 'bg-gray-200 text-gray-600',
-}
 </script>
 
 <template>
@@ -33,7 +23,7 @@ const STATUS_CLASSES = {
       />
       <span v-else class="text-olive/30 text-5xl font-bold">{{ animal.name[0] }}</span>
       <span
-        :class="STATUS_CLASSES[animal.status]"
+        :class="getAnimalStatusClass(animal.status)"
         class="absolute top-3 right-3 text-xs font-semibold px-2.5 py-1 rounded-full"
       >
         {{ STATUS_LABELS[animal.status] }}

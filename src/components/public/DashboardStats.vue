@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { GetPublicDashboardStatsUseCase } from '@/application/use-cases/admin/GetPublicDashboardStatsUseCase'
 import { useRepositories } from '@/composables/useRepositories'
+import AppSpinner from '@/components/ui/AppSpinner.vue'
 
 const { shelter: repo } = useRepositories()
 const useCase = new GetPublicDashboardStatsUseCase(repo)
@@ -37,7 +38,7 @@ const STAT_CARDS = [
       </div>
 
       <div v-if="loading" class="flex justify-center py-12">
-        <div class="w-8 h-8 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
+        <AppSpinner size="lg" />
       </div>
 
       <div v-else-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-center text-sm">

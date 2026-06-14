@@ -1,13 +1,9 @@
 <script setup>
+import { STATUS_LABELS } from '@/utils/statusStyles'
+
 defineProps({
   animal: { type: Object, required: true },
 })
-
-const STATUS_LABELS = {
-  disponible: 'Disponible',
-  'en proceso': 'En proceso',
-  adoptado: 'Adoptado',
-}
 </script>
 
 <template>

@@ -2,19 +2,18 @@
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { AnimalRepository } from '@/infrastructure/repositories/AnimalRepository'
 import { GetAnimalDetailUseCase } from '@/application/use-cases/catalog/GetAnimalDetailUseCase'
-import { SponsorshipRepository } from '@/infrastructure/repositories/SponsorshipRepository'
 import { ApplyForSponsorshipUseCase } from '@/application/use-cases/sponsorship/ApplyForSponsorshipUseCase'
+import { useRepositories } from '@/composables/useRepositories'
+import AppSpinner from '@/components/ui/AppSpinner.vue'
 import AnimalSidebarCard from '@/components/adoption/AnimalSidebarCard.vue'
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 
-const animalRepo = new AnimalRepository()
+const { animal: animalRepo, sponsorship: sponsorshipRepo } = useRepositories()
 const detailUseCase = new GetAnimalDetailUseCase(animalRepo)
-const sponsorshipRepo = new SponsorshipRepository()
 const applyUseCase = new ApplyForSponsorshipUseCase(sponsorshipRepo)
 
 const animal = ref(null)
@@ -80,7 +79,7 @@ function handleCancel() {
   <main class="min-h-screen bg-cream font-jakarta">
     <div class="max-w-7xl mx-auto px-4 md:px-8 py-8 lg:py-10">
       <div v-if="loading" class="flex items-center justify-center py-32">
-        <div class="w-8 h-8 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
+        <AppSpinner size="lg" />
       </div>
 
       <div v-else-if="error && !animal" class="text-center py-32">
@@ -98,7 +97,7 @@ function handleCancel() {
 
         <div v-if="submitting" class="flex items-center justify-center py-16">
           <div class="flex flex-col items-center gap-4">
-            <div class="w-10 h-10 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
+            <AppSpinner size="xl" />
             <p class="text-dark/70">Enviando solicitud...</p>
           </div>
         </div>

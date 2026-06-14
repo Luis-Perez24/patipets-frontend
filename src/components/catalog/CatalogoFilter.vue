@@ -119,7 +119,7 @@ function toggleSize(val) {
 
       <!-- Edad -->
       <div>
-        <p class="text-xs font-semibold text-heading tracking-wide mb-3">AGE GROUP</p>
+        <p class="text-xs font-semibold text-heading tracking-wide mb-3">EDAD</p>
         <div class="flex flex-col gap-3">
           <label v-for="opt in [
             { val: 'cachorro', label: 'Cachorro' },

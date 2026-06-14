@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import { httpClient } from '@/infrastructure/api/httpClient'
 
 const email = ref('')
 const sent = ref(false)
@@ -23,9 +24,14 @@ async function handleSubmit() {
   if (!validate()) return
 
   isLoading.value = true
-  await new Promise(r => setTimeout(r, 1000))
-  isLoading.value = false
-  sent.value = true
+  try {
+    await httpClient.post('/auth/recuperar', { email: email.value })
+  } catch (e) {
+    console.warn('Error al solicitar recuperación:', e)
+  } finally {
+    isLoading.value = false
+    sent.value = true
+  }
 }
 </script>
 

@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import { CreateVolunteerOpportunityUseCase } from '@/application/use-cases/volunteer/CreateVolunteerOpportunityUseCase'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import { useRepositories } from '@/composables/useRepositories'
+import { radioClass } from '@/utils/tabHelper'
 
 const props = defineProps({
   show: { type: Boolean, default: false },
@@ -73,10 +74,6 @@ function handleClose() {
   emit('close')
 }
 
-const RADIO = (val, cur) => [
-  'px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer',
-  val === cur ? 'bg-olive text-white' : 'bg-muted text-dark hover:bg-muted-hover',
-].join(' ')
 </script>
 
 <template>
@@ -114,7 +111,7 @@ const RADIO = (val, cur) => [
                 v-for="ht in HELP_TYPES"
                 :key="ht.key"
                 type="button"
-                :class="RADIO(ht.key, local.helpType)"
+                :class="radioClass(ht.key, local.helpType)"
                 @click="local.helpType = ht.key"
               >
                 {{ ht.label }}

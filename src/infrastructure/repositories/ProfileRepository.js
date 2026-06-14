@@ -35,7 +35,8 @@ export class ProfileRepository extends IProfileRepository {
         description: item.descripcion ?? '',
         timestamp: item.fecha ?? item.createdAt ?? new Date().toISOString(),
       }))
-    } catch {
+    } catch (e) {
+      console.warn('Error al cargar actividades:', e)
       return []
     }
   }

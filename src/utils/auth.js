@@ -1,0 +1,18 @@
+import { useAuthStore } from '@/stores/auth'
+
+export function requireAuth(toRedirect) {
+  return (to, from, next) => {
+    const auth = useAuthStore()
+    if (!auth.isAuthenticated) {
+      const path = typeof toRedirect === 'function' ? toRedirect(to) : toRedirect
+      return next(path ? `/login?redirect=${encodeURIComponent(path)}` : '/login')
+    }
+    next()
+  }
+}
+
+export function requireAdmin(to, from, next) {
+  const auth = useAuthStore()
+  if (!auth.user?.roles?.includes('admin')) return next('/')
+  next()
+}

@@ -1,16 +1,15 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ShelterRepository } from '@/infrastructure/repositories/ShelterRepository'
-import { AnimalRepository } from '@/infrastructure/repositories/AnimalRepository'
 import { GetShelterByIdUseCase } from '@/application/use-cases/shelter/GetShelterByIdUseCase'
 import { GetAnimalsByShelterUseCase } from '@/application/use-cases/shelter/GetAnimalsByShelterUseCase'
+import { useRepositories } from '@/composables/useRepositories'
+import { STATUS_LABELS } from '@/utils/statusStyles'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 
 const route = useRoute()
 const router = useRouter()
-const shelterRepo = new ShelterRepository()
-const animalRepo = new AnimalRepository()
+const { shelter: shelterRepo, animal: animalRepo } = useRepositories()
 const getShelterById = new GetShelterByIdUseCase(shelterRepo)
 const getAnimalsByShelter = new GetAnimalsByShelterUseCase(animalRepo)
 
@@ -138,7 +137,7 @@ onMounted(loadData)
                     'bg-gray-100 text-gray-700': animal.status === 'adoptado',
                   }"
                 >
-                  {{ animal.status === 'disponible' ? 'Disponible' : animal.status === 'en proceso' ? 'En proceso' : 'Adoptado' }}
+                  {{ STATUS_LABELS[animal.status] || 'Desconocido' }}
                 </span>
               </div>
               <p class="text-sm text-dark/60 mt-1">{{ animal.species }} - {{ animal.breed }}</p>
