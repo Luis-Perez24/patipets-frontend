@@ -12,8 +12,14 @@ const STATUS_LABELS = {
 
 <template>
   <div class="bg-white rounded-xl border border-muted overflow-hidden">
-    <div class="h-40 bg-gradient-to-br from-olive/20 to-olive/5 flex items-center justify-center">
-      <span class="text-olive/30 text-6xl font-bold">{{ animal.name[0] }}</span>
+    <div class="h-40 bg-gradient-to-br from-olive/20 to-olive/5 flex items-center justify-center overflow-hidden">
+      <img
+        v-if="animal.photos?.length"
+        :src="animal.photos[0]"
+        :alt="animal.name"
+        class="w-full h-full object-cover"
+      />
+      <span v-else class="text-olive/30 text-6xl font-bold">{{ animal.name[0] }}</span>
     </div>
 
     <div class="p-5 flex flex-col gap-3">

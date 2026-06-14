@@ -49,4 +49,14 @@ export class AnimalRepository extends IAnimalRepository {
     await httpClient.delete(`/refugios/${shelterId}/animales/${id}`)
     return true
   }
+
+  async uploadImage(file) {
+    const formData = new FormData()
+    formData.append('file', file)
+    const result = await httpClient.requestFormData('POST', '/test/upload', formData)
+    if (typeof result === 'string') return result
+    if (result?.url) return result.url
+    if (result?.urls?.length) return result.urls[0]
+    throw new Error('No se pudo obtener la URL de la imagen.')
+  }
 }

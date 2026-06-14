@@ -3,7 +3,9 @@ import { ref, watch } from 'vue'
 import { AnimalRepository } from '@/infrastructure/repositories/AnimalRepository'
 import { CreateAnimalUseCase } from '@/application/use-cases/shelter/CreateAnimalUseCase'
 import { UpdateAnimalUseCase } from '@/application/use-cases/shelter/UpdateAnimalUseCase'
+import { UploadAnimalImageUseCase } from '@/application/use-cases/animal/UploadAnimalImageUseCase'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
+import AppImageUploader from '@/components/ui/AppImageUploader.vue'
 
 const props = defineProps({
   show: { type: Boolean, default: false },
@@ -17,14 +19,17 @@ const emit = defineEmits(['close', 'saved'])
 const repo = new AnimalRepository()
 const createUseCase = new CreateAnimalUseCase(repo)
 const updateUseCase = new UpdateAnimalUseCase(repo)
+const uploadUseCase = new UploadAnimalImageUseCase(repo)
 
 const local = ref({
   name: '', species: 'Perro', breed: '', age: '',
   size: 'mediano', health: '', status: 'disponible',
   description: '', story: '', personality: '',
+  photos: [],
 })
 
 const loading = ref(false)
+const uploadingImage = ref(false)
 const error = ref('')
 const isEdit = ref(false)
 
@@ -40,10 +45,29 @@ watch(() => props.show, (v) => {
         name: '', species: 'Perro', breed: '', age: '',
         size: 'mediano', health: '', status: 'disponible',
         description: '', story: '', personality: '',
+        photos: [],
       }
     }
   }
 })
+
+async function handleImageUploaded(file) {
+  uploadingImage.value = true
+  error.value = ''
+  try {
+    const url = await uploadUseCase.execute(file)
+    if (!local.value.photos) local.value.photos = []
+    local.value.photos.push(url)
+  } catch (e) {
+    error.value = e.message
+  } finally {
+    uploadingImage.value = false
+  }
+}
+
+function handleImageRemoved(url) {
+  local.value.photos = (local.value.photos || []).filter(u => u !== url)
+}
 
 async function handleSubmit() {
   error.value = ''
@@ -167,6 +191,15 @@ const RADIO = (val, cur) => [
               <label class="text-xs font-semibold text-dark">Personalidad</label>
               <textarea v-model="local.personality" rows="3" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow resize-none" />
             </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs font-semibold text-dark">Fotos</label>
+            <AppImageUploader
+              :images="local.photos || []"
+              @uploaded="handleImageUploaded"
+              @removed="handleImageRemoved"
+            />
           </div>
 
           <p v-if="error" class="text-red-600 text-sm">{{ error }}</p>

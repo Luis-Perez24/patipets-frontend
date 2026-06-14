@@ -20,6 +20,7 @@ const animal = ref(null)
 const suggestions = ref([])
 const loading = ref(true)
 const error = ref('')
+const currentPhoto = ref(null)
 
 onMounted(async () => {
   try {
@@ -65,6 +66,20 @@ function onApadrinar(animal) {
           @adoptar="onAdoptar"
           @apadrinar="onApadrinar"
         />
+
+        <div
+          v-if="animal.photos?.length > 1"
+          class="mt-4 flex gap-2 overflow-x-auto pb-2"
+        >
+          <img
+            v-for="(photo, idx) in animal.photos"
+            :key="idx"
+            :src="photo"
+            :alt="`${animal.name} ${idx + 1}`"
+            class="w-24 h-24 rounded-lg object-cover border border-muted shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
+            @click="currentPhoto = photo"
+          />
+        </div>
 
         <div class="mt-10 grid lg:grid-cols-3 gap-8">
           <div class="lg:col-span-2 flex flex-col gap-10">

@@ -37,6 +37,12 @@ function handleApadrinar() {
   <div
     class="relative w-full h-[500px] md:h-[716px] rounded-xl overflow-hidden bg-gradient-to-br from-olive/20 via-cream to-olive/10"
   >
+    <img
+      v-if="animal.photos?.length"
+      :src="animal.photos[0]"
+      :alt="animal.name"
+      class="absolute inset-0 w-full h-full object-cover"
+    />
     <div class="absolute inset-0 bg-gradient-to-t from-cream via-cream/60 to-transparent" />
 
     <div

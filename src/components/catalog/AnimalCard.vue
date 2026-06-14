@@ -24,8 +24,14 @@ const STATUS_CLASSES = {
     :to="`/animal/${animal.id}`"
     class="bg-white rounded-2xl shadow-sm border border-muted overflow-hidden flex flex-col hover:shadow-md transition-shadow"
   >
-    <div class="h-44 bg-olive/10 flex items-center justify-center relative">
-      <span class="text-olive/30 text-5xl font-bold">{{ animal.name[0] }}</span>
+    <div class="h-44 bg-olive/10 flex items-center justify-center relative overflow-hidden">
+      <img
+        v-if="animal.photos?.length"
+        :src="animal.photos[0]"
+        :alt="animal.name"
+        class="w-full h-full object-cover"
+      />
+      <span v-else class="text-olive/30 text-5xl font-bold">{{ animal.name[0] }}</span>
       <span
         :class="STATUS_CLASSES[animal.status]"
         class="absolute top-3 right-3 text-xs font-semibold px-2.5 py-1 rounded-full"
