@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { AnimalRepository } from '@/infrastructure/repositories/AnimalRepository'
 import { GetAnimalDetailUseCase } from '@/application/use-cases/catalog/GetAnimalDetailUseCase'
 import { GetCatalogUseCase } from '@/application/use-cases/catalog/GetCatalogUseCase'
@@ -11,6 +11,7 @@ import ShelterCard from '@/components/catalog/ShelterCard.vue'
 import SuggestedAnimals from '@/components/catalog/SuggestedAnimals.vue'
 
 const route = useRoute()
+const router = useRouter()
 const repo = new AnimalRepository()
 const detailUseCase = new GetAnimalDetailUseCase(repo)
 const catalogUseCase = new GetCatalogUseCase(repo)
@@ -38,8 +39,8 @@ onMounted(async () => {
   }
 })
 
-function onAdoptar(animal) {
-  alert(`Has iniciado el proceso de adopción para ${animal.name}.`)
+function onAdoptar() {
+  router.push(`/adoptar/${animal.value.id}`)
 }
 
 function onApadrinar(animal) {

@@ -64,6 +64,16 @@ const router = createRouter({
         next()
       },
     },
+    {
+      path: '/adoptar/:id',
+      name: 'adoptar',
+      component: () => import('@/views/auth/AdoptarView.vue'),
+      beforeEnter: (_to, _from, next) => {
+        const auth = useAuthStore()
+        if (!auth.isAuthenticated) return next(`/login?redirect=/adoptar/${_to.params.id}`)
+        next()
+      },
+    },
   ],
 })
 

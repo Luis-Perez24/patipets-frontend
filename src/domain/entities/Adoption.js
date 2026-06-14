@@ -1,0 +1,52 @@
+export class Adoption {
+  constructor({
+    id, animalId, animalName, shelterId, shelterName,
+    userId, userName, email, phone, address, region,
+    housingType, hasYard, hasChildren, childrenAges,
+    hasOtherPets, otherPetsDetail, hoursAlone, caretaker,
+    agreements, signature,
+    status = 'pendiente', createdAt,
+  }) {
+    this.id = id
+    this.animalId = animalId
+    this.animalName = animalName
+    this.shelterId = shelterId
+    this.shelterName = shelterName
+    this.userId = userId
+    this.userName = userName
+    this.email = email
+    this.phone = phone
+    this.address = address
+    this.region = region
+    this.housingType = housingType
+    this.hasYard = hasYard
+    this.hasChildren = hasChildren
+    this.childrenAges = childrenAges
+    this.hasOtherPets = hasOtherPets
+    this.otherPetsDetail = otherPetsDetail
+    this.hoursAlone = hoursAlone
+    this.caretaker = caretaker
+    this.agreements = agreements
+    this.signature = signature
+    this.status = status
+    this.createdAt = createdAt || new Date().toISOString()
+  }
+
+  get formattedDate() {
+    return new Date(this.createdAt).toLocaleDateString('es-CL', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    })
+  }
+
+  get statusLabel() {
+    const labels = {
+      pendiente: 'Pendiente',
+      en_revision: 'En revisión',
+      aprobada: 'Aprobada',
+      rechazada: 'Rechazada',
+    }
+    return labels[this.status] || this.status
+  }
+}

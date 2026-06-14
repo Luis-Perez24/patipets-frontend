@@ -5,6 +5,7 @@ import { ProfileRepository } from '@/infrastructure/repositories/ProfileReposito
 import { GetProfileUseCase } from '@/application/use-cases/profile/GetProfileUseCase'
 import UserInfoCard from '@/components/profile/UserInfoCard.vue'
 import RoleActivationCards from '@/components/profile/RoleActivationCards.vue'
+import MyApplications from '@/components/adoption/MyApplications.vue'
 
 const auth = useAuthStore()
 const repo = new ProfileRepository()
@@ -53,6 +54,10 @@ function onRequestShelter() {
               @request-shelter="onRequestShelter"
             />
           </div>
+        </div>
+
+        <div class="mt-10">
+          <MyApplications />
         </div>
       </template>
     </div>
