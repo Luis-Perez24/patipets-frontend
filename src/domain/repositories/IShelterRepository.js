@@ -6,4 +6,16 @@ export class IShelterRepository {
   async requestShelter(_data) {
     throw new Error('IShelterRepository: requestShelter() not implemented')
   }
+
+  async getPendingRequests() {
+    throw new Error('IShelterRepository: getPendingRequests() not implemented')
+  }
+
+  async approveRequest(_id) {
+    throw new Error('IShelterRepository: approveRequest() not implemented')
+  }
+
+  async rejectRequest(_id) {
+    throw new Error('IShelterRepository: rejectRequest() not implemented')
+  }
 }

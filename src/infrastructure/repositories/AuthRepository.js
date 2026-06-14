@@ -18,7 +18,8 @@ function loadUser() {
 export class AuthRepository extends IAuthRepository {
   async login(email, _password) {
     await new Promise(r => setTimeout(r, 300))
-    const user = { id: '1', name: email.split('@')[0], email, roles: ['ciudadano'] }
+    const roles = email === 'admin@test.cl' ? ['ciudadano', 'admin'] : ['ciudadano']
+    const user = { id: email === 'admin@test.cl' ? 'admin1' : '1', name: email.split('@')[0], email, roles }
     persistUser(user)
     return new User(user)
   }

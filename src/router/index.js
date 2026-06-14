@@ -170,6 +170,17 @@ const router = createRouter({
       },
     },
     {
+      path: '/panel-admin',
+      name: 'panel-admin',
+      component: () => import('@/views/auth/PanelAdminView.vue'),
+      beforeEnter: (_to, _from, next) => {
+        const auth = useAuthStore()
+        if (!auth.isAuthenticated) return next('/login?redirect=/panel-admin')
+        if (!auth.user?.roles?.includes('admin')) return next('/')
+        next()
+      },
+    },
+    {
       path: '/solicitud-enviada',
       name: 'solicitud-enviada',
       component: () => import('@/views/auth/SolicitudEnviadaView.vue'),

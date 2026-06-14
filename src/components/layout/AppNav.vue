@@ -94,6 +94,14 @@ function closeMenu() {
           </transition>
         </div>
 
+        <router-link
+          v-if="auth.user?.roles?.includes('admin')"
+          to="/panel-admin"
+          class="text-sm font-semibold text-olive hover:underline"
+        >
+          Admin
+        </router-link>
+
         <div class="pl-4">
           <router-link
             to="/perfil"
@@ -191,6 +199,14 @@ function closeMenu() {
                 <p class="font-jakarta text-dark text-sm opacity-60">Ver perfil</p>
               </div>
             </div>
+            <router-link
+              v-if="auth.user?.roles?.includes('admin')"
+              to="/panel-admin"
+              class="font-jakarta text-olive text-lg font-semibold py-2 block"
+              @click="closeMenu"
+            >
+              Panel Admin
+            </router-link>
             <button
               class="font-jakarta text-dark text-lg font-semibold py-2 text-left"
               @click="auth.logout(); closeMenu()"

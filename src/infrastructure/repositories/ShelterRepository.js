@@ -67,4 +67,27 @@ export class ShelterRepository extends IShelterRepository {
     MOCK_REQUESTS.push(request)
     return request
   }
+
+  async getPendingRequests() {
+    await new Promise(r => setTimeout(r, 200))
+    return MOCK_REQUESTS
+      .filter(r => r.status === 'pendiente')
+      .map(r => new ShelterRequest(r))
+  }
+
+  async approveRequest(id) {
+    await new Promise(r => setTimeout(r, 300))
+    const req = MOCK_REQUESTS.find(r => r.id === id)
+    if (!req) throw new Error('Solicitud no encontrada')
+    req.status = 'aprobado'
+    return new ShelterRequest(req)
+  }
+
+  async rejectRequest(id) {
+    await new Promise(r => setTimeout(r, 300))
+    const req = MOCK_REQUESTS.find(r => r.id === id)
+    if (!req) throw new Error('Solicitud no encontrada')
+    req.status = 'rechazado'
+    return new ShelterRequest(req)
+  }
 }
