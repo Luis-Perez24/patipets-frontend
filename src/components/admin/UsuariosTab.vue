@@ -11,18 +11,24 @@ const blockUseCase = new ToggleUserBlockUseCase(repo)
 const users = ref([])
 const loading = ref(true)
 const processing = ref(null)
+const error = ref('')
 const search = ref('')
 const roleFilter = ref('')
+const fechaDesde = ref('')
+const fechaHasta = ref('')
 
 async function loadUsers() {
   loading.value = true
+  error.value = ''
   try {
     const filters = {}
     if (search.value.trim()) filters.search = search.value.trim()
     if (roleFilter.value) filters.rol = roleFilter.value
+    if (fechaDesde.value) filters.fecha_desde = fechaDesde.value
+    if (fechaHasta.value) filters.fecha_hasta = fechaHasta.value
     users.value = await getUseCase.execute(filters)
-  } catch {
-    // silencio
+  } catch (e) {
+    error.value = e.message || 'Error al cargar usuarios.'
   } finally {
     loading.value = false
   }
@@ -30,11 +36,12 @@ async function loadUsers() {
 
 async function handleToggleBlock(user) {
   processing.value = user.id
+  error.value = ''
   try {
     await blockUseCase.execute(user.id, !user.blocked)
     await loadUsers()
-  } catch {
-    // silencio
+  } catch (e) {
+    error.value = e.message || 'Error al cambiar estado del usuario.'
   } finally {
     processing.value = null
   }
@@ -64,10 +71,10 @@ onMounted(loadUsers)
       </button>
     </div>
 
-    <div class="flex gap-4">
+    <div class="flex gap-4 flex-wrap">
       <input
         v-model="search"
-        class="flex-1 rounded-md border border-border-subtle px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-olive/30"
+        class="flex-1 min-w-[200px] rounded-md border border-border-subtle px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-olive/30"
         placeholder="Buscar por nombre o email..."
         @input="loadUsers"
       />
@@ -84,10 +91,28 @@ onMounted(loadUsers)
           {{ opt.label }}
         </option>
       </select>
+      <input
+        v-model="fechaDesde"
+        type="date"
+        class="rounded-md border border-border-subtle px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-olive/30"
+        title="Fecha desde"
+        @change="loadUsers"
+      />
+      <input
+        v-model="fechaHasta"
+        type="date"
+        class="rounded-md border border-border-subtle px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-olive/30"
+        title="Fecha hasta"
+        @change="loadUsers"
+      />
     </div>
 
     <div v-if="loading" class="flex items-center justify-center py-20">
       <div class="w-8 h-8 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
+    </div>
+
+    <div v-else-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">
+      {{ error }}
     </div>
 
     <div v-else-if="users.length === 0" class="bg-white rounded-xl border border-muted p-8 text-center">

@@ -45,8 +45,8 @@ export class AnimalRepository extends IAnimalRepository {
     return new Animal(mapAnimalFromBackend(result))
   }
 
-  async delete(id) {
-    await httpClient.delete(`/refugios/0/animales/${id}`)
+  async delete(shelterId, id) {
+    await httpClient.delete(`/refugios/${shelterId}/animales/${id}`)
     return true
   }
 }

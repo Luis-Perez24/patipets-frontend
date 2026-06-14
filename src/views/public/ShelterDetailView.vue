@@ -13,9 +13,11 @@ const animalRepo = new AnimalRepository()
 const shelter = ref(null)
 const animals = ref([])
 const loading = ref(true)
+const error = ref('')
 
 async function loadData() {
   loading.value = true
+  error.value = ''
   try {
     const allShelters = await shelterRepo.getAll()
     shelter.value = allShelters.find(s => s.id === route.params.id) || null
@@ -23,8 +25,8 @@ async function loadData() {
       const allAnimals = await animalRepo.getAll()
       animals.value = allAnimals.filter(a => a.shelterId === route.params.id)
     }
-  } catch {
-    // silencio
+  } catch (e) {
+    error.value = e.message || 'Error al cargar datos del refugio.'
   } finally {
     loading.value = false
   }
@@ -37,6 +39,12 @@ onMounted(loadData)
   <main class="min-h-screen bg-cream font-jakarta">
     <div v-if="loading" class="flex items-center justify-center pt-24">
       <AppSpinner size="lg" />
+    </div>
+
+    <div v-else-if="error" class="max-w-4xl mx-auto pt-24 px-4 text-center">
+      <div class="bg-red-50 text-red-700 rounded-xl p-4 text-sm inline-block">
+        {{ error }}
+      </div>
     </div>
 
     <div v-else-if="!shelter" class="max-w-4xl mx-auto pt-24 px-4 text-center">

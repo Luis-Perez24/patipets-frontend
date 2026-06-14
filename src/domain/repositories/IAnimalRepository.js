@@ -15,7 +15,7 @@ export class IAnimalRepository {
     throw new Error('IAnimalRepository: update() not implemented')
   }
 
-  async delete(_id) {
+  async delete(_shelterId, _id) {
     throw new Error('IAnimalRepository: delete() not implemented')
   }
 

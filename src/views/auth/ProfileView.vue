@@ -20,14 +20,15 @@ const useCase = new GetProfileUseCase(repo)
 const profile = ref(null)
 const loading = ref(true)
 const activities = ref([])
+const error = ref('')
 
 onMounted(async () => {
   try {
     profile.value = await useCase.execute(auth.user?.id || '1')
     const raw = await repo.getActivities()
     activities.value = raw
-  } catch {
-    // fallback silencioso
+  } catch (e) {
+    error.value = e.message || 'Error al cargar perfil.'
   } finally {
     loading.value = false
   }
@@ -59,6 +60,10 @@ function onRequestShelter() {
     <div class="max-w-5xl mx-auto px-4 md:px-8 py-8 lg:py-12">
       <div v-if="loading" class="flex items-center justify-center py-32">
         <AppSpinner size="lg" />
+      </div>
+
+      <div v-else-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm text-center">
+        {{ error }}
       </div>
 
       <template v-else-if="profile">

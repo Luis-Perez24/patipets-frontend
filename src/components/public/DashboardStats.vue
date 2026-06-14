@@ -1,19 +1,20 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { ShelterRepository } from '@/infrastructure/repositories/ShelterRepository'
-import { GetDashboardStatsUseCase } from '@/application/use-cases/admin/GetDashboardStatsUseCase'
+import { GetPublicDashboardStatsUseCase } from '@/application/use-cases/admin/GetPublicDashboardStatsUseCase'
 
 const repo = new ShelterRepository()
-const useCase = new GetDashboardStatsUseCase(repo)
+const useCase = new GetPublicDashboardStatsUseCase(repo)
 
 const stats = ref(null)
 const loading = ref(true)
+const error = ref('')
 
 onMounted(async () => {
   try {
     stats.value = await useCase.execute()
-  } catch {
-    // silencio
+  } catch (e) {
+    error.value = e.message || 'Error al cargar estadísticas.'
   } finally {
     loading.value = false
   }
@@ -37,6 +38,10 @@ const STAT_CARDS = [
 
       <div v-if="loading" class="flex justify-center py-12">
         <div class="w-8 h-8 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
+      </div>
+
+      <div v-else-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-center text-sm">
+        {{ error }}
       </div>
 
       <div v-else-if="stats" class="grid grid-cols-2 lg:grid-cols-4 gap-6">

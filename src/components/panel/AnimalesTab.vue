@@ -1,11 +1,12 @@
 <script setup>
 import { ref } from 'vue'
 import { AnimalRepository } from '@/infrastructure/repositories/AnimalRepository'
+import { Animal } from '@/domain/entities/Animal'
 import { DeleteAnimalUseCase } from '@/application/use-cases/shelter/DeleteAnimalUseCase'
 import AnimalCard from '@/components/catalog/AnimalCard.vue'
 import FormularioAnimal from '@/components/panel/FormularioAnimal.vue'
 
-defineProps({
+const props = defineProps({
   animals: { type: Array, required: true },
   shelterName: { type: String, default: '' },
   shelterId: { type: String, default: '' },
@@ -18,6 +19,7 @@ const deleteUseCase = new DeleteAnimalUseCase(repo)
 
 const showForm = ref(false)
 const editingAnimal = ref(null)
+const error = ref('')
 
 function openCreate() {
   editingAnimal.value = null
@@ -32,10 +34,10 @@ function openEdit(animal) {
 async function handleDelete(animal) {
   if (!confirm(`¿Eliminar a ${animal.name}?`)) return
   try {
-    await deleteUseCase.execute(animal.id)
+    await deleteUseCase.execute(props.shelterId, animal.id)
     emit('refresh')
-  } catch {
-    // silencio
+  } catch (e) {
+    error.value = e.message || 'Error al eliminar animal.'
   }
 }
 
@@ -48,6 +50,10 @@ function handleSaved() {
 
 <template>
   <div class="flex flex-col gap-6">
+    <div v-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">
+      {{ error }}
+    </div>
+
     <div class="flex items-center justify-between">
       <h2 class="text-xl font-bold text-heading">Animales ({{ animals.length }})</h2>
       <button

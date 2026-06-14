@@ -45,10 +45,17 @@ export class ShelterRepository extends IShelterRepository {
     return mapDashboardStatsFromBackend(data)
   }
 
+  async getPublicDashboardStats() {
+    const data = await httpClient.get('/public/dashboard/estadisticas')
+    return mapDashboardStatsFromBackend(data)
+  }
+
   async getUsers(filters = {}) {
     const params = new URLSearchParams()
     if (filters.rol) params.set('rol', filters.rol)
     if (filters.search) params.set('q', filters.search)
+    if (filters.fecha_desde) params.set('fecha_desde', filters.fecha_desde)
+    if (filters.fecha_hasta) params.set('fecha_hasta', filters.fecha_hasta)
     if (filters.page !== undefined) params.set('page', filters.page)
     if (filters.size !== undefined) params.set('size', filters.size)
     const qs = params.toString()

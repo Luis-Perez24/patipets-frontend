@@ -11,13 +11,15 @@ const reviewUseCase = new ReviewShelterRequestUseCase(repo)
 const requests = ref([])
 const loading = ref(true)
 const processing = ref(null)
+const error = ref('')
 
 async function load() {
   loading.value = true
+  error.value = ''
   try {
     requests.value = await getUseCase.execute()
-  } catch {
-    // silencio
+  } catch (e) {
+    error.value = e.message || 'Error al cargar solicitudes.'
   } finally {
     loading.value = false
   }
@@ -25,11 +27,12 @@ async function load() {
 
 async function handleApprove(req) {
   processing.value = req.id
+  error.value = ''
   try {
     await reviewUseCase.approve(req.id)
     requests.value = requests.value.filter(r => r.id !== req.id)
-  } catch {
-    // silencio
+  } catch (e) {
+    error.value = e.message || 'Error al aprobar solicitud.'
   } finally {
     processing.value = null
   }
@@ -37,11 +40,12 @@ async function handleApprove(req) {
 
 async function handleReject(req) {
   processing.value = req.id
+  error.value = ''
   try {
     await reviewUseCase.reject(req.id)
     requests.value = requests.value.filter(r => r.id !== req.id)
-  } catch {
-    // silencio
+  } catch (e) {
+    error.value = e.message || 'Error al rechazar solicitud.'
   } finally {
     processing.value = null
   }
@@ -70,6 +74,10 @@ onMounted(load)
 
     <div v-if="loading" class="flex items-center justify-center py-20">
       <div class="w-8 h-8 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
+    </div>
+
+    <div v-else-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">
+      {{ error }}
     </div>
 
     <div v-else-if="requests.length === 0" class="bg-white rounded-xl border border-muted p-8 text-center">

@@ -3,9 +3,10 @@ export class DeleteAnimalUseCase {
     this.animalRepository = animalRepository
   }
 
-  async execute(id) {
+  async execute(shelterId, id) {
     if (!id) throw new Error('ID de animal es obligatorio.')
-    const deleted = await this.animalRepository.delete(id)
+    if (!shelterId) throw new Error('ID del refugio es obligatorio.')
+    const deleted = await this.animalRepository.delete(shelterId, id)
     if (!deleted) throw new Error('Animal no encontrado.')
     return true
   }

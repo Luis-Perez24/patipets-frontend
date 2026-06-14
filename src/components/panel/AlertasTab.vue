@@ -22,6 +22,7 @@ const deleteUseCase = new DeleteAlertUseCase(repo)
 const alerts = ref([])
 const loading = ref(true)
 const processing = ref(null)
+const error = ref('')
 const showForm = ref(false)
 const submitting = ref(false)
 const formError = ref('')
@@ -34,10 +35,11 @@ const form = ref({
 
 async function loadAlerts() {
   loading.value = true
+  error.value = ''
   try {
     alerts.value = await getByShelterUseCase.execute(props.shelterId)
-  } catch {
-    // silencio
+  } catch (e) {
+    error.value = e.message || 'Error al cargar alertas.'
   } finally {
     loading.value = false
   }
@@ -69,12 +71,13 @@ async function handleSubmit() {
 
 async function handleResolve(alert) {
   processing.value = alert.id
+  error.value = ''
   try {
     await resolveUseCase.execute(alert.id)
     await loadAlerts()
     emit('refresh')
-  } catch {
-    // silencio
+  } catch (e) {
+    error.value = e.message || 'Error al resolver alerta.'
   } finally {
     processing.value = null
   }
@@ -165,6 +168,10 @@ onMounted(loadAlerts)
 
     <div v-if="loading" class="flex items-center justify-center py-12">
       <div class="w-8 h-8 border-4 border-olive/30 border-t-olive rounded-full animate-spin" />
+    </div>
+
+    <div v-else-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">
+      {{ error }}
     </div>
 
     <div v-else-if="alerts.length === 0" class="bg-white rounded-xl border border-muted p-8 text-center">

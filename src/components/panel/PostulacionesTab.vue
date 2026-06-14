@@ -2,28 +2,33 @@
 import { AdoptionRepository } from '@/infrastructure/repositories/AdoptionRepository'
 import { getAdoptionStatusClass } from '@/utils/statusStyles'
 
+import { ref } from 'vue'
+
 defineProps({
   applications: { type: Array, required: true },
 })
 const emit = defineEmits(['refresh'])
 
 const repo = new AdoptionRepository()
+const error = ref('')
 
 async function handleApprove(app) {
+  error.value = ''
   try {
     await repo.updateStatus(app.id, 'aprobada')
     emit('refresh')
-  } catch {
-    // silencio
+  } catch (e) {
+    error.value = e.message || 'Error al aprobar postulación.'
   }
 }
 
 async function handleReject(app) {
+  error.value = ''
   try {
     await repo.updateStatus(app.id, 'rechazada')
     emit('refresh')
-  } catch {
-    // silencio
+  } catch (e) {
+    error.value = e.message || 'Error al rechazar postulación.'
   }
 }
 </script>
@@ -31,6 +36,10 @@ async function handleReject(app) {
 <template>
   <div class="flex flex-col gap-6">
     <h2 class="text-xl font-bold text-heading">Postulaciones ({{ applications.length }})</h2>
+
+    <div v-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">
+      {{ error }}
+    </div>
 
     <div v-if="applications.length === 0" class="bg-white rounded-xl border border-muted p-8 text-center">
       <p class="text-dark/60">No hay postulaciones recibidas.</p>
