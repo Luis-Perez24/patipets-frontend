@@ -70,6 +70,16 @@ const router = createRouter({
       },
     },
     {
+      path: '/perfil/editar',
+      name: 'editar-perfil',
+      component: () => import('@/views/auth/EditarPerfilView.vue'),
+      beforeEnter: (_to, _from, next) => {
+        const auth = useAuthStore()
+        if (!auth.isAuthenticated) return next('/login?redirect=/perfil/editar')
+        next()
+      },
+    },
+    {
       path: '/adoptar/:id',
       name: 'adoptar',
       component: () => import('@/views/auth/AdoptarView.vue'),
