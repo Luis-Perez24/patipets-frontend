@@ -4,18 +4,22 @@ import { useRoute } from 'vue-router'
 import { ShelterRepository } from '@/infrastructure/repositories/ShelterRepository'
 import { AnimalRepository } from '@/infrastructure/repositories/AnimalRepository'
 import { AdoptionRepository } from '@/infrastructure/repositories/AdoptionRepository'
+import { VolunteerRepository } from '@/infrastructure/repositories/VolunteerRepository'
 import ResumenTab from '@/components/panel/ResumenTab.vue'
 import AnimalesTab from '@/components/panel/AnimalesTab.vue'
 import PostulacionesTab from '@/components/panel/PostulacionesTab.vue'
+import ConvocatoriasTab from '@/components/panel/ConvocatoriasTab.vue'
 
 const route = useRoute()
 const shelterRepo = new ShelterRepository()
 const animalRepo = new AnimalRepository()
 const adoptionRepo = new AdoptionRepository()
+const volunteerRepo = new VolunteerRepository()
 
 const shelter = ref(null)
 const animals = ref([])
 const applications = ref([])
+const opportunities = ref([])
 const activeTab = ref('resumen')
 const loading = ref(true)
 
@@ -23,6 +27,7 @@ const TABS = [
   { key: 'resumen', label: 'Resumen' },
   { key: 'animales', label: 'Animales' },
   { key: 'postulaciones', label: 'Postulaciones' },
+  { key: 'convocatorias', label: 'Convocatorias' },
 ]
 
 async function loadData() {
@@ -35,6 +40,7 @@ async function loadData() {
     animals.value = allAnimals.filter(a => a.shelterId === route.params.shelterId)
 
     applications.value = await adoptionRepo.getByShelterId(route.params.shelterId)
+    opportunities.value = await volunteerRepo.getByShelterId(route.params.shelterId)
   } catch {
     // silencio
   } finally {
@@ -112,6 +118,14 @@ const TAB_CLASS = (key) => [
         <PostulacionesTab
           v-if="activeTab === 'postulaciones'"
           :applications="applications"
+          @refresh="loadData"
+        />
+        <ConvocatoriasTab
+          v-if="activeTab === 'convocatorias'"
+          :opportunities="opportunities"
+          :shelter-name="shelter.name"
+          :shelter-id="shelter.id"
+          :shelter-location="shelter.location"
           @refresh="loadData"
         />
       </div>

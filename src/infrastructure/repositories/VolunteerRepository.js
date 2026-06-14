@@ -35,6 +35,8 @@ const MOCK_OPPORTUNITIES = [
 
 const APPLICATIONS = []
 
+let oppCounter = 0
+
 export class VolunteerRepository extends IVolunteerRepository {
   async getOpportunities() {
     await new Promise(r => setTimeout(r, 200))
@@ -60,5 +62,32 @@ export class VolunteerRepository extends IVolunteerRepository {
   async getByUserId(userId) {
     await new Promise(r => setTimeout(r, 150))
     return APPLICATIONS.filter(a => a.userId === userId).map(a => new VolunteerApplication({ ...a }))
+  }
+
+  async createOpportunity(data) {
+    await new Promise(r => setTimeout(r, 300))
+    oppCounter++
+    const opp = {
+      id: `vo_${Date.now()}_${oppCounter}`,
+      shelterId: data.shelterId,
+      shelterName: data.shelterName,
+      shelterLocation: data.shelterLocation,
+      title: data.title,
+      description: data.description || '',
+      helpType: data.helpType,
+      date: data.date,
+      requiredProfile: data.requiredProfile || '',
+      status: 'abierta',
+      createdAt: new Date().toISOString(),
+    }
+    MOCK_OPPORTUNITIES.push(opp)
+    return new VolunteerOpportunity(opp)
+  }
+
+  async getByShelterId(shelterId) {
+    await new Promise(r => setTimeout(r, 150))
+    return MOCK_OPPORTUNITIES
+      .filter(o => o.shelterId === shelterId)
+      .map(o => new VolunteerOpportunity(o))
   }
 }

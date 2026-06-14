@@ -1,0 +1,81 @@
+<script setup>
+import { ref } from 'vue'
+import FormularioConvocatoria from '@/components/panel/FormularioConvocatoria.vue'
+
+defineProps({
+  opportunities: { type: Array, required: true },
+  shelterName: { type: String, default: '' },
+  shelterId: { type: String, default: '' },
+  shelterLocation: { type: String, default: '' },
+})
+const emit = defineEmits(['refresh'])
+
+const showForm = ref(false)
+
+const HELP_ICONS = {
+  paseos: 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6',
+  limpieza: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01',
+  transporte: 'M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4',
+  atencion: 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z',
+  otros: 'M12 6v6m0 0v6m0-6h6m-6 0H6',
+}
+
+const HELP_LABELS = {
+  paseos: 'Paseos', limpieza: 'Limpieza', transporte: 'Transporte', atencion: 'Atención', otros: 'Otros',
+}
+</script>
+
+<template>
+  <div class="flex flex-col gap-6">
+    <div class="flex items-center justify-between">
+      <h2 class="text-xl font-bold text-[#1c1b1a]">Convocatorias ({{ opportunities.length }})</h2>
+      <button
+        class="bg-olive text-white text-sm font-medium px-4 py-2 rounded-md hover:opacity-90 transition-opacity flex items-center gap-1.5"
+        @click="showForm = true"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        Crear convocatoria
+      </button>
+    </div>
+
+    <div v-if="opportunities.length === 0" class="bg-white rounded-xl border border-[#e5e2df] p-8 text-center">
+      <p class="text-dark/60">No hay convocatorias publicadas.</p>
+    </div>
+
+    <div v-else class="flex flex-col gap-3">
+      <div
+        v-for="opp in opportunities"
+        :key="opp.id"
+        class="bg-white rounded-xl border border-[#e5e2df] p-4 flex items-center gap-4"
+      >
+        <div class="w-10 h-10 rounded-full bg-olive/15 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-olive" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" :d="HELP_ICONS[opp.helpType] || HELP_ICONS.otros" />
+          </svg>
+        </div>
+
+        <div class="flex-1 min-w-0">
+          <p class="font-semibold text-[#1c1b1a] truncate">{{ opp.title }}</p>
+          <p class="text-xs text-dark/60">
+            {{ HELP_LABELS[opp.helpType] || opp.helpType }} · {{ opp.formattedDate }}
+          </p>
+        </div>
+
+        <span class="bg-olive/10 text-olive text-xs font-medium px-2.5 py-1 rounded-full shrink-0">
+          {{ opp.statusLabel }}
+        </span>
+      </div>
+    </div>
+
+    <FormularioConvocatoria
+      :show="showForm"
+      :shelter-name="shelterName"
+      :shelter-id="shelterId"
+      :shelter-location="shelterLocation"
+      @close="showForm = false"
+      @saved="showForm = false; emit('refresh')"
+    />
+  </div>
+</template>

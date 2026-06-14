@@ -14,4 +14,12 @@ export class IVolunteerRepository {
   async getByUserId(_userId) {
     throw new Error('IVolunteerRepository: getByUserId() not implemented')
   }
+
+  async createOpportunity(_data) {
+    throw new Error('IVolunteerRepository: createOpportunity() not implemented')
+  }
+
+  async getByShelterId(_shelterId) {
+    throw new Error('IVolunteerRepository: getByShelterId() not implemented')
+  }
 }
