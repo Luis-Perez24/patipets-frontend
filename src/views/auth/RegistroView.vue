@@ -46,13 +46,15 @@ async function handleSubmit() {
 
   isLoading.value = true
   try {
-    await auth.login({
+    await auth.register({
       name: name.value,
       email: email.value,
+      password: password.value,
+      confirmPassword: confirmPassword.value,
     })
     router.push('/')
-  } catch {
-    error.value = 'Ocurrió un error al registrarte. Intenta de nuevo.'
+  } catch (e) {
+    error.value = e.message || 'Ocurrió un error al registrarte. Intenta de nuevo.'
   } finally {
     isLoading.value = false
   }

@@ -35,6 +35,11 @@ const router = createRouter({
       component: () => import('@/views/auth/RegistroView.vue'),
     },
     {
+      path: '/recuperar',
+      name: 'recuperar',
+      component: () => import('@/views/auth/RecuperarView.vue'),
+    },
+    {
       path: '/privacidad',
       name: 'privacidad',
       component: () => import('@/views/public/PrivacidadView.vue'),
