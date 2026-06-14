@@ -74,6 +74,16 @@ const router = createRouter({
         next()
       },
     },
+    {
+      path: '/panel-refugio/:shelterId',
+      name: 'panel-refugio',
+      component: () => import('@/views/auth/PanelRefugioView.vue'),
+      beforeEnter: (_to, _from, next) => {
+        const auth = useAuthStore()
+        if (!auth.isAuthenticated) return next(`/login?redirect=/panel-refugio/${_to.params.shelterId}`)
+        next()
+      },
+    },
   ],
 })
 

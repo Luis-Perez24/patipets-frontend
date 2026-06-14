@@ -1,5 +1,5 @@
 export class Profile {
-  constructor({ id, userId, name, email, avatar = null, location = '', phone = '', bio = '', joinDate, roles = ['ciudadano'] }) {
+  constructor({ id, userId, name, email, avatar = null, location = '', phone = '', bio = '', joinDate, roles = ['ciudadano'], shelterId = null }) {
     this.id = id
     this.userId = userId
     this.name = name
@@ -10,6 +10,7 @@ export class Profile {
     this.bio = bio
     this.joinDate = joinDate || new Date().toISOString()
     this.roles = roles
+    this.shelterId = shelterId
   }
 
   get initials() {

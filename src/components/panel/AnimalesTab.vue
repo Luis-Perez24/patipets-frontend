@@ -1,0 +1,108 @@
+<script setup>
+import { ref } from 'vue'
+import { AnimalRepository } from '@/infrastructure/repositories/AnimalRepository'
+import { DeleteAnimalUseCase } from '@/application/use-cases/shelter/DeleteAnimalUseCase'
+import AnimalCard from '@/components/catalog/AnimalCard.vue'
+import FormularioAnimal from '@/components/panel/FormularioAnimal.vue'
+
+const props = defineProps({
+  animals: { type: Array, required: true },
+  shelterName: { type: String, default: '' },
+  shelterId: { type: String, default: '' },
+  location: { type: String, default: '' },
+})
+const emit = defineEmits(['refresh'])
+
+const repo = new AnimalRepository()
+const deleteUseCase = new DeleteAnimalUseCase(repo)
+
+const showForm = ref(false)
+const editingAnimal = ref(null)
+
+function openCreate() {
+  editingAnimal.value = null
+  showForm.value = true
+}
+
+function openEdit(animal) {
+  editingAnimal.value = animal
+  showForm.value = true
+}
+
+async function handleDelete(animal) {
+  if (!confirm(`¿Eliminar a ${animal.name}?`)) return
+  try {
+    await deleteUseCase.execute(animal.id)
+    emit('refresh')
+  } catch {
+    // silencio
+  }
+}
+
+function handleSaved() {
+  showForm.value = false
+  editingAnimal.value = null
+  emit('refresh')
+}
+</script>
+
+<template>
+  <div class="flex flex-col gap-6">
+    <div class="flex items-center justify-between">
+      <h2 class="text-xl font-bold text-[#1c1b1a]">Animales ({{ animals.length }})</h2>
+      <button
+        class="bg-olive text-white text-sm font-medium px-4 py-2 rounded-md hover:opacity-90 transition-opacity flex items-center gap-1.5"
+        @click="openCreate"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        Agregar animal
+      </button>
+    </div>
+
+    <div v-if="animals.length === 0" class="bg-white rounded-xl border border-[#e5e2df] p-8 text-center">
+      <p class="text-dark/60">No hay animales registrados en este refugio.</p>
+    </div>
+
+    <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div
+        v-for="animal in animals"
+        :key="animal.id"
+        class="relative group"
+      >
+        <AnimalCard :animal="animal" />
+        <div class="absolute top-2 left-2 flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+          <button
+            class="bg-white rounded-full p-1.5 shadow-md hover:bg-olive hover:text-white transition-colors text-dark"
+            title="Editar"
+            @click.prevent="openEdit(animal)"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+          </button>
+          <button
+            class="bg-white rounded-full p-1.5 shadow-md hover:bg-red-500 hover:text-white transition-colors text-dark"
+            title="Eliminar"
+            @click.prevent="handleDelete(animal)"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <FormularioAnimal
+      :show="showForm"
+      :animal="editingAnimal"
+      :shelter-name="shelterName"
+      :shelter-id="shelterId"
+      :location="location"
+      @close="showForm = false; editingAnimal = null"
+      @saved="handleSaved"
+    />
+  </div>
+</template>

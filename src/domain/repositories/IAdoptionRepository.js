@@ -6,4 +6,12 @@ export class IAdoptionRepository {
   async getByUserId(_userId) {
     throw new Error('IAdoptionRepository: getByUserId() not implemented')
   }
+
+  async getByShelterId(_shelterId) {
+    throw new Error('IAdoptionRepository: getByShelterId() not implemented')
+  }
+
+  async updateStatus(_id, _status) {
+    throw new Error('IAdoptionRepository: updateStatus() not implemented')
+  }
 }

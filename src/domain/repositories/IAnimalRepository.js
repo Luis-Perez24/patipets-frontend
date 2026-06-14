@@ -6,4 +6,16 @@ export class IAnimalRepository {
   async getById(_id) {
     throw new Error('IAnimalRepository: getById() not implemented')
   }
+
+  async create(_data) {
+    throw new Error('IAnimalRepository: create() not implemented')
+  }
+
+  async update(_id, _data) {
+    throw new Error('IAnimalRepository: update() not implemented')
+  }
+
+  async delete(_id) {
+    throw new Error('IAnimalRepository: delete() not implemented')
+  }
 }

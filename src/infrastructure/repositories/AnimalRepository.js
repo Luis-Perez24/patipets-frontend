@@ -1,7 +1,7 @@
 import { IAnimalRepository } from '@/domain/repositories/IAnimalRepository'
 import { Animal } from '@/domain/entities/Animal'
 
-const MOCK_ANIMALS = [
+let MOCK_ANIMALS = [
   {
     id: '1', name: 'Luna', species: 'Perro', breed: 'Labrador', age: 3,
     health: 'Excelente', status: 'disponible', size: 'grande', ageGroup: 'adulto',
@@ -121,5 +121,32 @@ export class AnimalRepository extends IAnimalRepository {
     await new Promise(r => setTimeout(r, 150))
     const animal = MOCK_ANIMALS.find(a => a.id === id)
     return animal ? new Animal(animal) : null
+  }
+
+  async create(data) {
+    await new Promise(r => setTimeout(r, 200))
+    const animal = {
+      id: crypto.randomUUID?.() || Date.now().toString(),
+      ...data,
+      photos: [],
+    }
+    MOCK_ANIMALS.push(animal)
+    return new Animal(animal)
+  }
+
+  async update(id, data) {
+    await new Promise(r => setTimeout(r, 200))
+    const idx = MOCK_ANIMALS.findIndex(a => a.id === id)
+    if (idx === -1) return null
+    MOCK_ANIMALS[idx] = { ...MOCK_ANIMALS[idx], ...data }
+    return new Animal(MOCK_ANIMALS[idx])
+  }
+
+  async delete(id) {
+    await new Promise(r => setTimeout(r, 150))
+    const idx = MOCK_ANIMALS.findIndex(a => a.id === id)
+    if (idx === -1) return false
+    MOCK_ANIMALS.splice(idx, 1)
+    return true
   }
 }

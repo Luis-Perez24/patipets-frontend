@@ -1,0 +1,88 @@
+<script setup>
+import { AdoptionRepository } from '@/infrastructure/repositories/AdoptionRepository'
+
+const props = defineProps({
+  applications: { type: Array, required: true },
+})
+const emit = defineEmits(['refresh'])
+
+const repo = new AdoptionRepository()
+
+const STATUS_STYLES = {
+  pendiente: 'bg-amber-100 text-amber-800',
+  en_revision: 'bg-blue-100 text-blue-800',
+  aprobada: 'bg-green-100 text-green-800',
+  rechazada: 'bg-red-100 text-red-800',
+}
+
+async function handleApprove(app) {
+  try {
+    await repo.updateStatus(app.id, 'aprobada')
+    emit('refresh')
+  } catch {
+    // silencio
+  }
+}
+
+async function handleReject(app) {
+  try {
+    await repo.updateStatus(app.id, 'rechazada')
+    emit('refresh')
+  } catch {
+    // silencio
+  }
+}
+</script>
+
+<template>
+  <div class="flex flex-col gap-6">
+    <h2 class="text-xl font-bold text-[#1c1b1a]">Postulaciones ({{ applications.length }})</h2>
+
+    <div v-if="applications.length === 0" class="bg-white rounded-xl border border-[#e5e2df] p-8 text-center">
+      <p class="text-dark/60">No hay postulaciones recibidas.</p>
+    </div>
+
+    <div v-else class="flex flex-col gap-3">
+      <div
+        v-for="app in applications"
+        :key="app.id"
+        class="bg-white rounded-xl border border-[#e5e2df] p-4 flex items-center gap-4"
+      >
+        <div class="w-10 h-10 rounded-full bg-olive/20 flex items-center justify-center shrink-0">
+          <span class="text-olive font-bold text-sm">{{ app.animalName[0] }}</span>
+        </div>
+
+        <div class="flex-1 min-w-0">
+          <p class="font-semibold text-[#1c1b1a] truncate">
+            {{ app.animalName }}
+          </p>
+          <p class="text-xs text-dark/60">
+            {{ app.userName }} · {{ app.formattedDate }}
+          </p>
+        </div>
+
+        <span
+          :class="STATUS_STYLES[app.status]"
+          class="text-xs font-semibold px-2.5 py-1 rounded-full shrink-0"
+        >
+          {{ app.statusLabel }}
+        </span>
+
+        <div v-if="app.status === 'pendiente'" class="flex gap-1.5 shrink-0">
+          <button
+            class="bg-green-100 text-green-700 text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-green-200 transition-colors"
+            @click="handleApprove(app)"
+          >
+            Aprobar
+          </button>
+          <button
+            class="bg-red-100 text-red-700 text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-red-200 transition-colors"
+            @click="handleReject(app)"
+          >
+            Rechazar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

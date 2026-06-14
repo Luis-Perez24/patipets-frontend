@@ -56,6 +56,27 @@ function onRequestShelter() {
           </div>
         </div>
 
+        <router-link
+          v-if="profile.shelterId"
+          :to="`/panel-refugio/${profile.shelterId}`"
+          class="mt-8 block bg-white rounded-xl border border-[#e5e2df] p-5 hover:shadow-md transition-shadow"
+        >
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-full bg-olive/15 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6 text-olive" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
+              </svg>
+            </div>
+            <div class="flex-1">
+              <h4 class="font-bold text-[#1c1b1a]">Panel de tu Refugio</h4>
+              <p class="text-sm text-dark/60">Administra animales, revisa postulaciones y gestiona tu refugio.</p>
+            </div>
+            <svg class="w-5 h-5 text-dark/40 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </div>
+        </router-link>
+
         <div class="mt-10">
           <MyApplications />
         </div>

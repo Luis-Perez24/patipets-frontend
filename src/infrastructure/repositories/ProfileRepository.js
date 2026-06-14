@@ -27,6 +27,7 @@ export class ProfileRepository extends IProfileRepository {
       bio: 'Amante de los animales y comprometida con el bienestar animal.',
       joinDate: '2024-02-15T00:00:00.000Z',
       roles: ['ciudadano'],
+      shelterId: 's1',
     })
   }
 
