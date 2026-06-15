@@ -126,7 +126,17 @@ export function mapShelterRequestFromBackend(raw) {
   }
 }
 
-const HOUSING_MAP = { 'Casa': 'CASA_CON_PATIO', 'Departamento': 'DEPARTAMENTO' }
+const HOUSING_MAP = {
+  'Departamento sin terraza': 'DEPARTAMENTO_SIN_TERRAZA',
+  'Departamento con terraza': 'DEPARTAMENTO_CON_TERRAZA',
+  'Casa sin patio': 'CASA_SIN_PATIO',
+  'Casa con patio': 'CASA_CON_PATIO',
+  'Casa con jardín': 'CASA_CON_JARDIN',
+  'Otro': 'OTRO',
+}
+const HOUSING_REVERSE = Object.fromEntries(
+  Object.entries(HOUSING_MAP).map(([k, v]) => [v, k])
+)
 const YESNO_MAP = { 'Sí': true, 'No': false }
 const CARETAKER_MAP = { 'Yo': 'YO', 'Familia': 'FAMILIAR', 'Ambos': 'AMBOS' }
 const HOURS_MAP = { 'menos4': 2, '4a8': 6, 'mas8': 10 }
@@ -141,7 +151,11 @@ export function mapAdoptionToBackend(data) {
     horasSolo: HOURS_MAP[data.hoursAlone] ?? (Number(data.hoursAlone) || 0),
     cuidadoVacaciones: CARETAKER_MAP[data.caretaker] || 'FAMILIAR',
     tipoVivienda: HOUSING_MAP[data.housingType] || data.housingType,
-    descripcionEspacio: data.hasYard === 'Sí' ? 'La vivienda cuenta con patio.' : '',
+    descripcionEspacio: data.housingType?.includes('con patio') || data.housingType?.includes('con jardín')
+      ? 'La vivienda cuenta con espacio exterior.'
+      : data.housingType?.includes('con terraza')
+      ? 'La vivienda cuenta con terraza.'
+      : '',
     tieneNinos: YESNO_MAP[data.hasChildren] ?? data.hasChildren,
     tieneOtrasMascotas: YESNO_MAP[data.hasOtherPets] ?? data.hasOtherPets,
   }
@@ -160,8 +174,7 @@ export function mapAdoptionFromBackend(raw) {
     phone: raw.numeroContacto ?? '',
     address: raw.direccion ?? '',
     region: raw.region ?? '',
-    housingType: raw.tipoVivienda ?? '',
-    hasYard: raw.tienePatio ?? false,
+    housingType: raw.tipoVivienda ? (HOUSING_REVERSE[raw.tipoVivienda] ?? raw.tipoVivienda) : '',
     hasChildren: raw.tieneNinos ?? false,
     childrenAges: raw.edadesNinos ?? '',
     hasOtherPets: raw.tieneOtrasMascotas ?? false,

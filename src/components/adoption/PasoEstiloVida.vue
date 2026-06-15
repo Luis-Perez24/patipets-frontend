@@ -8,7 +8,6 @@ const emit = defineEmits(['prev', 'next', 'cancel'])
 
 const local = ref({
   housingType: props.data.housingType || '',
-  hasYard: props.data.hasYard ?? '',
   hasChildren: props.data.hasChildren ?? '',
   childrenAges: props.data.childrenAges || '',
   hasOtherPets: props.data.hasOtherPets ?? '',
@@ -46,21 +45,25 @@ function handleNext() {
 
     <div>
       <p class="text-sm font-medium text-dark mb-2">Tipo de vivienda <span class="text-red-500">*</span></p>
-      <div class="flex gap-2">
-        <button type="button" :class="RADIO_CLASS('Casa', local.housingType)" @click="local.housingType = 'Casa'">
-          Casa
+      <div class="flex flex-wrap gap-2">
+        <button type="button" :class="RADIO_CLASS('Departamento sin terraza', local.housingType)" @click="local.housingType = 'Departamento sin terraza'">
+          Departamento sin terraza
         </button>
-        <button type="button" :class="RADIO_CLASS('Departamento', local.housingType)" @click="local.housingType = 'Departamento'">
-          Departamento
+        <button type="button" :class="RADIO_CLASS('Departamento con terraza', local.housingType)" @click="local.housingType = 'Departamento con terraza'">
+          Departamento con terraza
         </button>
-      </div>
-    </div>
-
-    <div>
-      <p class="text-sm font-medium text-dark mb-2">¿Tiene patio?</p>
-      <div class="flex gap-2">
-        <button type="button" :class="RADIO_CLASS('Sí', local.hasYard)" @click="local.hasYard = 'Sí'">Sí</button>
-        <button type="button" :class="RADIO_CLASS('No', local.hasYard)" @click="local.hasYard = 'No'">No</button>
+        <button type="button" :class="RADIO_CLASS('Casa sin patio', local.housingType)" @click="local.housingType = 'Casa sin patio'">
+          Casa sin patio
+        </button>
+        <button type="button" :class="RADIO_CLASS('Casa con patio', local.housingType)" @click="local.housingType = 'Casa con patio'">
+          Casa con patio
+        </button>
+        <button type="button" :class="RADIO_CLASS('Casa con jardín', local.housingType)" @click="local.housingType = 'Casa con jardín'">
+          Casa con jardín
+        </button>
+        <button type="button" :class="RADIO_CLASS('Otro', local.housingType)" @click="local.housingType = 'Otro'">
+          Otro
+        </button>
       </div>
     </div>
 
