@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { GetShelterByIdUseCase } from '@/application/use-cases/shelter/GetShelterByIdUseCase'
 import { GetAnimalsByShelterUseCase } from '@/application/use-cases/shelter/GetAnimalsByShelterUseCase'
@@ -34,6 +34,7 @@ async function loadData() {
 }
 
 onMounted(loadData)
+watch(() => route.params.id, loadData)
 </script>
 
 <template>

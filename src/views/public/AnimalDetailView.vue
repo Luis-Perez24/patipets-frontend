@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { GetAnimalDetailUseCase } from '@/application/use-cases/catalog/GetAnimalDetailUseCase'
 import { GetCatalogUseCase } from '@/application/use-cases/catalog/GetCatalogUseCase'
@@ -25,7 +25,9 @@ const loading = ref(true)
 const error = ref('')
 const currentPhoto = ref(null)
 
-onMounted(async () => {
+async function loadAnimal() {
+  loading.value = true
+  error.value = ''
   try {
     animal.value = await detailUseCase.execute(route.params.id)
     if (!animal.value) {
@@ -53,7 +55,10 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
-})
+}
+
+onMounted(loadAnimal)
+watch(() => route.params.id, loadAnimal)
 
 function onAdoptar() {
   router.push(`/adoptar/${animal.value.id}`)
