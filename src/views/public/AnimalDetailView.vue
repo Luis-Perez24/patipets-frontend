@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { GetAnimalDetailUseCase } from '@/application/use-cases/catalog/GetAnimalDetailUseCase'
 import { GetCatalogUseCase } from '@/application/use-cases/catalog/GetCatalogUseCase'
+import { GetShelterByIdUseCase } from '@/application/use-cases/shelter/GetShelterByIdUseCase'
 import { useRepositories } from '@/composables/useRepositories'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import AnimalHero from '@/components/catalog/AnimalHero.vue'
@@ -13,9 +14,10 @@ import SuggestedAnimals from '@/components/catalog/SuggestedAnimals.vue'
 
 const route = useRoute()
 const router = useRouter()
-const { animal: repo } = useRepositories()
+const { animal: repo, shelter: shelterRepo } = useRepositories()
 const detailUseCase = new GetAnimalDetailUseCase(repo)
 const catalogUseCase = new GetCatalogUseCase(repo)
+const shelterUseCase = new GetShelterByIdUseCase(shelterRepo)
 
 const animal = ref(null)
 const suggestions = ref([])
@@ -29,6 +31,18 @@ onMounted(async () => {
     if (!animal.value) {
       error.value = 'Animal no encontrado.'
       return
+    }
+    if (animal.value.shelterId) {
+      try {
+        const shelter = await shelterUseCase.execute(animal.value.shelterId)
+        animal.value.shelterName = shelter.name
+        animal.value.location = shelter.location
+        animal.value.shelterAddress = shelter.address
+        animal.value.shelterPhone = shelter.phone
+        animal.value.shelterEmail = shelter.email
+      } catch {
+        // shelter no encontrado, se mantienen valores vacíos
+      }
     }
     const all = await catalogUseCase.execute()
     suggestions.value = all
