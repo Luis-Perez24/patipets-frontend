@@ -6,6 +6,7 @@ import { GetAnimalsByShelterUseCase } from '@/application/use-cases/shelter/GetA
 import { useRepositories } from '@/composables/useRepositories'
 import { STATUS_LABELS } from '@/utils/statusStyles'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
+import { getAnimalImage } from '@/utils/images'
 
 const route = useRoute()
 const router = useRouter()
@@ -124,8 +125,12 @@ watch(() => route.params.id, loadData)
             class="bg-white rounded-xl border border-muted overflow-hidden hover:shadow-card-hover transition-shadow cursor-pointer"
             @click="router.push(`/animal/${animal.id}`)"
           >
-            <div class="aspect-[4/3] bg-muted/30 flex items-center justify-center">
-              <span class="text-4xl font-bold text-olive/30">{{ animal.name[0] }}</span>
+            <div class="aspect-[4/3] bg-muted/30 flex items-center justify-center overflow-hidden">
+              <img
+                :src="getAnimalImage(animal)"
+                :alt="animal.name"
+                class="w-full h-full object-cover"
+              />
             </div>
             <div class="p-4">
               <div class="flex items-center justify-between">

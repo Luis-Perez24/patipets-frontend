@@ -2,6 +2,7 @@
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { STATUS_LABELS as ANIMAL_STATUS_LABELS } from '@/utils/statusStyles'
+import { getAnimalImage } from '@/utils/images'
 
 const props = defineProps({
   animal: { type: Object, required: true },
@@ -38,8 +39,7 @@ function handleApadrinar() {
     class="relative w-full h-[500px] md:h-[716px] rounded-xl overflow-hidden bg-gradient-to-br from-olive/20 via-cream to-olive/10"
   >
     <img
-      v-if="animal.photos?.length"
-      :src="animal.photos[0]"
+      :src="getAnimalImage(animal)"
       :alt="animal.name"
       class="absolute inset-0 w-full h-full object-cover"
     />

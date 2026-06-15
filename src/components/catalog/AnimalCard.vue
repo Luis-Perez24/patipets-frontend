@@ -1,5 +1,6 @@
 <script setup>
 import { STATUS_LABELS, getAnimalStatusClass } from '@/utils/statusStyles'
+import { getAnimalImage } from '@/utils/images'
 
 defineProps({
   animal: {
@@ -16,12 +17,10 @@ defineProps({
   >
     <div class="h-44 bg-olive/10 flex items-center justify-center relative overflow-hidden">
       <img
-        v-if="animal.photos?.length"
-        :src="animal.photos[0]"
+        :src="getAnimalImage(animal)"
         :alt="animal.name"
         class="w-full h-full object-cover"
       />
-      <span v-else class="text-olive/30 text-5xl font-bold">{{ animal.name[0] }}</span>
       <span
         :class="getAnimalStatusClass(animal.status)"
         class="absolute top-3 right-3 text-xs font-semibold px-2.5 py-1 rounded-full"
