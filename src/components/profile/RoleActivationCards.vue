@@ -1,12 +1,12 @@
 <script setup>
 defineProps({
-  activeRoles: { type: Array, default: () => ['ciudadano'] },
+  activeRoles: { type: Array, default: () => ['CIUDADANO'] },
 })
 const emit = defineEmits(['activate', 'request-shelter'])
 
 const ROLES = [
   {
-    key: 'voluntario',
+    key: 'VOLUNTARIO',
     title: 'Conviértete en Voluntario',
     description: 'Ofrece tu tiempo y habilidades para ayudar a los refugios con tareas diarias, eventos y cuidado animal.',
     buttonLabel: 'Postular Ahora',
@@ -15,7 +15,7 @@ const ROLES = [
     icon: 'hand',
   },
   {
-    key: 'padrino',
+    key: 'PADRINO',
     title: 'Conviértete en Padrino',
     description: 'Brinda apoyo para atención médica, alimentación y proyectos específicos del refugio.',
     buttonLabel: 'Explorar Apadrinamiento',
@@ -24,7 +24,7 @@ const ROLES = [
     icon: 'heart',
   },
   {
-    key: 'refugio',
+    key: 'REFUGIO',
     title: 'Registrar un Refugio',
     description: '¿Eres administrador de un refugio? Solicita una cuenta oficial para gestionar tu santuario en PatiPets.',
     buttonLabel: 'Iniciar Solicitud',

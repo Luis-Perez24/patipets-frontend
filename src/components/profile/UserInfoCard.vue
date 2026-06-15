@@ -49,9 +49,9 @@ defineProps({
         v-for="role in profile.roles"
         :key="role"
         class="text-xs font-semibold px-3 py-1 rounded-full"
-        :class="role === 'ciudadano' ? 'bg-olive/10 text-olive' : 'bg-amber-50 text-amber-700'"
+        :class="role === 'CIUDADANO' ? 'bg-olive/10 text-olive' : 'bg-amber-50 text-amber-700'"
       >
-        {{ role === 'ciudadano' ? ' Ciudadano' : role.charAt(0).toUpperCase() + role.slice(1) }}
+        {{ role === 'CIUDADANO' ? ' Ciudadano' : role.charAt(0).toUpperCase() + role.slice(1) }}
       </span>
     </div>
   </div>

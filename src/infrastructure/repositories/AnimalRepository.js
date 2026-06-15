@@ -11,8 +11,14 @@ export class AnimalRepository extends IAnimalRepository {
   async getAll(filters = {}, options = {}) {
     const params = mapAnimalFiltersToBackend(filters)
     const searchParams = new URLSearchParams()
+
     Object.entries(params).forEach(([k, v]) => {
-      if (v) searchParams.set(k, v)
+      const isNotEmptyArray = Array.isArray(v) && v.length > 0
+      const isTruthyScalar = !Array.isArray(v) && v
+
+      if (isNotEmptyArray || isTruthyScalar) {
+        searchParams.set(k, v)
+      }
     })
     const qs = searchParams.toString()
     const path = `/public/animales${qs ? `?${qs}` : ''}`

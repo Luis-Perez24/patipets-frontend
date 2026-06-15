@@ -3,8 +3,8 @@ export function mapUserFromBackend(raw) {
     id: String(raw.id ?? ''),
     name: raw.nombre ?? raw.name ?? '',
     email: raw.email ?? '',
-    roles: raw.roles ?? ['ciudadano'],
-    avatar: raw.avatar ?? null,
+    roles: raw.rol ?? ['CIUDADANO'],
+    avatar: raw.foto_perfil ?? null,
   }
 }
 
@@ -23,20 +23,20 @@ export function mapAnimalFromBackend(raw) {
     species: raw.especie ?? '',
     breed: raw.raza ?? '',
     age: raw.edad ?? 0,
-    health: raw.estadoSalud ?? '',
+    health: raw.estado_salud ?? '',
     status: raw.estado ?? 'disponible',
-    shelterId: String(raw.refugioId ?? ''),
+    shelterId: String(raw.refugio_id ?? ''),
     photos: raw.fotos ?? [],
     description: raw.descripcion ?? '',
     story: raw.historia ?? '',
     personality: raw.personalidad ?? '',
     size: raw.tamano ?? '',
-    ageGroup: raw.grupoEdad ?? '',
-    location: raw.ubicacion ?? raw.refugioRegion ?? '',
-    shelterName: raw.refugioNombre ?? '',
-    shelterPhone: raw.refugioTelefono ?? '',
-    shelterEmail: raw.refugioEmail ?? '',
-    shelterAddress: raw.refugioDireccion ?? '',
+    ageGroup: raw.grupo_edad ?? '',
+    location: raw.ubicacion ?? raw.refugio_region ?? '',
+    shelterName: raw.refugio_nombre ?? '',
+    shelterPhone: raw.refugio_telefono ?? '',
+    shelterEmail: raw.refugio_email ?? '',
+    shelterAddress: raw.refugio_direccion ?? '',
   }
 }
 
@@ -49,7 +49,7 @@ export function mapAnimalToBackend(data) {
     tamano: data.size,
     estadoSalud: data.health,
     historia: data.story || data.description,
-    refugioId: Number(data.shelterId) || null,
+    refugio_id: Number(data.shelterId) || null,
   }
   if (data.fotos) body.fotos = data.fotos
   return body
@@ -59,7 +59,7 @@ export function mapAnimalFiltersToBackend(filters = {}) {
   const params = {}
   if (filters.species) params.especie = filters.species
   if (filters.size) params.tamano = filters.size
-  if (filters.ageGroup) params.grupoEdad = filters.ageGroup
+  if (filters.ageGroup) params.grupo_edad = filters.ageGroup
   if (filters.location) params.ubicacion = filters.location
   if (filters.shelterName) params.refugio = filters.shelterName
   if (filters.search) params.q = filters.search
@@ -175,11 +175,11 @@ export function mapAlertFromBackend(raw) {
 
 export function mapDashboardStatsFromBackend(raw) {
   return {
-    totalAnimals: raw.totalAnimales ?? raw.totalAnimals ?? 0,
-    availableAnimals: raw.animalesDisponibles ?? raw.availableAnimals ?? 0,
-    totalAdoptions: raw.totalAdopciones ?? raw.totalAdoptions ?? 0,
+    totalAnimals: raw.total_animales ?? raw.totalAnimals ?? 0,
+    availableAnimals: raw.animales_disponibles ?? raw.availableAnimals ?? 0,
+    totalAdoptions: raw.adopciones_concretadas ?? raw.totalAdoptions ?? 0,
     pendingRequests: raw.solicitudesPendientes ?? raw.pendingRequests ?? 0,
-    approvedShelters: raw.refugiosAprobados ?? raw.approvedShelters ?? 0,
+    approvedShelters: raw.refugios_registrados ?? raw.approvedShelters ?? 0,
     pendingShelters: raw.refugiosPendientes ?? raw.pendingShelters ?? 0,
     totalUsers: raw.totalUsuarios ?? raw.totalUsers ?? 0,
     blockedUsers: raw.usuariosBloqueados ?? raw.blockedUsers ?? 0,
@@ -191,7 +191,7 @@ export function mapUserFromAdminBackend(raw) {
     id: String(raw.id ?? ''),
     name: raw.nombre ?? raw.name ?? '',
     email: raw.email ?? '',
-    roles: raw.roles ?? ['ciudadano'],
+    roles: raw.rol ?? ['CIUDADANO'],
     blocked: raw.bloqueado ?? raw.blocked ?? false,
     createdAt: raw.fechaCreacion ?? raw.createdAt ?? new Date().toISOString(),
   }
@@ -210,13 +210,13 @@ export function mapProfileFromBackend(raw) {
     userId: String(raw.usuarioId ?? raw.userId ?? ''),
     name: raw.nombre ?? raw.name ?? '',
     email: raw.email ?? '',
-    avatar: raw.avatar ?? null,
+    avatar: raw.foto_perfil ?? null,
     location: raw.ubicacion ?? raw.location ?? '',
     phone: raw.telefono ?? raw.phone ?? '',
     bio: raw.biografia ?? raw.bio ?? '',
-    joinDate: raw.fechaRegistro ?? raw.joinDate ?? new Date().toISOString(),
-    roles: raw.roles ?? ['ciudadano'],
-    shelterId: raw.refugioId ? String(raw.refugioId) : null,
+    joinDate: raw.fecha_registro ?? raw.joinDate ?? new Date().toISOString(),
+    roles: raw.rol ?? ['CIUDADANO'],
+    shelterId: raw.refugio_id ? String(raw.refugioId) : null,
   }
 }
 

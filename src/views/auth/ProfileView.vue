@@ -48,9 +48,9 @@ async function onActivate(roleKey) {
     activationError.value = e.message || 'Error al activar rol.'
     return
   }
-  if (roleKey === 'voluntario') {
+  if (roleKey === 'VOLUNTARIO') {
     router.push('/voluntariado')
-  } else if (roleKey === 'padrino') {
+  } else if (roleKey === 'PADRINO') {
     router.push('/catalogo')
   }
 }

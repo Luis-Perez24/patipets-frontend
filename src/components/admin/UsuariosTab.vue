@@ -58,11 +58,11 @@ async function handleToggleBlock(user) {
 
 const ROLE_OPTIONS = [
   { value: '', label: 'Todos los roles' },
-  { value: 'ciudadano', label: 'Ciudadano' },
-  { value: 'voluntario', label: 'Voluntario' },
-  { value: 'padrino', label: 'Padrino' },
-  { value: 'refugio', label: 'Refugio' },
-  { value: 'admin', label: 'Admin' },
+  { value: 'CIUDADANO', label: 'Ciudadano' },
+  { value: 'VOLUNTARIO', label: 'Voluntario' },
+  { value: 'PADRINO', label: 'Padrino' },
+  { value: 'REFUGIO', label: 'Refugio' },
+  { value: 'ADMIN', label: 'Admin' },
 ]
 
 onMounted(loadUsers)

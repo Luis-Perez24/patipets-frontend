@@ -51,7 +51,7 @@ function toggleSize(val) {
         <p class="text-xs font-semibold text-heading tracking-wide mb-3">ESPECIES</p>
         <div class="flex flex-wrap gap-2">
           <button
-            v-for="sp in ['Perros', 'Gatos', 'Otros']"
+            v-for="sp in ['Perro', 'Gato', 'Otro']"
             :key="sp"
             @click="local.species = local.species === sp ? '' : sp"
             :class="[
@@ -90,9 +90,9 @@ function toggleSize(val) {
         <p class="text-xs font-semibold text-heading tracking-wide mb-3">TAMAÑO</p>
         <div class="grid grid-cols-2 gap-x-4 gap-y-3">
           <label v-for="opt in [
-            { val: 'pequeño', label: 'Pequeño (0-10kg)' },
-            { val: 'mediano', label: 'Mediano (11-25kg)' },
-            { val: 'grande', label: 'Grande (26+kg)' },
+            { val: 'Pequeño', label: 'Pequeño (0-10kg)' },
+            { val: 'Mediano', label: 'Mediano (11-25kg)' },
+            { val: 'Grande', label: 'Grande (26+kg)' },
           ]" :key="opt.val" class="flex items-center gap-3 cursor-pointer">
             <div
               @click="toggleSize(opt.val)"

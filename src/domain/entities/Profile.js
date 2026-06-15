@@ -1,5 +1,5 @@
 export class Profile {
-  constructor({ id, userId, name, email, avatar = null, location = '', phone = '', bio = '', joinDate, roles = ['ciudadano'], shelterId = null }) {
+  constructor({ id, userId, name, email, avatar = null, location = '', phone = '', bio = '', joinDate, roles = ['CIUDADANO'], shelterId = null }) {
     this.id = id
     this.userId = userId
     this.name = name
