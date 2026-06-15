@@ -111,6 +111,11 @@ export function mapShelterRequestFromBackend(raw) {
   }
 }
 
+const HOUSING_MAP = { 'Casa': 'CASA_CON_PATIO', 'Departamento': 'DEPARTAMENTO' }
+const YESNO_MAP = { 'Sí': true, 'No': false }
+const CARETAKER_MAP = { 'Yo': 'YO', 'Familia': 'FAMILIAR', 'Ambos': 'AMBOS' }
+const HOURS_MAP = { 'menos4': 2, '4a8': 6, 'mas8': 10 }
+
 export function mapAdoptionToBackend(data) {
   return {
     animalId: Number(data.animalId),
@@ -118,12 +123,12 @@ export function mapAdoptionToBackend(data) {
     numeroContacto: data.phone,
     direccion: data.address,
     nivelActividad: data.nivelActividad || 'MODERADO',
-    horasSolo: Number(data.hoursAlone) || 0,
-    cuidadoVacaciones: data.caretaker || 'FAMILIAR',
-    tipoVivienda: data.housingType,
-    descripcionEspacio: data.hasYard ? 'La vivienda cuenta con patio.' : '',
-    tieneNinos: data.hasChildren,
-    tieneOtrasMascotas: data.hasOtherPets,
+    horasSolo: HOURS_MAP[data.hoursAlone] ?? (Number(data.hoursAlone) || 0),
+    cuidadoVacaciones: CARETAKER_MAP[data.caretaker] || 'FAMILIAR',
+    tipoVivienda: HOUSING_MAP[data.housingType] || data.housingType,
+    descripcionEspacio: data.hasYard === 'Sí' ? 'La vivienda cuenta con patio.' : '',
+    tieneNinos: YESNO_MAP[data.hasChildren] ?? data.hasChildren,
+    tieneOtrasMascotas: YESNO_MAP[data.hasOtherPets] ?? data.hasOtherPets,
   }
 }
 
