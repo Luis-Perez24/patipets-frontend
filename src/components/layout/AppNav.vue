@@ -1,10 +1,18 @@
 <script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
+const router = useRouter()
 const isMenuOpen = ref(false)
 const showNotif = ref(false)
+
+function handleLogout() {
+  auth.logout()
+  closeMenu()
+  router.push('/')
+}
 
 const links = [
   { to: '/catalogo', label: 'Catálogo' },
@@ -110,7 +118,7 @@ function closeMenu() {
         </router-link>
 
         <button
-          @click="auth.logout()"
+          @click="handleLogout"
           class="text-sm font-semibold text-dark/60 hover:text-dark transition-colors"
         >
           Cerrar sesión
@@ -231,7 +239,7 @@ function closeMenu() {
             </router-link>
             <button
               class="font-jakarta text-dark text-lg font-semibold py-2 text-left"
-              @click="auth.logout(); closeMenu()"
+              @click="handleLogout"
             >
               Cerrar sesión
             </button>
