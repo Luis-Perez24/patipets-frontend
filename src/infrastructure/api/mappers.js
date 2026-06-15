@@ -235,7 +235,7 @@ export function mapProfileFromBackend(raw) {
     email: raw.email ?? '',
     avatar: raw.foto_perfil ?? null,
     location: raw.ubicacion ?? raw.location ?? '',
-    phone: raw.numeroContacto ?? raw.telefono ?? raw.phone ?? '',
+    phone: raw.numero_contacto ?? raw.telefono ?? raw.phone ?? '',
     bio: raw.biografia ?? raw.bio ?? '',
     joinDate: raw.fecha_registro ?? raw.joinDate ?? new Date().toISOString(),
     roles: Array.isArray(rawRoles) ? rawRoles : [rawRoles],
