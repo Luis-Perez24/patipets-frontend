@@ -95,11 +95,18 @@ function closeMenu() {
         </div>
 
         <router-link
-          v-if="auth.user?.roles?.includes('admin')"
+          v-if="auth.user?.roles?.includes('ADMIN')"
           to="/panel-admin"
           class="text-sm font-semibold text-olive hover:underline"
         >
           Admin
+        </router-link>
+        <router-link
+          v-if="auth.user?.roles?.includes('REFUGIO') && auth.user?.shelterId"
+          :to="`/panel-refugio/${auth.user.shelterId}`"
+          class="text-sm font-semibold text-olive hover:underline"
+        >
+          Mi Refugio
         </router-link>
 
         <div class="pl-4">
@@ -200,12 +207,20 @@ function closeMenu() {
               </div>
             </div>
             <router-link
-              v-if="auth.user?.roles?.includes('admin')"
+              v-if="auth.user?.roles?.includes('ADMIN')"
               to="/panel-admin"
               class="font-jakarta text-olive text-lg font-semibold py-2 block"
               @click="closeMenu"
             >
               Panel Admin
+            </router-link>
+            <router-link
+              v-if="auth.user?.roles?.includes('REFUGIO') && auth.user?.shelterId"
+              :to="`/panel-refugio/${auth.user.shelterId}`"
+              class="font-jakarta text-olive text-lg font-semibold py-2 block"
+              @click="closeMenu"
+            >
+              Mi Refugio
             </router-link>
             <button
               class="font-jakarta text-dark text-lg font-semibold py-2 text-left"

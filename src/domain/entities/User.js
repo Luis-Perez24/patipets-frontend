@@ -1,10 +1,11 @@
 export class User {
-  constructor({ id, name, email, roles = ['CIUDADANO'], avatar = null }) {
+  constructor({ id, name, email, roles = ['CIUDADANO'], avatar = null, shelterId = null }) {
     this.id = id
     this.name = name
     this.email = email
     this.roles = roles
     this.avatar = avatar
+    this.shelterId = shelterId
   }
 
   get initials() {

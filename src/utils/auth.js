@@ -13,6 +13,14 @@ export function requireAuth(toRedirect) {
 
 export function requireAdmin(to, from, next) {
   const auth = useAuthStore()
-  if (!auth.user?.roles?.includes('admin')) return next('/')
+  if (!auth.user?.roles?.includes('ADMIN')) return next('/')
   next()
+}
+
+export function requireRole(role) {
+  return (to, from, next) => {
+    const auth = useAuthStore()
+    if (!auth.user?.roles?.includes(role)) return next('/')
+    next()
+  }
 }

@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { requireAuth, requireAdmin } from '@/utils/auth'
+import { requireAuth, requireAdmin, requireRole } from '@/utils/auth'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -19,7 +19,7 @@ const router = createRouter({
     { path: '/perfil', name: 'perfil', component: () => import('@/views/auth/ProfileView.vue'), beforeEnter: requireAuth('/perfil') },
     { path: '/perfil/editar', name: 'editar-perfil', component: () => import('@/views/auth/EditarPerfilView.vue'), beforeEnter: requireAuth('/perfil/editar') },
     { path: '/adoptar/:id', name: 'adoptar', component: () => import('@/views/auth/AdoptarView.vue'), beforeEnter: requireAuth(to => `/adoptar/${to.params.id}`) },
-    { path: '/panel-refugio/:shelterId', name: 'panel-refugio', component: () => import('@/views/auth/PanelRefugioView.vue'), beforeEnter: requireAuth(to => `/panel-refugio/${to.params.shelterId}`) },
+    { path: '/panel-refugio/:shelterId', name: 'panel-refugio', component: () => import('@/views/auth/PanelRefugioView.vue'), beforeEnter: [requireAuth(to => `/panel-refugio/${to.params.shelterId}`), requireRole('REFUGIO')] },
     { path: '/adopcion-exitosa', name: 'adopcion-exitosa', component: () => import('@/views/auth/AdopcionExitosaView.vue'), beforeEnter: requireAuth() },
     { path: '/apadrinar/:id', name: 'apadrinar', component: () => import('@/views/auth/ApadrinarView.vue'), beforeEnter: requireAuth(to => `/apadrinar/${to.params.id}`) },
     { path: '/apadrinamiento-exitoso', name: 'apadrinamiento-exitoso', component: () => import('@/views/auth/ApadrinamientoExitosaView.vue'), beforeEnter: requireAuth() },

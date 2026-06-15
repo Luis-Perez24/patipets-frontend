@@ -1,4 +1,8 @@
-<script setup></script>
+<script setup>
+import { useAuthStore } from '@/stores/auth'
+
+const auth = useAuthStore()
+</script>
 
 <template>
   <section class="py-16 md:py-24 lg:py-32 bg-cream">
@@ -23,10 +27,18 @@
               Explorar animales
             </router-link>
             <router-link
+              v-if="!auth.isAuthenticated"
               to="/registro"
               class="border-2 border-olive text-olive font-semibold px-8 py-3 rounded-xl transition-colors duration-200 hover:bg-olive hover:text-white"
             >
               Crear cuenta
+            </router-link>
+            <router-link
+              v-else
+              to="/perfil"
+              class="border-2 border-olive text-olive font-semibold px-8 py-3 rounded-xl transition-colors duration-200 hover:bg-olive hover:text-white"
+            >
+              Mi Perfil
             </router-link>
           </div>
         </div>

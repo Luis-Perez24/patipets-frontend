@@ -1,10 +1,12 @@
 export function mapUserFromBackend(raw) {
+  const rawRoles = raw.rol ?? ['CIUDADANO']
   return {
     id: String(raw.id ?? ''),
     name: raw.nombre ?? raw.name ?? '',
     email: raw.email ?? '',
-    roles: raw.rol ?? ['CIUDADANO'],
+    roles: Array.isArray(rawRoles) ? rawRoles : [rawRoles],
     avatar: raw.foto_perfil ?? null,
+    shelterId: raw.refugio_id ? String(raw.refugio_id) : raw.refugioId ? String(raw.refugioId) : null,
   }
 }
 
@@ -191,11 +193,12 @@ export function mapDashboardStatsFromBackend(raw) {
 }
 
 export function mapUserFromAdminBackend(raw) {
+  const rawRoles = raw.rol ?? ['CIUDADANO']
   return {
     id: String(raw.id ?? ''),
     name: raw.nombre ?? raw.name ?? '',
     email: raw.email ?? '',
-    roles: raw.rol ?? ['CIUDADANO'],
+    roles: Array.isArray(rawRoles) ? rawRoles : [rawRoles],
     blocked: raw.bloqueado ?? raw.blocked ?? false,
     createdAt: raw.fechaCreacion ?? raw.createdAt ?? new Date().toISOString(),
   }
@@ -209,6 +212,7 @@ export function mapUserToAdminBackend(data) {
 }
 
 export function mapProfileFromBackend(raw) {
+  const rawRoles = raw.rol ?? ['CIUDADANO']
   return {
     id: String(raw.id ?? ''),
     userId: String(raw.usuarioId ?? raw.userId ?? ''),
@@ -219,8 +223,8 @@ export function mapProfileFromBackend(raw) {
     phone: raw.telefono ?? raw.phone ?? '',
     bio: raw.biografia ?? raw.bio ?? '',
     joinDate: raw.fecha_registro ?? raw.joinDate ?? new Date().toISOString(),
-    roles: raw.rol ?? ['CIUDADANO'],
-    shelterId: raw.refugio_id ? String(raw.refugioId) : null,
+    roles: Array.isArray(rawRoles) ? rawRoles : [rawRoles],
+    shelterId: raw.refugio_id ? String(raw.refugio_id) : raw.refugioId ? String(raw.refugioId) : null,
   }
 }
 
