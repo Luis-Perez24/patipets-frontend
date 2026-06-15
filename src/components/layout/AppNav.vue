@@ -109,6 +109,13 @@ function closeMenu() {
           Mi Refugio
         </router-link>
 
+        <button
+          @click="auth.logout()"
+          class="text-sm font-semibold text-dark/60 hover:text-dark transition-colors"
+        >
+          Cerrar sesión
+        </button>
+
         <div class="pl-4">
           <router-link
             to="/perfil"
