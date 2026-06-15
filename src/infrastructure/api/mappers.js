@@ -104,6 +104,8 @@ export function mapShelterRequestToBackend(data) {
     capacidad: Number(data.capacidad) || 0,
     email: data.email,
     numeroContacto: data.numeroContacto,
+    latitud: 0,
+    longitud: 0,
   }
 }
 
