@@ -62,10 +62,21 @@ export function mapAnimalFiltersToBackend(filters = {}) {
   const params = {}
   if (filters.species) params.especie = filters.species
   if (filters.size) params.tamano = filters.size
-  if (filters.ageGroup) params.grupo_edad = filters.ageGroup
   if (filters.location) params.ubicacion = filters.location
   if (filters.shelterName) params.refugio = filters.shelterName
   if (filters.search) params.q = filters.search
+  if (filters.ageGroup) {
+    const ranges = {
+      cachorro: { edad_min: 0, edad_max: 1 },
+      adulto: { edad_min: 2, edad_max: 7 },
+      senior: { edad_min: 8, edad_max: 30 },
+    }
+    const range = ranges[filters.ageGroup]
+    if (range) {
+      params.edad_min = range.edad_min
+      params.edad_max = range.edad_max
+    }
+  }
   return params
 }
 
