@@ -1,5 +1,5 @@
 export class ShelterRequest {
-  constructor({ id, userId, userName, nombre, direccion, region, capacidad, descripcion = '', status = 'pendiente', requestDate = null }) {
+  constructor({ id, userId, userName, nombre, direccion, region, capacidad, descripcion = '', latitud = null, longitud = null, status = 'pendiente', requestDate = null }) {
     this.id = id
     this.userId = userId
     this.userName = userName
@@ -8,6 +8,8 @@ export class ShelterRequest {
     this.region = region
     this.capacidad = capacidad
     this.descripcion = descripcion
+    this.latitud = latitud
+    this.longitud = longitud
     this.status = status
     this.requestDate = requestDate || new Date().toISOString()
   }

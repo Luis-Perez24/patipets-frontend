@@ -87,6 +87,8 @@ export function mapShelterRequestToBackend(data) {
     direccion: data.direccion,
     region: data.region,
     capacidad: Number(data.capacidad) || 0,
+    latitud: data.latitud != null ? Number(data.latitud) : null,
+    longitud: data.longitud != null ? Number(data.longitud) : null,
   }
 }
 
@@ -100,6 +102,8 @@ export function mapShelterRequestFromBackend(raw) {
     region: raw.region ?? '',
     capacidad: raw.capacidad ?? 0,
     descripcion: raw.descripcion ?? '',
+    latitud: raw.latitud ?? null,
+    longitud: raw.longitud ?? null,
     status: raw.estado ?? 'pendiente',
     requestDate: raw.fechaSolicitud ?? raw.createdAt ?? new Date().toISOString(),
   }

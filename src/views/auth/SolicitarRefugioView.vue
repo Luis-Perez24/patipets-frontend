@@ -17,6 +17,8 @@ const form = ref({
   direccion: '',
   region: '',
   capacidad: '',
+  latitud: null,
+  longitud: null,
 })
 
 const error = ref('')
@@ -41,6 +43,8 @@ async function onSubmit() {
       direccion: form.value.direccion,
       region: form.value.region,
       capacidad: Number(form.value.capacidad),
+      latitud: form.value.latitud,
+      longitud: form.value.longitud,
     })
     router.push('/solicitud-enviada')
   } catch (e) {
@@ -129,6 +133,29 @@ async function onSubmit() {
               placeholder="Ej: 50"
               class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
             />
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold text-heading mb-1">Latitud</label>
+              <input
+                v-model.number="form.latitud"
+                type="number"
+                step="any"
+                placeholder="Ej: -33.45"
+                class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-heading mb-1">Longitud</label>
+              <input
+                v-model.number="form.longitud"
+                type="number"
+                step="any"
+                placeholder="Ej: -70.65"
+                class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+              />
+            </div>
           </div>
 
           <div class="flex items-center gap-3 pt-2">
