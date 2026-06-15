@@ -27,6 +27,11 @@ export class AuthRepository extends IAuthRepository {
   }
 
   async logout() {
+    try {
+      await httpClient.post('/auth/logout')
+    } catch {
+      // ignore server error, clean up locally
+    }
     localStorage.removeItem('auth_token')
   }
 

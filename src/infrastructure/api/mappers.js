@@ -49,9 +49,10 @@ export function mapAnimalToBackend(data) {
     raza: data.breed,
     edad: data.age,
     tamano: data.size,
+    personalidad: data.personality,
     estadoSalud: data.health,
     historia: data.story || data.description,
-    refugio_id: Number(data.shelterId) || null,
+    refugioId: Number(data.shelterId) || null,
   }
   if (data.fotos) body.fotos = data.fotos
   return body
@@ -88,7 +89,10 @@ export function mapShelterRequestToBackend(data) {
     nombre: data.nombre,
     direccion: data.direccion,
     region: data.region,
+    comuna: data.comuna,
     capacidad: Number(data.capacidad) || 0,
+    email: data.email,
+    numeroContacto: data.numeroContacto,
     latitud: data.latitud != null ? Number(data.latitud) : null,
     longitud: data.longitud != null ? Number(data.longitud) : null,
   }
@@ -205,6 +209,9 @@ export function mapUserFromAdminBackend(raw) {
     email: raw.email ?? '',
     roles: Array.isArray(rawRoles) ? rawRoles : [rawRoles],
     blocked: raw.bloqueado ?? raw.blocked ?? false,
+    phone: raw.numeroContacto ?? '',
+    location: raw.ubicacion ?? '',
+    bio: raw.biografia ?? '',
     createdAt: raw.fechaCreacion ?? raw.createdAt ?? new Date().toISOString(),
   }
 }
@@ -213,6 +220,9 @@ export function mapUserToAdminBackend(data) {
   const body = {}
   if (data.name) body.nombre = data.name
   if (data.roles) body.rol = data.roles[0]
+  if (data.phone) body.numeroContacto = data.phone
+  if (data.location) body.ubicacion = data.location
+  if (data.bio) body.biografia = data.bio
   return body
 }
 
@@ -236,9 +246,8 @@ export function mapProfileFromBackend(raw) {
 export function mapProfileToBackend(data) {
   return {
     nombre: data.name,
-    email: data.email,
     ubicacion: data.location,
-    telefono: data.phone,
+    numeroContacto: data.phone,
     biografia: data.bio,
   }
 }

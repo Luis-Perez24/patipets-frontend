@@ -21,6 +21,9 @@ const saving = ref(false)
 const error = ref('')
 const editName = ref('')
 const editRole = ref('')
+const editPhone = ref('')
+const editLocation = ref('')
+const editBio = ref('')
 
 const ROLE_OPTIONS = [
   { value: 'CIUDADANO', label: 'Ciudadano' },
@@ -38,6 +41,9 @@ watch(() => props.show, async (v) => {
       user.value = await getUserUseCase.execute(props.userId)
       editName.value = user.value.name
       editRole.value = user.value.roles?.[0]?.toUpperCase() || ''
+      editPhone.value = user.value.phone || ''
+      editLocation.value = user.value.location || ''
+      editBio.value = user.value.bio || ''
     } catch (e) {
       error.value = e.message || 'Error al cargar usuario.'
     } finally {
@@ -56,6 +62,9 @@ async function handleSave() {
   try {
     const data = { name: editName.value.trim() }
     if (editRole.value) data.roles = [editRole.value]
+    data.phone = editPhone.value.trim()
+    data.location = editLocation.value.trim()
+    data.bio = editBio.value.trim()
     await updateUserUseCase.execute(props.userId, data)
     emit('updated')
     emit('close')
@@ -144,6 +153,31 @@ function handleClose() {
               :value="user.email"
               disabled
               class="w-full rounded-md border border-muted bg-muted/30 px-4 py-2.5 text-sm text-dark/50 cursor-not-allowed"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs font-semibold text-dark">Teléfono</label>
+            <input
+              v-model="editPhone"
+              class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs font-semibold text-dark">Ubicación</label>
+            <input
+              v-model="editLocation"
+              class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs font-semibold text-dark">Biografía</label>
+            <textarea
+              v-model="editBio"
+              rows="3"
+              class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow resize-none"
             />
           </div>
 

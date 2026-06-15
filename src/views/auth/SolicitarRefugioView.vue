@@ -16,7 +16,10 @@ const form = ref({
   descripcion: '',
   direccion: '',
   region: '',
+  comuna: '',
   capacidad: '',
+  email: '',
+  numeroContacto: '',
 })
 
 const error = ref('')
@@ -40,7 +43,10 @@ async function onSubmit() {
       descripcion: form.value.descripcion,
       direccion: form.value.direccion,
       region: form.value.region,
+      comuna: form.value.comuna,
       capacidad: Number(form.value.capacidad),
+      email: form.value.email,
+      numeroContacto: form.value.numeroContacto,
     })
     router.push('/solicitud-enviada')
   } catch (e) {
@@ -132,6 +138,37 @@ async function onSubmit() {
           </div>
 
 
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label class="text-xs font-semibold text-dark">Correo electrónico</label>
+              <input
+                v-model="form.email"
+                type="email"
+                placeholder="Ej: refugio@correo.cl"
+                class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+              />
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-xs font-semibold text-dark">Número de contacto</label>
+              <input
+                v-model="form.numeroContacto"
+                type="tel"
+                placeholder="Ej: +56 9 1234 5678"
+                class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs font-semibold text-dark">Comuna</label>
+            <input
+              v-model="form.comuna"
+              type="text"
+              placeholder="Ej: Temuco"
+              class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+            />
+          </div>
 
           <div class="flex items-center gap-3 pt-2">
             <button
