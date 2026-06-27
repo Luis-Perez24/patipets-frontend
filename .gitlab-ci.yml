@@ -47,8 +47,10 @@ deploy:
         set +a
 
         echo '=== [3/4] Build and restart ==='
+        export COMPOSE_PROJECT_NAME=patipets
+        docker compose -f /home/user11/app/docker-compose.yml down 2>/dev/null || true
         docker compose -f /home/user11/app/patipets-backend/docker-compose.yml build $APP
-        docker compose -f /home/user11/app/patipets-backend/docker-compose.yml up -d $APP
+        docker compose -f /home/user11/app/patipets-backend/docker-compose.yml up -d --remove-orphans $APP
 
         echo '=== [4/4] Cleanup ==='
         docker image prune -f
