@@ -27,4 +27,9 @@ export class AdoptionRepository extends IAdoptionRepository {
     const result = await httpClient.put(`/adopcion/solicitudes/${id}/${action}`)
     return new Adoption(mapAdoptionFromBackend(result))
   }
+
+  async confirmarEntrega(id) {
+    const result = await httpClient.put(`/adopcion/solicitudes/${id}/confirmar`)
+    return new Adoption(mapAdoptionFromBackend(result))
+  }
 }
