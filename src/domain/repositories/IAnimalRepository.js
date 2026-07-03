@@ -22,8 +22,4 @@ export class IAnimalRepository {
   async getByShelterId(_shelterId) {
     throw new Error('IAnimalRepository: getByShelterId() not implemented')
   }
-
-  async uploadImage(_file) {
-    throw new Error('IAnimalRepository: uploadImage() not implemented')
-  }
 }
