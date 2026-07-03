@@ -1,8 +1,7 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { CreateAnimalUseCase } from '@/application/use-cases/shelter/CreateAnimalUseCase'
 import { UpdateAnimalUseCase } from '@/application/use-cases/shelter/UpdateAnimalUseCase'
-import { UploadAnimalImageUseCase } from '@/application/use-cases/animal/UploadAnimalImageUseCase'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import AppImageUploader from '@/components/ui/AppImageUploader.vue'
 import { useRepositories } from '@/composables/useRepositories'
@@ -20,7 +19,6 @@ const emit = defineEmits(['close', 'saved'])
 const { animal: repo } = useRepositories()
 const createUseCase = new CreateAnimalUseCase(repo)
 const updateUseCase = new UpdateAnimalUseCase(repo)
-const uploadUseCase = new UploadAnimalImageUseCase(repo)
 
 const local = ref({
   name: '', species: 'Perro', breed: '', age: '',
@@ -30,7 +28,6 @@ const local = ref({
 })
 
 const loading = ref(false)
-const uploadingImage = ref(false)
 const error = ref('')
 const isEdit = ref(false)
 
@@ -52,22 +49,20 @@ watch(() => props.show, (v) => {
   }
 })
 
-async function handleImageUploaded(file) {
-  uploadingImage.value = true
+const photoPreviews = computed(() => (local.value.photos || []).map(
+  p => typeof p === 'string' ? p : URL.createObjectURL(p)
+))
+
+function handleImageUploaded(file) {
   error.value = ''
-  try {
-    const url = await uploadUseCase.execute(file)
-    if (!local.value.photos) local.value.photos = []
-    local.value.photos.push(url)
-  } catch (e) {
-    error.value = e.message
-  } finally {
-    uploadingImage.value = false
-  }
+  if (!local.value.photos) local.value.photos = []
+  local.value.photos.push(file)
 }
 
-function handleImageRemoved(url) {
-  local.value.photos = (local.value.photos || []).filter(u => u !== url)
+function handleImageRemoved(previewUrl) {
+  const idx = photoPreviews.value.indexOf(previewUrl)
+  if (idx === -1) return
+  local.value.photos = local.value.photos.filter((_, i) => i !== idx)
 }
 
 async function handleSubmit() {
@@ -193,7 +188,7 @@ function handleClose() {
           <div class="flex flex-col gap-1.5">
             <label class="text-xs font-semibold text-dark">Fotos</label>
             <AppImageUploader
-              :images="local.photos || []"
+              :images="photoPreviews"
               @uploaded="handleImageUploaded"
               @removed="handleImageRemoved"
             />
