@@ -46,8 +46,9 @@ export class Adoption {
     const labels = {
       pendiente: 'Pendiente',
       en_revision: 'En revisión',
-      aprobada: 'Aprobada',
+      aprobada: 'Aprobada, en proceso',
       rechazada: 'Rechazada',
+      completada: 'Adopción confirmada',
     }
     return labels[this.status] || this.status
   }

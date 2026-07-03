@@ -32,6 +32,16 @@ async function handleReject(app) {
     error.value = e.message || 'Error al rechazar postulación.'
   }
 }
+
+async function handleConfirmarEntrega(app) {
+  error.value = ''
+  try {
+    await updateStatusUseCase.confirmarEntrega(app.id)
+    emit('refresh')
+  } catch (e) {
+    error.value = e.message || 'Error al confirmar la entrega.'
+  }
+}
 </script>
 
 <template>
@@ -84,6 +94,15 @@ async function handleReject(app) {
             @click="handleReject(app)"
           >
             Rechazar
+          </button>
+        </div>
+
+        <div v-else-if="app.status === 'aprobada'" class="flex gap-1.5 shrink-0">
+          <button
+            class="bg-blue-100 text-blue-700 text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-blue-200 transition-colors"
+            @click="handleConfirmarEntrega(app)"
+          >
+            Confirmar entrega
           </button>
         </div>
       </div>

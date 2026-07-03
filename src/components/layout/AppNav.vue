@@ -1,18 +1,66 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useNotificacionesStore } from '@/stores/notificaciones'
+
+const POLL_INTERVAL_MS = 60000
 
 const auth = useAuthStore()
+const notificaciones = useNotificacionesStore()
 const router = useRouter()
 const isMenuOpen = ref(false)
 const showNotif = ref(false)
+let pollHandle = null
 
 function handleLogout() {
   auth.logout()
   closeMenu()
   router.push('/')
 }
+
+async function toggleNotif() {
+  showNotif.value = !showNotif.value
+  if (showNotif.value) {
+    await notificaciones.fetchNotificaciones()
+  }
+}
+
+async function handleMarcarLeida(notificacion) {
+  if (notificacion.leida) return
+  try {
+    await notificaciones.markAsRead(notificacion.id)
+  } catch {
+    // si falla, la notificación queda como estaba; el usuario puede reintentar
+  }
+}
+
+function startPolling() {
+  notificaciones.fetchUnreadCount()
+  pollHandle = setInterval(() => notificaciones.fetchUnreadCount(), POLL_INTERVAL_MS)
+}
+
+function stopPolling() {
+  if (pollHandle) {
+    clearInterval(pollHandle)
+    pollHandle = null
+  }
+}
+
+watch(() => auth.isAuthenticated, (isAuth) => {
+  if (isAuth) {
+    startPolling()
+  } else {
+    stopPolling()
+    showNotif.value = false
+  }
+})
+
+onMounted(() => {
+  if (auth.isAuthenticated) startPolling()
+})
+
+onUnmounted(stopPolling)
 
 const links = [
   { to: '/catalogo', label: 'Catálogo' },
@@ -59,7 +107,7 @@ function closeMenu() {
 
       <div v-if="auth.isAuthenticated" class="hidden md:flex items-center gap-4">
         <div class="relative">
-          <button class="relative" aria-label="Notificaciones" @click="showNotif = !showNotif">
+          <button class="relative" aria-label="Notificaciones" @click="toggleNotif">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 20 20"
@@ -73,7 +121,10 @@ function closeMenu() {
                 d="M10 18a3 3 0 0 1-3-3h6a3 3 0 0 1-3 3Z"
               />
             </svg>
-            <span class="absolute -top-0.5 -right-0.5 w-2 h-2 bg-brown rounded-full" />
+            <span
+              v-if="notificaciones.unreadCount > 0"
+              class="absolute -top-0.5 -right-0.5 w-2 h-2 bg-brown rounded-full"
+            />
           </button>
 
           <transition
@@ -86,18 +137,30 @@ function closeMenu() {
           >
             <div
               v-if="showNotif"
-              class="absolute right-0 top-full mt-2 w-72 bg-white rounded-xl border border-muted shadow-lg overflow-hidden"
+              class="absolute right-0 top-full mt-2 w-80 bg-white rounded-xl border border-muted shadow-lg overflow-hidden"
             >
-              <div class="p-4 text-center">
-                <p class="text-sm text-dark/60">No tienes notificaciones aún.</p>
-                <router-link
-                  to="/perfil"
-                  class="inline-block mt-2 text-xs text-olive font-medium hover:opacity-80"
-                  @click="showNotif = false"
-                >
-                  Ir a mi perfil
-                </router-link>
+              <div v-if="notificaciones.loading" class="p-4 text-center">
+                <p class="text-sm text-dark/60">Cargando…</p>
               </div>
+              <div v-else-if="notificaciones.items.length === 0" class="p-4 text-center">
+                <p class="text-sm text-dark/60">No tienes notificaciones aún.</p>
+              </div>
+              <ul v-else class="max-h-96 overflow-y-auto divide-y divide-muted">
+                <li
+                  v-for="n in notificaciones.items"
+                  :key="n.id"
+                  class="p-3 flex flex-col gap-1 cursor-pointer transition-colors hover:bg-cream"
+                  :class="{ 'bg-cream/60': !n.leida }"
+                  @click="handleMarcarLeida(n)"
+                >
+                  <div class="flex items-start justify-between gap-2">
+                    <p class="text-sm font-semibold text-heading">{{ n.titulo }}</p>
+                    <span v-if="!n.leida" class="w-1.5 h-1.5 mt-1.5 rounded-full bg-brown shrink-0" />
+                  </div>
+                  <p class="text-xs text-dark/70 leading-snug">{{ n.mensaje }}</p>
+                  <p class="text-[11px] text-dark/40">{{ n.formattedDate }}</p>
+                </li>
+              </ul>
             </div>
           </transition>
         </div>

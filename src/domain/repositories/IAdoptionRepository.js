@@ -14,4 +14,8 @@ export class IAdoptionRepository {
   async updateStatus(_id, _status) {
     throw new Error('IAdoptionRepository: updateStatus() not implemented')
   }
+
+  async confirmarEntrega(_id) {
+    throw new Error('IAdoptionRepository: confirmarEntrega() not implemented')
+  }
 }

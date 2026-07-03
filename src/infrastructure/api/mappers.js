@@ -165,6 +165,13 @@ const YESNO_MAP = { 'Sí': true, 'No': false }
 const CARETAKER_MAP = { 'Yo': 'YO', 'Familia': 'FAMILIAR', 'Ambos': 'AMBOS' }
 const HOURS_MAP = { 'menos4': 2, '4a8': 6, 'mas8': 10 }
 
+const ADOPTION_STATUS_FROM_BACKEND = {
+  PENDIENTE: 'pendiente',
+  APROBADA: 'aprobada',
+  RECHAZADA: 'rechazada',
+  COMPLETADA: 'completada',
+}
+
 export function mapAdoptionToBackend(data) {
   return {
     animalId: Number(data.animalId),
@@ -209,7 +216,7 @@ export function mapAdoptionFromBackend(raw) {
     descripcionEspacio: raw.descripcionEspacio ?? '',
     agreements: raw.acuerdos ?? [],
     signature: raw.firma ?? '',
-    status: raw.estado ?? 'pendiente',
+    status: ADOPTION_STATUS_FROM_BACKEND[raw.estado] ?? 'pendiente',
     createdAt: raw.fechaCreacion ?? raw.createdAt ?? new Date().toISOString(),
   }
 }
@@ -297,6 +304,18 @@ export function mapProfileToBackend(data) {
     ubicacion: data.location,
     numeroContacto: data.phone,
     biografia: data.bio,
+  }
+}
+
+export function mapNotificacionFromBackend(raw) {
+  return {
+    id: String(raw.id ?? ''),
+    tipo: raw.tipo ?? '',
+    titulo: raw.titulo ?? '',
+    mensaje: raw.mensaje ?? '',
+    entidadRelacionadaId: raw.entidadRelacionadaId != null ? String(raw.entidadRelacionadaId) : null,
+    leida: raw.leida ?? false,
+    fechaCreacion: raw.fechaCreacion ?? new Date().toISOString(),
   }
 }
 

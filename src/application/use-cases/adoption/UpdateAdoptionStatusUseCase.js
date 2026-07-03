@@ -17,4 +17,9 @@ export class UpdateAdoptionStatusUseCase {
     if (!id) throw new Error('ID de la postulación es obligatorio.')
     return this.repo.updateStatus(id, 'rechazada')
   }
+
+  async confirmarEntrega(id) {
+    if (!id) throw new Error('ID de la postulación es obligatorio.')
+    return this.repo.confirmarEntrega(id)
+  }
 }
