@@ -4,6 +4,7 @@ import { httpClient } from '@/infrastructure/api/httpClient'
 import {
   mapAnimalFromBackend,
   mapAnimalToBackend,
+  mapAnimalUpdateToBackend,
   mapAnimalFiltersToBackend,
 } from '@/infrastructure/api/mappers'
 
@@ -40,14 +41,25 @@ export class AnimalRepository extends IAnimalRepository {
 
   async create(data) {
     const body = mapAnimalToBackend(data)
-    const result = await httpClient.post(`/refugios/${body.refugioId}/animales`, body)
+    const archivos = (data.photos || []).filter(p => p instanceof File)
+    const formData = new FormData()
+    formData.append('datos', new Blob([JSON.stringify(body)], { type: 'application/json' }))
+    archivos.forEach(file => formData.append('archivos', file))
+    const result = await httpClient.requestFormData(
+      'POST', `/refugios/${body.refugioId}/animales`, formData)
     return new Animal(mapAnimalFromBackend(result))
   }
 
   async update(id, data) {
-    const body = mapAnimalToBackend(data)
-    const shelterId = data.shelterId || body.refugioId
-    const result = await httpClient.put(`/refugios/${shelterId}/animales/${id}`, body)
+    const shelterId = data.shelterId
+    const fotosAMantener = (data.photos || []).filter(p => typeof p === 'string')
+    const archivos = (data.photos || []).filter(p => p instanceof File)
+    const body = mapAnimalUpdateToBackend(data, fotosAMantener)
+    const formData = new FormData()
+    formData.append('datos', new Blob([JSON.stringify(body)], { type: 'application/json' }))
+    archivos.forEach(file => formData.append('archivos', file))
+    const result = await httpClient.requestFormData(
+      'PUT', `/refugios/${shelterId}/animales/${id}`, formData)
     return new Animal(mapAnimalFromBackend(result))
   }
 

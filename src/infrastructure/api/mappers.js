@@ -18,6 +18,17 @@ export function mapUserToBackend(data) {
   }
 }
 
+const ANIMAL_STATUS_FROM_BACKEND = {
+  DISPONIBLE: 'disponible',
+  EN_PROCESO: 'en proceso',
+  ADOPTADO: 'adoptado',
+}
+const ANIMAL_STATUS_TO_BACKEND = {
+  disponible: 'DISPONIBLE',
+  'en proceso': 'EN_PROCESO',
+  adoptado: 'ADOPTADO',
+}
+
 export function mapAnimalFromBackend(raw) {
   return {
     id: String(raw.id ?? ''),
@@ -26,7 +37,7 @@ export function mapAnimalFromBackend(raw) {
     breed: raw.raza ?? '',
     age: raw.edad ?? 0,
     health: raw.estado_salud ?? '',
-    status: raw.estado ?? 'disponible',
+    status: ANIMAL_STATUS_FROM_BACKEND[raw.estado_adopcion] ?? 'disponible',
     shelterId: String(raw.refugio_id ?? ''),
     photos: raw.fotos ?? [],
     description: raw.descripcion ?? '',
@@ -43,7 +54,7 @@ export function mapAnimalFromBackend(raw) {
 }
 
 export function mapAnimalToBackend(data) {
-  const body = {
+  return {
     nombre: data.name,
     especie: data.species,
     raza: data.breed,
@@ -54,8 +65,21 @@ export function mapAnimalToBackend(data) {
     historia: data.story || data.description,
     refugioId: Number(data.shelterId) || null,
   }
-  if (data.fotos) body.fotos = data.fotos
-  return body
+}
+
+export function mapAnimalUpdateToBackend(data, fotosAMantener) {
+  return {
+    nombre: data.name,
+    especie: data.species,
+    raza: data.breed,
+    edad: data.age,
+    tamano: data.size,
+    personalidad: data.personality,
+    estadoSalud: data.health,
+    historia: data.story || data.description,
+    estadoAdopcion: ANIMAL_STATUS_TO_BACKEND[data.status] || 'DISPONIBLE',
+    fotosAMantener,
+  }
 }
 
 export function mapAnimalFiltersToBackend(filters = {}) {
