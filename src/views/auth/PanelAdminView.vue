@@ -1,51 +1,107 @@
 <script setup>
 import { ref } from 'vue'
-import { tabClass } from '@/utils/tabHelper'
 import SolicitudesPendientesTab from '@/components/admin/SolicitudesPendientesTab.vue'
 import DashboardTab from '@/components/admin/DashboardTab.vue'
 import UsuariosTab from '@/components/admin/UsuariosTab.vue'
+
 const activeTab = ref('dashboard')
 
 const TABS = [
-  { key: 'dashboard', label: 'Dashboard' },
-  { key: 'solicitudes', label: 'Solicitudes' },
-  { key: 'usuarios', label: 'Usuarios' },
+  {
+    key: 'dashboard',
+    label: 'Dashboard',
+    icon: '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"/></svg>',
+  },
+  {
+    key: 'solicitudes',
+    label: 'Solicitudes',
+    icon: '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></svg>',
+  },
+  {
+    key: 'usuarios',
+    label: 'Usuarios',
+    icon: '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"/></svg>',
+  },
 ]
-
-
 </script>
 
 <template>
-  <div class="min-h-screen bg-panel-bg pb-12">
-    <div class="bg-white border-b border-muted">
-      <div class="max-w-6xl mx-auto px-4 pt-6 pb-0">
-        <div class="flex items-center gap-4 mb-4">
-          <div class="w-14 h-14 rounded-full bg-olive flex items-center justify-center text-white text-xl font-bold shrink-0">
-            A
-          </div>
-          <div>
-            <h1 class="text-2xl font-bold text-heading">Panel de Administración</h1>
-            <p class="text-sm text-dark/60">Gestiona solicitudes de refugio y usuarios de la plataforma</p>
+  <div class="min-h-screen bg-panel-bg">
+    <div class="flex">
+      <aside class="w-56 shrink-0 min-h-screen bg-white border-r border-muted hidden lg:flex flex-col">
+        <div class="p-5 border-b border-muted">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-olive flex items-center justify-center text-white text-sm font-bold">
+              A
+            </div>
+            <div>
+              <p class="text-sm font-bold text-heading">Panel Admin</p>
+              <p class="text-xs text-dark/50">PatiPets</p>
+            </div>
           </div>
         </div>
 
-        <nav class="flex gap-2 pb-2">
+        <nav class="flex-1 p-3 flex flex-col gap-1">
           <button
             v-for="tab in TABS"
             :key="tab.key"
-            :class="tabClass(activeTab, tab.key)"
+            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150"
+            :class="activeTab === tab.key
+              ? 'bg-olive/10 text-olive'
+              : 'text-dark/70 hover:bg-muted/50 hover:text-dark'"
             @click="activeTab = tab.key"
           >
+            <span v-html="tab.icon" />
             {{ tab.label }}
           </button>
         </nav>
-      </div>
-    </div>
 
-    <div class="max-w-6xl mx-auto px-4 pt-6">
-      <DashboardTab v-if="activeTab === 'dashboard'" />
-      <SolicitudesPendientesTab v-if="activeTab === 'solicitudes'" />
-      <UsuariosTab v-if="activeTab === 'usuarios'" />
+        <div class="p-3 border-t border-muted">
+          <router-link
+            to="/"
+            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-dark/50 hover:text-dark hover:bg-muted/50 transition-all"
+          >
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3" />
+            </svg>
+            Volver al inicio
+          </router-link>
+        </div>
+      </aside>
+
+      <main class="flex-1 min-w-0">
+        <div class="bg-white border-b border-muted">
+          <div class="max-w-6xl mx-auto px-4 lg:px-8 py-4 flex items-center justify-between">
+            <div>
+              <h1 class="text-xl font-bold text-heading">Panel de Administración</h1>
+              <p class="text-sm text-dark/50">Gestiona solicitudes de refugio y usuarios</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-9 h-9 rounded-full bg-olive flex items-center justify-center text-white text-sm font-bold">
+                A
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 lg:px-8 py-6">
+          <DashboardTab v-if="activeTab === 'dashboard'" />
+          <SolicitudesPendientesTab v-if="activeTab === 'solicitudes'" />
+          <UsuariosTab v-if="activeTab === 'usuarios'" />
+        </div>
+      </main>
+
+      <div class="fixed bottom-4 left-4 lg:hidden z-50 flex gap-2 bg-white rounded-xl shadow-modal border border-muted p-1">
+        <button
+          v-for="tab in TABS"
+          :key="tab.key"
+          class="px-3 py-2 rounded-lg text-xs font-medium transition-colors"
+          :class="activeTab === tab.key ? 'bg-olive text-white' : 'text-dark/60'"
+          @click="activeTab = tab.key"
+        >
+          {{ tab.label.substring(0, 4) }}
+        </button>
+      </div>
     </div>
   </div>
 </template>

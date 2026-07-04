@@ -21,20 +21,48 @@ onMounted(async () => {
   }
 })
 
-const CARDS = [
-  { key: 'totalAnimals', label: 'Total animales', color: 'bg-blue-100 text-blue-700' },
-  { key: 'availableAnimals', label: 'Disponibles', color: 'bg-green-100 text-green-700' },
-  { key: 'totalAdoptions', label: 'Adopciones', color: 'bg-purple-100 text-purple-700' },
-  { key: 'pendingRequests', label: 'Solicitudes de refugio pendientes', color: 'bg-amber-100 text-amber-700' },
-  { key: 'approvedShelters', label: 'Refugios aprobados', color: 'bg-teal-100 text-teal-700' },
-  { key: 'totalUsers', label: 'Usuarios registrados', color: 'bg-indigo-100 text-indigo-700' },
-  { key: 'blockedUsers', label: 'Usuarios bloqueados', color: 'bg-red-100 text-red-700' },
+const CATEGORIES = [
+  {
+    label: 'Animales',
+    cards: [
+      { key: 'totalAnimals', label: 'Total animales', icon: 'paw' },
+      { key: 'availableAnimals', label: 'Disponibles', icon: 'check' },
+      { key: 'totalAdoptions', label: 'Adopciones', icon: 'heart' },
+    ],
+  },
+  {
+    label: 'Refugios',
+    cards: [
+      { key: 'pendingRequests', label: 'Solicitudes pendientes', icon: 'clock' },
+      { key: 'approvedShelters', label: 'Refugios aprobados', icon: 'building' },
+    ],
+  },
+  {
+    label: 'Usuarios',
+    cards: [
+      { key: 'totalUsers', label: 'Usuarios registrados', icon: 'users' },
+      { key: 'blockedUsers', label: 'Usuarios bloqueados', icon: 'shield' },
+    ],
+  },
 ]
+
+const ICONS = {
+  paw: '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.182 15.182a4.5 4.5 0 0 1-6.364 0M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Z"/></svg>',
+  check: '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>',
+  heart: '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>',
+  clock: '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>',
+  building: '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/></svg>',
+  users: '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"/></svg>',
+  shield: '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/></svg>',
+}
 </script>
 
 <template>
-  <div class="flex flex-col gap-6">
-    <h2 class="text-xl font-bold text-heading">Dashboard Global</h2>
+  <div class="flex flex-col gap-8">
+    <div>
+      <h2 class="text-xl font-bold text-heading">Dashboard Global</h2>
+      <p class="text-sm text-dark/50 mt-0.5">Resumen general de la plataforma</p>
+    </div>
 
     <div v-if="loading" class="flex items-center justify-center py-20">
       <AppSpinner size="lg" />
@@ -44,15 +72,23 @@ const CARDS = [
       {{ error }}
     </div>
 
-    <div v-else-if="stats" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div
-        v-for="card in CARDS"
-        :key="card.key"
-        class="bg-white rounded-xl border border-muted p-5 flex flex-col gap-1"
-      >
-        <span class="text-2xl font-extrabold text-heading">{{ stats[card.key] }}</span>
-        <span class="text-sm text-dark/60">{{ card.label }}</span>
+    <template v-else-if="stats">
+      <div v-for="cat in CATEGORIES" :key="cat.label" class="flex flex-col gap-3">
+        <h3 class="text-sm font-bold text-dark/60 uppercase tracking-wider">{{ cat.label }}</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div
+            v-for="card in cat.cards"
+            :key="card.key"
+            class="bg-white rounded-xl border border-muted p-5 flex items-center gap-4 hover:shadow-sm transition-shadow"
+          >
+            <div class="w-11 h-11 rounded-xl bg-olive/10 flex items-center justify-center text-olive shrink-0" v-html="ICONS[card.icon]" />
+            <div>
+              <span class="text-2xl font-extrabold text-heading block">{{ stats[card.key] }}</span>
+              <span class="text-sm text-dark/60">{{ card.label }}</span>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+    </template>
   </div>
 </template>

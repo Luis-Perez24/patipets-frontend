@@ -21,6 +21,29 @@ export class AdminRepository extends IAdminRepository {
     return list.map(item => mapUserFromAdminBackend(item))
   }
 
+  async getUsersPage(filters = {}) {
+    const params = new URLSearchParams()
+    if (filters.rol) params.set('rol', filters.rol)
+    if (filters.search) params.set('q', filters.search)
+    if (filters.fecha_desde) params.set('fecha_desde', filters.fecha_desde)
+    if (filters.fecha_hasta) params.set('fecha_hasta', filters.fecha_hasta)
+    if (filters.page !== undefined) params.set('page', filters.page)
+    if (filters.size !== undefined) params.set('size', filters.size)
+    const qs = params.toString()
+    const raw = await httpClient.get(`/admin/usuarios${qs ? `?${qs}` : ''}`)
+    if (Array.isArray(raw)) {
+      const items = raw.map(item => mapUserFromAdminBackend(item))
+      return { items, totalPages: 1, totalElements: items.length, page: 0 }
+    }
+    const contenido = raw.contenido ?? raw.content ?? []
+    return {
+      items: contenido.map(item => mapUserFromAdminBackend(item)),
+      totalPages: raw.totalPages ?? raw.total_paginas ?? 1,
+      totalElements: raw.totalElements ?? raw.total_elementos ?? contenido.length,
+      page: raw.number ?? raw.page ?? (filters.page ?? 0),
+    }
+  }
+
   async getUser(id) {
     const data = await httpClient.get(`/admin/usuarios/${id}`)
     return mapUserFromAdminBackend(data)

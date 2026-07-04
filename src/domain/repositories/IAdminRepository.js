@@ -3,6 +3,10 @@ export class IAdminRepository {
     throw new Error('IAdminRepository: getUsers() not implemented')
   }
 
+  async getUsersPage(_filters) {
+    throw new Error('IAdminRepository: getUsersPage() not implemented')
+  }
+
   async getUser(_id) {
     throw new Error('IAdminRepository: getUser() not implemented')
   }
