@@ -1,11 +1,14 @@
 export class Profile {
-  constructor({ id, userId, name, email, avatar = null, location = '', phone = '', bio = '', joinDate, roles = ['CIUDADANO'], shelterId = null }) {
+  constructor({ id, userId, name, email, avatar = null, location = '', region = '', comuna = '', direccion = '', phone = '', bio = '', joinDate, roles = ['CIUDADANO'], shelterId = null }) {
     this.id = id
     this.userId = userId
     this.name = name
     this.email = email
     this.avatar = avatar
     this.location = location
+    this.region = region
+    this.comuna = comuna
+    this.direccion = direccion
     this.phone = phone
     this.bio = bio
     this.joinDate = joinDate || new Date().toISOString()

@@ -298,6 +298,9 @@ export function mapProfileFromBackend(raw) {
     email: raw.email ?? '',
     avatar: raw.foto_perfil ?? null,
     location: raw.ubicacion ?? raw.location ?? '',
+    region: raw.region ?? '',
+    comuna: raw.comuna ?? '',
+    direccion: raw.direccion ?? '',
     phone: raw.numero_contacto ?? raw.telefono ?? raw.phone ?? '',
     bio: raw.biografia ?? raw.bio ?? '',
     joinDate: raw.fecha_registro ?? raw.joinDate ?? new Date().toISOString(),
@@ -309,7 +312,9 @@ export function mapProfileFromBackend(raw) {
 export function mapProfileToBackend(data) {
   return {
     nombre: data.name,
-    ubicacion: data.location,
+    region: data.region,
+    comuna: data.comuna,
+    direccion: data.direccion,
     numeroContacto: data.phone,
     biografia: data.bio,
   }
