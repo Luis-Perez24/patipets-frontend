@@ -1,8 +1,12 @@
 <script setup>
-defineProps({
+import { computed, ref } from 'vue'
+
+const props = defineProps({
   activeRoles: { type: Array, default: () => ['CIUDADANO'] },
 })
 const emit = defineEmits(['activate', 'request-shelter'])
+
+const currentRole = computed(() => props.activeRoles?.[0] || 'CIUDADANO')
 
 const ROLES = [
   {
@@ -10,6 +14,7 @@ const ROLES = [
     title: 'Conviértete en Voluntario',
     description: 'Ofrece tu tiempo y habilidades para ayudar a los refugios con tareas diarias, eventos y cuidado animal.',
     buttonLabel: 'Postular Ahora',
+    leaveLabel: 'Dejar de ser Voluntario',
     buttonClass: 'bg-muted text-olive hover:bg-muted-hover',
     overlayClass: 'bg-olive/5',
     icon: 'hand',
@@ -19,6 +24,7 @@ const ROLES = [
     title: 'Conviértete en Padrino',
     description: 'Brinda apoyo para atención médica, alimentación y proyectos específicos del refugio.',
     buttonLabel: 'Explorar Apadrinamiento',
+    leaveLabel: 'Dejar de ser Padrino',
     buttonClass: 'bg-muted text-brown hover:bg-muted-hover',
     overlayClass: 'bg-brown/5',
     icon: 'heart',
@@ -28,12 +34,36 @@ const ROLES = [
     title: 'Registrar un Refugio',
     description: '¿Eres administrador de un refugio? Solicita una cuenta oficial para gestionar tu santuario en PatiPets.',
     buttonLabel: 'Iniciar Solicitud',
-    buttonClass: 'bg-olive text-white hover:opacity-90',
     overlayClass: '',
     icon: 'building',
     fullWidth: true,
   },
 ]
+
+const ROLE_LABELS = { VOLUNTARIO: 'Voluntario', PADRINO: 'Padrino' }
+
+const pendingRole = ref(null)
+
+function handleClick(roleKey) {
+  if (currentRole.value === roleKey) {
+    emit('activate', 'CIUDADANO')
+    return
+  }
+  if (currentRole.value === 'CIUDADANO') {
+    emit('activate', roleKey)
+    return
+  }
+  pendingRole.value = roleKey
+}
+
+function confirmSwitch() {
+  emit('activate', pendingRole.value)
+  pendingRole.value = null
+}
+
+function cancelSwitch() {
+  pendingRole.value = null
+}
 </script>
 
 <template>
@@ -60,11 +90,11 @@ const ROLES = [
             <h4 class="text-base font-bold text-heading">{{ role.title }}</h4>
             <p class="text-sm text-dark leading-relaxed flex-1">{{ role.description }}</p>
             <button
-              @click="emit('activate', role.key)"
-              :class="role.buttonClass"
+              @click="handleClick(role.key)"
+              :class="currentRole === role.key ? 'bg-dark/10 text-dark hover:bg-dark/20' : role.buttonClass"
               class="w-full rounded-md py-2 text-sm font-medium transition-colors"
             >
-              {{ role.buttonLabel }}
+              {{ currentRole === role.key ? role.leaveLabel : role.buttonLabel }}
             </button>
           </div>
         </div>
@@ -87,6 +117,34 @@ const ROLES = [
             class="bg-olive text-white rounded-md px-6 py-3 text-sm font-medium shadow-sm hover:opacity-90 transition-opacity shrink-0"
           >
             Iniciar Solicitud
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      v-if="pendingRole"
+      class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4"
+      @click.self="cancelSwitch"
+    >
+      <div class="bg-white rounded-xl p-6 max-w-sm w-full flex flex-col gap-4">
+        <h4 class="text-base font-bold text-heading">Cambiar de rol</h4>
+        <p class="text-sm text-dark">
+          Actualmente eres <strong>{{ ROLE_LABELS[currentRole] }}</strong>. Si continúas, dejarás de serlo y
+          pasarás a ser <strong>{{ ROLE_LABELS[pendingRole] }}</strong>.
+        </p>
+        <div class="flex gap-3 justify-end">
+          <button
+            class="px-4 py-2 rounded-md text-sm font-medium text-dark bg-muted hover:bg-muted-hover transition-colors"
+            @click="cancelSwitch"
+          >
+            Cancelar
+          </button>
+          <button
+            class="px-4 py-2 rounded-md text-sm font-medium text-white bg-olive hover:opacity-90 transition-opacity"
+            @click="confirmSwitch"
+          >
+            Confirmar cambio
           </button>
         </div>
       </div>
