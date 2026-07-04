@@ -7,17 +7,25 @@ export function mapUserFromBackend(raw) {
     roles: Array.isArray(rawRoles) ? rawRoles : [rawRoles],
     avatar: raw.foto_perfil ?? null,
     phone: raw.numero_contacto ?? raw.numeroContacto ?? '',
+    region: raw.region ?? '',
+    comuna: raw.comuna ?? '',
+    direccion: raw.direccion ?? '',
     location: raw.ubicacion ?? '',
     shelterId: raw.refugio_id ? String(raw.refugio_id) : raw.refugioId ? String(raw.refugioId) : null,
   }
 }
 
 export function mapUserToBackend(data) {
-  return {
+  const body = {
     nombre: data.name,
     email: data.email,
     password: data.password,
   }
+  if (data.numeroContacto) body.numeroContacto = data.numeroContacto
+  if (data.region) body.region = data.region
+  if (data.comuna) body.comuna = data.comuna
+  if (data.direccion) body.direccion = data.direccion
+  return body
 }
 
 const ANIMAL_STATUS_FROM_BACKEND = {
@@ -122,8 +130,10 @@ export function mapShelterFromBackend(raw) {
 }
 
 export function mapShelterRequestToBackend(data) {
-  return {
+  const formData = new FormData()
+  const json = {
     nombre: data.nombre,
+    descripcion: data.descripcion || '',
     direccion: data.direccion,
     region: data.region,
     comuna: data.comuna,
@@ -133,6 +143,11 @@ export function mapShelterRequestToBackend(data) {
     latitud: 0,
     longitud: 0,
   }
+  formData.append('datos', JSON.stringify(json))
+  if (data.archivo) {
+    formData.append('archivo', data.archivo)
+  }
+  return formData
 }
 
 export function mapShelterRequestFromBackend(raw) {
@@ -141,10 +156,14 @@ export function mapShelterRequestFromBackend(raw) {
     userId: String(raw.usuarioId ?? ''),
     userName: raw.usuarioNombre ?? raw.nombreSolicitante ?? '',
     nombre: raw.nombre ?? '',
+    descripcion: raw.descripcion ?? '',
     direccion: raw.direccion ?? '',
     region: raw.region ?? '',
+    comuna: raw.comuna ?? '',
     capacidad: raw.capacidad ?? 0,
-    descripcion: raw.descripcion ?? '',
+    email: raw.email ?? '',
+    numeroContacto: raw.numeroContacto ?? raw.numeroContacto ?? '',
+    foto: raw.foto ?? null,
     latitud: raw.latitud ?? null,
     longitud: raw.longitud ?? null,
     status: raw.estado ?? 'pendiente',
@@ -197,6 +216,7 @@ export function mapAdoptionFromBackend(raw) {
     id: String(raw.id ?? ''),
     animalId: String(raw.animalId ?? ''),
     animalName: raw.animalNombre ?? '',
+    animalFoto: raw.animalFoto ?? null,
     shelterId: String(raw.refugioId ?? raw.shelterId ?? ''),
     shelterName: raw.refugioNombre ?? '',
     userId: String(raw.usuarioId ?? ''),
@@ -290,6 +310,9 @@ export function mapProfileFromBackend(raw) {
     email: raw.email ?? '',
     avatar: raw.foto_perfil ?? null,
     location: raw.ubicacion ?? raw.location ?? '',
+    region: raw.region ?? '',
+    comuna: raw.comuna ?? '',
+    direccion: raw.direccion ?? '',
     phone: raw.numero_contacto ?? raw.telefono ?? raw.phone ?? '',
     bio: raw.biografia ?? raw.bio ?? '',
     joinDate: raw.fecha_registro ?? raw.joinDate ?? new Date().toISOString(),
@@ -301,7 +324,9 @@ export function mapProfileFromBackend(raw) {
 export function mapProfileToBackend(data) {
   return {
     nombre: data.name,
-    ubicacion: data.location,
+    region: data.region,
+    comuna: data.comuna,
+    direccion: data.direccion,
     numeroContacto: data.phone,
     biografia: data.bio,
   }

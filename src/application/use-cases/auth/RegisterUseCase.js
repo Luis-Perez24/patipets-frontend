@@ -3,7 +3,7 @@ export class RegisterUseCase {
     this.authRepository = authRepository
   }
 
-  async execute({ name, email, password, confirmPassword }) {
+  async execute({ name, email, password, confirmPassword, numeroContacto, region, comuna, direccion }) {
     if (!name || !email || !password || !confirmPassword) {
       throw new Error('Todos los campos son obligatorios.')
     }
@@ -16,6 +16,18 @@ export class RegisterUseCase {
     if (password !== confirmPassword) {
       throw new Error('Las contraseñas no coinciden.')
     }
-    return this.authRepository.register({ name, email, password })
+    if (!numeroContacto) {
+      throw new Error('El número de contacto es obligatorio.')
+    }
+    if (!region) {
+      throw new Error('La región es obligatoria.')
+    }
+    if (!comuna) {
+      throw new Error('La comuna es obligatoria.')
+    }
+    if (!direccion) {
+      throw new Error('La dirección es obligatoria.')
+    }
+    return this.authRepository.register({ name, email, password, numeroContacto, region, comuna, direccion })
   }
 }

@@ -1,0 +1,68 @@
+{
+  "regiones": [
+    {
+      "region": "Arica y Parinacota",
+      "comunas": ["Arica", "Camarones", "Putre", "General Lagos"]
+    },
+    {
+      "region": "Tarapacá",
+      "comunas": ["Iquique", "Alto Hospicio", "Pozo Almonte", "Camiña", "Colchane", "Huara", "Pica"]
+    },
+    {
+      "region": "Antofagasta",
+      "comunas": ["Antofagasta", "Mejillones", "Sierra Gorda", "Taltal", "Calama", "Ollagüe", "San Pedro de Atacama", "Tocopilla", "María Elena"]
+    },
+    {
+      "region": "Atacama",
+      "comunas": ["Copiapó", "Caldera", "Tierra Amarilla", "Chañaral", "Diego de Almagro", "Vallenar", "Alto del Carmen", "Freirina", "Huasco"]
+    },
+    {
+      "region": "Coquimbo",
+      "comunas": ["La Serena", "Coquimbo", "Andacollo", "La Higuera", "Paiguano", "Vicuña", "Río Hurtado", "Ovalle", "Monte Patria", "Punitaqui", "Combarbalá", "Canela", "Illapel", "Salamanca", "Los Vilos"]
+    },
+    {
+      "region": "Valparaíso",
+      "comunas": ["Valparaíso", "Viña del Mar", "Concón", "Quintero", "Puchuncaví", "Casablanca", "Isla de Pascua", "Juan Fernández", "Los Andes", "Calle Larga", "Rinconada", "San Esteban", "Llaillay", "Nogales", "Hijuelas", "La Calera", "La Cruz", "Quillota", "Limache", "Olmué", "Villa Alemana", "Quilpué", "Petorca", "Cabildo", "La Ligua", "Papudo", "Zapallar", "Putaendo", "Catemu", "Santa María", "San Felipe", "Panquehue", "Algarrobo", "Cartagena", "El Quisco", "El Tabo", "San Antonio", "Santo Domingo"]
+    },
+    {
+      "region": "Metropolitana",
+      "comunas": ["Santiago Centro", "Providencia", "Las Condes", "Vitacura", "Lo Barnechea", "La Reina", "Ñuñoa", "Macul", "Peñalolén", "La Florida", "Puente Alto", "San Bernardo", "Maipú", "Pudahuel", "Quilicura", "Renca", "Huechuraba", "Conchalí", "Recoleta", "Independencia", "Cerro Navia", "Quinta Normal", "Lo Prado", "Estación Central", "Cerrillos", "Pedro Aguirre Cerda", "San Miguel", "San Joaquín", "San Ramón", "La Granja", "La Cisterna", "El Bosque", "Lo Espejo", "La Pintana", "Padre Hurtado", "Peñaflor", "Talagante", "El Monte", "Isla de Maipo", "Curacaví", "María Pinto", "Melipilla", "San Pedro", "Alhué", "Tiltil", "Colina", "Lampa", "Calera de Tango", "Buin", "Paine", "San José de Maipo", "Pirque"]
+    },
+    {
+      "region": "O'Higgins",
+      "comunas": ["Rancagua", "Machalí", "Graneros", "Codegua", "Mostazal", "Doñihue", "Olivar", "Coltauco", "Coinco", "Las Cabras", "Requínoa", "Quinta de Tilcoco", "Pichidegua", "Peumo", "San Vicente", "Rengo", "Malloa", "Peralillo", "Palmilla", "Pumanque", "Placilla", "Santa Cruz", "Nancagua", "Chépica", "Chimbarongo", "San Fernando", "Lolol", "Litueche", "La Estrella", "Pichilemu", "Marchihue", "Navidad", "Paredones"]
+    },
+    {
+      "region": "Maule",
+      "comunas": ["Talca", "San Clemente", "Pelarco", "Pencahue", "Constitución", "Maule", "Empedrado", "Río Claro", "San Rafael", "Curicó", "Molina", "Sagrada Familia", "Teno", "Rauco", "Romeral", "Licantén", "Vichuquén", "Hualañé", "Linares", "San Javier", "Villa Alegre", "Yerbas Buenas", "Colbún", "Longaví", "Retiro", "Parral", "Cauquenes", "Pelluhue", "Chanco", "Curepto"]
+    },
+    {
+      "region": "Ñuble",
+      "comunas": ["Chillán", "Chillán Viejo", "Pinto", "Coihueco", "San Ignacio", "El Carmen", "Pemuco", "Yungay", "Quillón", "Bulnes", "San Carlos", "Ñiquén", "San Nicolás", "San Fabián", "Cobquecura", "Quirihue", "Ninhue", "Treguaco", "Coelemu", "Portezuelo", "Ránquil"]
+    },
+    {
+      "region": "Biobío",
+      "comunas": ["Concepción", "San Pedro de la Paz", "Chiguayante", "Talcahuano", "Hualpén", "Penco", "Tomé", "Hualqui", "Coronel", "Lota", "Santa Juana", "Florida", "Los Ángeles", "Antuco", "Cabrero", "Laja", "Mulchén", "Nacimiento", "Negrete", "Quilaco", "Quilleco", "San Rosendo", "Santa Bárbara", "Tucapel", "Yumbel", "Alto Biobío", "Arauco", "Cañete", "Contulmo", "Curanilahue", "Lebu", "Los Álamos", "Tirúa"]
+    },
+    {
+      "region": "Araucanía",
+      "comunas": ["Temuco", "Padre las Casas", "Vilcún", "Lautaro", "Perquenco", "Galvarino", "Cholchol", "Nueva Imperial", "Carahue", "Saavedra", "Teodoro Schmidt", "Pitrufquén", "Freire", "Gorbea", "Toltén", "Villarrica", "Pucón", "Curarrehue", "Loncoche", "Melipeuco", "Cunco", "Lonquimay", "Curacautín", "Victoria", "Traiguén", "Ercilla", "Lumaco", "Purén", "Los Sauces", "Angol", "Collipulli", "Renaico"]
+    },
+    {
+      "region": "Los Ríos",
+      "comunas": ["Valdivia", "Corral", "Mariquina", "Lanco", "Máfil", "Panguipulli", "Los Lagos", "Futrono", "Paillaco", "La Unión", "Lago Ranco", "Río Bueno"]
+    },
+    {
+      "region": "Los Lagos",
+      "comunas": ["Puerto Montt", "Puerto Varas", "Llanquihue", "Frutillar", "Fresia", "Los Muermos", "Maullín", "Calbuco", "Cochamó", "Ancud", "Quemchi", "Dalcahue", "Curaco de Vélez", "Quinchao", "Castro", "Puqueldón", "Chonchi", "Queilén", "Quellón", "Osorno", "Puerto Octay", "Puyehue", "Río Negro", "Purranque", "San Pablo", "San Juan de la Costa", "Hualaihué", "Chaitén", "Futaleufú", "Palena"]
+    },
+    {
+      "region": "Aysén",
+      "comunas": ["Coihaique", "Lago Verde", "Aysén", "Cisnes", "Guaitecas", "Río Ibáñez", "Chile Chico", "Cochrane", "Tortel", "O'Higgins"]
+    },
+    {
+      "region": "Magallanes",
+      "comunas": ["Punta Arenas", "Río Verde", "Laguna Blanca", "San Gregorio", "Porvenir", "Primavera", "Timaukel", "Natales", "Torres del Paine", "Cabo de Hornos", "Antártica"]
+    }
+  ]
+}

@@ -42,3 +42,13 @@ export function getSponsorshipStatusClass(status) {
 export function getAnimalStatusClass(status) {
   return ADOPTION_STATUS[status] || 'bg-gray-200 text-gray-600'
 }
+
+const SHELTER_REQUEST_STATUS = {
+  pendiente: 'bg-amber-100 text-amber-800',
+  aprobada: 'bg-green-100 text-green-800',
+  rechazada: 'bg-red-100 text-red-800',
+}
+
+export function getShelterRequestStatusClass(status) {
+  return SHELTER_REQUEST_STATUS[status] || 'bg-gray-100 text-gray-700'
+}

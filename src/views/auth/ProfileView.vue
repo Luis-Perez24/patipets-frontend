@@ -9,6 +9,7 @@ import { useRepositories } from '@/composables/useRepositories'
 import UserInfoCard from '@/components/profile/UserInfoCard.vue'
 import RoleActivationCards from '@/components/profile/RoleActivationCards.vue'
 import MyApplications from '@/components/adoption/MyApplications.vue'
+import MyShelterRequests from '@/components/shelter/MyShelterRequests.vue'
 import MisApadrinamientos from '@/components/sponsorship/MisApadrinamientos.vue'
 import MisVoluntariados from '@/components/volunteer/MisVoluntariados.vue'
 import ActivityTimeline from '@/components/profile/ActivityTimeline.vue'
@@ -72,6 +73,25 @@ function onRequestShelter() {
       </div>
 
       <template v-else-if="profile">
+        <div
+          v-if="!profile.bio || !profile.avatar"
+          class="mb-6 bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-center gap-3"
+        >
+          <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+          </svg>
+          <div class="flex-1">
+            <p class="text-sm font-semibold text-amber-800">Perfil incompleto</p>
+            <p class="text-xs text-amber-700">Agrega una foto de perfil y una biografía para completar tu perfil.</p>
+          </div>
+          <router-link
+            to="/perfil/editar"
+            class="text-sm font-semibold text-amber-800 hover:text-amber-900 underline shrink-0"
+          >
+            Completar
+          </router-link>
+        </div>
+
         <div class="grid lg:grid-cols-3 gap-8">
           <div>
             <UserInfoCard :profile="profile" />
@@ -126,6 +146,10 @@ function onRequestShelter() {
             </svg>
           </div>
         </router-link>
+
+        <div class="mt-10">
+          <MyShelterRequests />
+        </div>
 
         <div class="mt-10">
           <MyApplications />

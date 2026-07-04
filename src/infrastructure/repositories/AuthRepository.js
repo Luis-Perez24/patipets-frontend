@@ -13,11 +13,15 @@ export class AuthRepository extends IAuthRepository {
     return new User(mapped)
   }
 
-  async register({ name, email, password }) {
+  async register({ name, email, password, numeroContacto, region, comuna, direccion }) {
     const data = await httpClient.post('/auth/register', {
       nombre: name,
       email,
       password,
+      numeroContacto,
+      region,
+      comuna,
+      direccion,
     })
     const token = data.token
     const rawUser = data.usuario ?? data

@@ -17,9 +17,15 @@ export class ShelterRepository extends IShelterRepository {
   }
 
   async requestShelter(data) {
-    const body = mapShelterRequestToBackend(data)
-    const result = await httpClient.post('/admin/refugios', body)
+    const formData = mapShelterRequestToBackend(data)
+    const result = await httpClient.requestFormData('POST', '/admin/refugios', formData)
     return new ShelterRequest(mapShelterRequestFromBackend(result))
+  }
+
+  async getMyRequests() {
+    const data = await httpClient.get('/refugios/mis-solicitudes')
+    const list = Array.isArray(data) ? data : []
+    return list.map(item => new ShelterRequest(mapShelterRequestFromBackend(item)))
   }
 
   async getPendingRequests() {
@@ -47,5 +53,4 @@ export class ShelterRepository extends IShelterRepository {
     const data = await httpClient.get('/public/dashboard/estadisticas')
     return mapDashboardStatsFromBackend(data)
   }
-
 }

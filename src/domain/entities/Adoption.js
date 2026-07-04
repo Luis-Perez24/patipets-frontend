@@ -1,6 +1,6 @@
 export class Adoption {
   constructor({
-    id, animalId, animalName, shelterId, shelterName,
+    id, animalId, animalName, animalFoto, shelterId, shelterName,
     userId, userName, email, phone, address,
     housingType, hasOutdoorSpace, hasChildren, childrenAges,
     hasOtherPets, otherPetsDetail, hoursAlone, caretaker,
@@ -11,6 +11,7 @@ export class Adoption {
     this.id = id
     this.animalId = animalId
     this.animalName = animalName
+    this.animalFoto = animalFoto || null
     this.shelterId = shelterId
     this.shelterName = shelterName
     this.userId = userId

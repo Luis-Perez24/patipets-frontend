@@ -1,11 +1,12 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { GetProfileUseCase } from '@/application/use-cases/profile/GetProfileUseCase'
 import { UpdateProfileUseCase } from '@/application/use-cases/profile/UpdateProfileUseCase'
 import { UpdatePasswordUseCase } from '@/application/use-cases/profile/UpdatePasswordUseCase'
 import { useRepositories } from '@/composables/useRepositories'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
+import { getRegiones, getComunasByRegion } from '@/utils/comunas'
 
 const auth = useAuthStore()
 const { profile: repo } = useRepositories()
@@ -13,17 +14,26 @@ const getUseCase = new GetProfileUseCase(repo)
 const updateUseCase = new UpdateProfileUseCase(repo)
 const updatePasswordUseCase = new UpdatePasswordUseCase(repo)
 
+const regiones = getRegiones()
+
 const initial = ref(null)
 const loading = ref(true)
 const saving = ref(false)
+const uploadingPhoto = ref(false)
 const error = ref('')
 const success = ref(false)
 
 const name = ref('')
 const email = ref('')
 const phone = ref('')
-const location = ref('')
+const region = ref('')
+const comuna = ref('')
+const direccion = ref('')
 const bio = ref('')
+const avatarPreview = ref(null)
+const avatarFile = ref(null)
+
+const comunas = computed(() => getComunasByRegion(region.value))
 
 const currentPassword = ref('')
 const newPassword = ref('')
@@ -37,14 +47,28 @@ onMounted(async () => {
     name.value = profile.name
     email.value = profile.email
     phone.value = profile.phone
-    location.value = profile.location
+    region.value = profile.region
+    comuna.value = profile.comuna
+    direccion.value = profile.direccion
     bio.value = profile.bio
+    avatarPreview.value = profile.avatar
   } catch {
     error.value = 'Error al cargar el perfil.'
   } finally {
     loading.value = false
   }
 })
+
+function onFileSelected(e) {
+  const file = e.target.files?.[0]
+  if (!file) return
+  avatarFile.value = file
+  const reader = new FileReader()
+  reader.onload = (ev) => {
+    avatarPreview.value = ev.target.result
+  }
+  reader.readAsDataURL(file)
+}
 
 async function handleSave() {
   error.value = ''
@@ -65,14 +89,27 @@ async function handleSave() {
       name: name.value.trim(),
       email: email.value.trim(),
       phone: phone.value.trim(),
-      location: location.value.trim(),
+      region: region.value,
+      comuna: comuna.value,
+      direccion: direccion.value.trim(),
       bio: bio.value.trim(),
     })
+
+    if (avatarFile.value) {
+      uploadingPhoto.value = true
+      const fotoUrl = await repo.uploadPhoto(avatarFile.value)
+      if (fotoUrl) {
+        auth.user.avatar = fotoUrl
+      }
+      uploadingPhoto.value = false
+    }
+
     success.value = true
   } catch (e) {
     error.value = e.message
   } finally {
     saving.value = false
+    uploadingPhoto.value = false
   }
 }
 
@@ -122,6 +159,31 @@ async function handleChangePassword() {
 
       <template v-else>
         <div class="bg-white rounded-xl border border-muted p-6 md:p-8 flex flex-col gap-6">
+          <h2 class="text-lg font-bold text-heading">Foto de perfil</h2>
+
+          <div class="flex items-center gap-6">
+            <div class="w-20 h-20 rounded-full bg-olive/20 flex items-center justify-center overflow-hidden shrink-0">
+              <img
+                v-if="avatarPreview"
+                :src="avatarPreview"
+                alt="Foto de perfil"
+                class="w-full h-full object-cover"
+              >
+              <span v-else class="text-2xl font-bold text-olive">{{ initial?.initials || '?' }}</span>
+            </div>
+            <div>
+              <label class="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-muted text-sm font-medium text-dark cursor-pointer hover:bg-muted transition-colors">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                </svg>
+                Subir foto
+                <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" @change="onFileSelected">
+              </label>
+              <p class="text-xs text-dark/40 mt-1">JPG, PNG o WebP · Máx 5 MB</p>
+            </div>
+          </div>
+
           <h2 class="text-lg font-bold text-heading">Información personal</h2>
 
           <div class="grid sm:grid-cols-2 gap-4">
@@ -140,10 +202,28 @@ async function handleChangePassword() {
               <label class="text-xs font-semibold text-dark">Teléfono</label>
               <input v-model="phone" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow">
             </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
             <div class="flex flex-col gap-1.5">
-              <label class="text-xs font-semibold text-dark">Ubicación</label>
-              <input v-model="location" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow">
+              <label class="text-xs font-semibold text-dark">Región</label>
+              <select v-model="region" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none" @change="comuna = ''">
+                <option value="" disabled>Selecciona</option>
+                <option v-for="r in regiones" :key="r" :value="r">{{ r }}</option>
+              </select>
             </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-xs font-semibold text-dark">Comuna</label>
+              <select v-model="comuna" :disabled="!region" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none disabled:opacity-50">
+                <option value="" disabled>Selecciona</option>
+                <option v-for="c in comunas" :key="c" :value="c">{{ c }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs font-semibold text-dark">Dirección</label>
+            <input v-model="direccion" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow">
           </div>
 
           <div class="flex flex-col gap-1.5">
@@ -159,15 +239,15 @@ async function handleChangePassword() {
               Cancelar
             </router-link>
             <button
-              :disabled="saving"
+              :disabled="saving || uploadingPhoto"
               class="px-6 py-2 rounded-md text-sm font-medium text-white bg-olive hover:opacity-90 disabled:opacity-60 flex items-center gap-2"
               @click="handleSave"
             >
-              <svg v-if="saving" class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+              <svg v-if="saving || uploadingPhoto" class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
               </svg>
-              Guardar cambios
+              {{ uploadingPhoto ? 'Subiendo foto...' : 'Guardar cambios' }}
             </button>
           </div>
         </div>
