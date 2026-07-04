@@ -1,15 +1,18 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import { useAuthStore } from '@/stores/auth'
 import { RequestShelterUseCase } from '@/application/use-cases/shelter/RequestShelterUseCase'
 import { useRepositories } from '@/composables/useRepositories'
+import { getRegiones, getComunasByRegion } from '@/utils/comunas'
 
 const router = useRouter()
 const auth = useAuthStore()
 const { shelter: repo } = useRepositories()
 const useCase = new RequestShelterUseCase(repo)
+
+const regiones = getRegiones()
 
 const form = ref({
   nombre: '',
@@ -24,13 +27,21 @@ const form = ref({
 
 const error = ref('')
 const submitting = ref(false)
+const fotoPreview = ref(null)
+const fotoFile = ref(null)
 
-const REGIONS = [
-  'Arica y Parinacota', 'Tarapacá', 'Antofagasta', 'Atacama',
-  'Coquimbo', 'Valparaíso', 'Metropolitana', "O'Higgins",
-  'Maule', 'Ñuble', 'Biobío', 'Araucanía', 'Los Ríos',
-  'Los Lagos', 'Aysén', 'Magallanes',
-]
+const comunas = computed(() => getComunasByRegion(form.value.region))
+
+function onFotoSelected(e) {
+  const file = e.target.files?.[0]
+  if (!file) return
+  fotoFile.value = file
+  const reader = new FileReader()
+  reader.onload = (ev) => {
+    fotoPreview.value = ev.target.result
+  }
+  reader.readAsDataURL(file)
+}
 
 async function onSubmit() {
   error.value = ''
@@ -47,6 +58,7 @@ async function onSubmit() {
       capacidad: Number(form.value.capacidad),
       email: form.value.email,
       numeroContacto: form.value.numeroContacto,
+      archivo: fotoFile.value,
     })
     router.push('/solicitud-enviada')
   } catch (e) {
@@ -86,6 +98,24 @@ async function onSubmit() {
 
         <form @submit.prevent="onSubmit" class="space-y-5">
           <div>
+            <label class="block text-sm font-semibold text-heading mb-1">Foto del refugio</label>
+            <div class="flex items-center gap-4">
+              <div v-if="fotoPreview" class="w-20 h-20 rounded-lg overflow-hidden border border-muted shrink-0">
+                <img :src="fotoPreview" alt="Preview" class="w-full h-full object-cover" />
+              </div>
+              <label class="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-muted text-sm font-medium text-dark cursor-pointer hover:bg-muted transition-colors">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                </svg>
+                {{ fotoPreview ? 'Cambiar foto' : 'Subir foto' }}
+                <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" @change="onFotoSelected">
+              </label>
+            </div>
+            <p class="text-xs text-dark/40 mt-1">JPG, PNG o WebP · Máx 5 MB</p>
+          </div>
+
+          <div>
             <label class="block text-sm font-semibold text-heading mb-1">Nombre del refugio</label>
             <input
               v-model="form.nombre"
@@ -115,15 +145,29 @@ async function onSubmit() {
             />
           </div>
 
-          <div>
-            <label class="block text-sm font-semibold text-heading mb-1">Región</label>
-            <select
-              v-model="form.region"
-              class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none"
-            >
-              <option value="" disabled>Selecciona una región</option>
-              <option v-for="r in REGIONS" :key="r" :value="r">{{ r }}</option>
-            </select>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold text-heading mb-1">Región</label>
+              <select
+                v-model="form.region"
+                class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none"
+                @change="form.comuna = ''"
+              >
+                <option value="" disabled>Selecciona una región</option>
+                <option v-for="r in regiones" :key="r" :value="r">{{ r }}</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-heading mb-1">Comuna</label>
+              <select
+                v-model="form.comuna"
+                :disabled="!form.region"
+                class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none disabled:opacity-50"
+              >
+                <option value="" disabled>Selecciona una comuna</option>
+                <option v-for="c in comunas" :key="c" :value="c">{{ c }}</option>
+              </select>
+            </div>
           </div>
 
           <div>
@@ -136,8 +180,6 @@ async function onSubmit() {
               class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
             />
           </div>
-
-
 
           <div class="grid sm:grid-cols-2 gap-4">
             <div class="flex flex-col gap-1.5">
@@ -158,16 +200,6 @@ async function onSubmit() {
                 class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
               />
             </div>
-          </div>
-
-          <div class="flex flex-col gap-1.5">
-            <label class="text-xs font-semibold text-dark">Comuna</label>
-            <input
-              v-model="form.comuna"
-              type="text"
-              placeholder="Ej: Temuco"
-              class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
-            />
           </div>
 
           <div class="flex items-center gap-3 pt-2">

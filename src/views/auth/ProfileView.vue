@@ -9,6 +9,7 @@ import { useRepositories } from '@/composables/useRepositories'
 import UserInfoCard from '@/components/profile/UserInfoCard.vue'
 import RoleActivationCards from '@/components/profile/RoleActivationCards.vue'
 import MyApplications from '@/components/adoption/MyApplications.vue'
+import MyShelterRequests from '@/components/shelter/MyShelterRequests.vue'
 import MisApadrinamientos from '@/components/sponsorship/MisApadrinamientos.vue'
 import MisVoluntariados from '@/components/volunteer/MisVoluntariados.vue'
 import ActivityTimeline from '@/components/profile/ActivityTimeline.vue'
@@ -126,6 +127,10 @@ function onRequestShelter() {
             </svg>
           </div>
         </router-link>
+
+        <div class="mt-10">
+          <MyShelterRequests />
+        </div>
 
         <div class="mt-10">
           <MyApplications />
