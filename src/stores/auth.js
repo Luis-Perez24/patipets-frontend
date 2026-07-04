@@ -39,6 +39,14 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  let sessionPromise = null
+  function ensureSession() {
+    if (!sessionPromise) {
+      sessionPromise = restoreSession()
+    }
+    return sessionPromise
+  }
+
   function logout() {
     logoutUseCase.execute()
     user.value = null
@@ -50,5 +58,5 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = { ...user.value, roles: updatedUser.roles }
   }
 
-  return { user, isAuthenticated, initials, login, register, restoreSession, logout, activarRol }
+  return { user, isAuthenticated, initials, login, register, restoreSession, ensureSession, logout, activarRol }
 })

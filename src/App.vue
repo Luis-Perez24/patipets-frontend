@@ -5,7 +5,7 @@ import AppNav from '@/components/layout/AppNav.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 
 const auth = useAuthStore()
-onMounted(() => auth.restoreSession())
+onMounted(() => auth.ensureSession())
 </script>
 
 <template>

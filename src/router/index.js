@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { requireAuth, requireAdmin, requireRole } from '@/utils/auth'
+import { useAuthStore } from '@/stores/auth'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -31,6 +32,11 @@ const router = createRouter({
     { path: '/solicitud-enviada', name: 'solicitud-enviada', component: () => import('@/views/auth/SolicitudEnviadaView.vue'), beforeEnter: requireAuth() },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/views/public/NotFoundView.vue') },
   ],
+})
+
+router.beforeEach(async () => {
+  const auth = useAuthStore()
+  await auth.ensureSession()
 })
 
 export default router
