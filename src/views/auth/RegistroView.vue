@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { getRegiones, getComunasByRegion } from '@/utils/comunas'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -10,14 +11,21 @@ const name = ref('')
 const email = ref('')
 const password = ref('')
 const confirmPassword = ref('')
+const numeroContacto = ref('')
+const region = ref('')
+const comuna = ref('')
+const direccion = ref('')
 const acceptTerms = ref(false)
 const error = ref('')
 const isLoading = ref(false)
 
+const regiones = getRegiones()
+const comunas = computed(() => getComunasByRegion(region.value))
+
 const passwordsMatch = computed(() => password.value === confirmPassword.value)
 
 function validate() {
-  if (!name.value || !email.value || !password.value || !confirmPassword.value) {
+  if (!name.value || !email.value || !password.value || !confirmPassword.value || !numeroContacto.value || !region.value || !comuna.value || !direccion.value) {
     error.value = 'Todos los campos son obligatorios.'
     return false
   }
@@ -51,6 +59,10 @@ async function handleSubmit() {
       email: email.value,
       password: password.value,
       confirmPassword: confirmPassword.value,
+      numeroContacto: numeroContacto.value,
+      region: region.value,
+      comuna: comuna.value,
+      direccion: direccion.value,
     })
     router.push('/')
   } catch (e) {
@@ -150,6 +162,77 @@ async function handleSubmit() {
               </div>
             </div>
 
+            <div>
+              <label class="text-dark text-sm font-medium">Número de contacto</label>
+              <div class="relative mt-1.5">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                  fill="#74786f"
+                  class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2"
+                >
+                  <path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                </svg>
+                <input
+                  v-model="numeroContacto"
+                  type="tel"
+                  placeholder="+56 9 1234 5678"
+                  class="w-full rounded-md border border-muted bg-white py-2.5 pl-10 pr-4 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+                >
+              </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4">
+              <div>
+                <label class="text-dark text-sm font-medium">Región</label>
+                <div class="relative mt-1.5">
+                  <select
+                    v-model="region"
+                    class="w-full rounded-md border border-muted bg-white py-2.5 pl-3 pr-4 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none"
+                    @change="comuna = ''"
+                  >
+                    <option value="" disabled>Selecciona</option>
+                    <option v-for="r in regiones" :key="r" :value="r">{{ r }}</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="text-dark text-sm font-medium">Comuna</label>
+                <div class="relative mt-1.5">
+                  <select
+                    v-model="comuna"
+                    :disabled="!region"
+                    class="w-full rounded-md border border-muted bg-white py-2.5 pl-3 pr-4 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none disabled:opacity-50"
+                  >
+                    <option value="" disabled>Selecciona</option>
+                    <option v-for="c in comunas" :key="c" :value="c">{{ c }}</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="text-dark text-sm font-medium">Dirección</label>
+              <div class="relative mt-1.5">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                  fill="#74786f"
+                  class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2"
+                >
+                  <path d="M3.5 2.75a.75.75 0 00-1.5 0v14.5a.75.75 0 001.5 0v-14.5z" />
+                  <path d="M9.75 2.75a.75.75 0 00-1.5 0v12.5a.75.75 0 001.5 0v-12.5z" />
+                  <path d="M15.75 2.75a.75.75 0 00-1.5 0v14.5a.75.75 0 001.5 0v-14.5z" />
+                </svg>
+                <input
+                  v-model="direccion"
+                  type="text"
+                  placeholder="Av. Alemania 123"
+                  class="w-full rounded-md border border-muted bg-white py-2.5 pl-10 pr-4 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+                >
+              </div>
+            </div>
+
             <div class="grid md:grid-cols-2 gap-4">
               <div>
                 <label class="text-dark text-sm font-medium">Contraseña</label>
@@ -225,7 +308,7 @@ async function handleSubmit() {
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4Z" />
                   </svg>
-                  Registrando…
+                  Registrando...
                 </span>
               </template>
               <template v-else>
