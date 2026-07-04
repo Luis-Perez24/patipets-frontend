@@ -1,18 +1,15 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { GetPendingShelterRequestsUseCase } from '@/application/use-cases/shelter/GetPendingShelterRequestsUseCase'
-import { GetPendingSolicitudesUseCase } from '@/application/use-cases/admin/GetPendingSolicitudesUseCase'
 import { ReviewShelterRequestUseCase } from '@/application/use-cases/shelter/ReviewShelterRequestUseCase'
 import { useRepositories } from '@/composables/useRepositories'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 
-const { shelter: shelterRepo, admin: adminRepo } = useRepositories()
+const { shelter: shelterRepo } = useRepositories()
 const getShelterUseCase = new GetPendingShelterRequestsUseCase(shelterRepo)
-const getSolicitudesUseCase = new GetPendingSolicitudesUseCase(adminRepo)
 const reviewUseCase = new ReviewShelterRequestUseCase(shelterRepo)
 
 const shelterRequests = ref([])
-const otherSolicitudes = ref([])
 const loading = ref(true)
 const processing = ref(null)
 const error = ref('')
@@ -21,13 +18,7 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    const [shelterReqs, solicitudes] = await Promise.all([
-      getShelterUseCase.execute(),
-      getSolicitudesUseCase.execute(),
-    ])
-    shelterRequests.value = shelterReqs
-    const shelterIds = new Set(shelterReqs.map(r => r.id))
-    otherSolicitudes.value = solicitudes.filter(s => !shelterIds.has(s.id))
+    shelterRequests.value = await getShelterUseCase.execute()
   } catch (e) {
     error.value = e.message || 'Error al cargar solicitudes.'
   } finally {
@@ -75,8 +66,8 @@ onMounted(load)
   <div class="flex flex-col gap-6">
     <div class="flex items-center justify-between">
       <h2 class="text-xl font-bold text-heading">
-        Solicitudes pendientes
-        ({{ shelterRequests.length + otherSolicitudes.length }})
+        Solicitudes de refugio pendientes
+        ({{ shelterRequests.length }})
       </h2>
       <button
         class="text-sm text-olive font-medium hover:underline"
@@ -94,8 +85,8 @@ onMounted(load)
       {{ error }}
     </div>
 
-    <div v-else-if="shelterRequests.length === 0 && otherSolicitudes.length === 0" class="bg-white rounded-xl border border-muted p-8 text-center">
-      <p class="text-dark/60">No hay solicitudes pendientes.</p>
+    <div v-else-if="shelterRequests.length === 0" class="bg-white rounded-xl border border-muted p-8 text-center">
+      <p class="text-dark/60">No hay solicitudes de refugio pendientes.</p>
     </div>
 
     <template v-else>
@@ -148,36 +139,7 @@ onMounted(load)
         </div>
       </div>
 
-      <div v-if="otherSolicitudes.length" class="bg-white rounded-xl border border-muted p-5">
-        <h3 class="font-bold text-heading mb-3 flex items-center gap-2">
-          Otras solicitudes
-          <span class="bg-olive/10 text-olive text-xs font-semibold px-2 py-0.5 rounded-full">{{ otherSolicitudes.length }}</span>
-        </h3>
 
-        <div class="flex flex-col gap-3">
-          <div
-            v-for="sol in otherSolicitudes"
-            :key="'o-' + sol.id"
-            class="border border-muted rounded-lg p-4"
-          >
-            <div class="flex items-start gap-3">
-              <div class="w-10 h-10 rounded-full bg-olive/15 flex items-center justify-center shrink-0">
-                <span class="text-olive font-bold text-base">{{ sol.nombre[0] }}</span>
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <h4 class="font-semibold text-heading text-sm">{{ sol.nombre }}</h4>
-                  <span v-if="sol.tipo" class="bg-blue-100 text-blue-700 text-xs font-semibold px-2 py-0.5 rounded-full">{{ sol.tipo }}</span>
-                  <span class="bg-amber-100 text-amber-800 text-xs font-semibold px-2 py-0.5 rounded-full">Pendiente</span>
-                </div>
-                <p class="text-xs text-dark/70 mt-1">{{ sol.solicitante }}{{ sol.direccion ? ' · ' + sol.direccion : '' }}{{ sol.region ? ' · ' + sol.region : '' }}</p>
-                <p v-if="sol.descripcion" class="text-xs text-dark/60 mt-1">{{ sol.descripcion }}</p>
-                <p class="text-xs text-dark/50 mt-0.5">{{ formatDate(sol.fecha) }}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
     </template>
   </div>
 </template>
