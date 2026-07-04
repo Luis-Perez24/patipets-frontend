@@ -4,9 +4,9 @@ defineProps({
 })
 
 const STEPS = [
-  { num: 1, label: 'Información personal' },
-  { num: 2, label: 'Estilo de vida' },
-  { num: 3, label: 'Acuerdo' },
+  { num: 1, label: 'Personal' },
+  { num: 2, label: 'Hogar' },
+  { num: 3, label: 'Finalizar' },
 ]
 </script>
 

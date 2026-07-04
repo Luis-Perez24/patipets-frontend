@@ -6,6 +6,8 @@ export function mapUserFromBackend(raw) {
     email: raw.email ?? '',
     roles: Array.isArray(rawRoles) ? rawRoles : [rawRoles],
     avatar: raw.foto_perfil ?? null,
+    phone: raw.numero_contacto ?? raw.numeroContacto ?? '',
+    location: raw.ubicacion ?? '',
     shelterId: raw.refugio_id ? String(raw.refugio_id) : raw.refugioId ? String(raw.refugioId) : null,
   }
 }
@@ -151,19 +153,18 @@ export function mapShelterRequestFromBackend(raw) {
 }
 
 const HOUSING_MAP = {
-  'Departamento sin terraza': 'DEPARTAMENTO_SIN_TERRAZA',
-  'Departamento con terraza': 'DEPARTAMENTO_CON_TERRAZA',
-  'Casa sin patio': 'CASA_SIN_PATIO',
-  'Casa con patio': 'CASA_CON_PATIO',
-  'Casa con jardín': 'CASA_CON_JARDIN',
-  'Otro': 'OTRO',
+  'Departamento|No': 'DEPARTAMENTO_SIN_TERRAZA',
+  'Departamento|Sí': 'DEPARTAMENTO_CON_TERRAZA',
+  'Casa|No': 'CASA_SIN_PATIO',
+  'Casa|Sí': 'CASA_CON_PATIO',
 }
-const HOUSING_REVERSE = Object.fromEntries(
-  Object.entries(HOUSING_MAP).map(([k, v]) => [v, k])
-)
+const HOUSING_REVERSE = {
+  DEPARTAMENTO_SIN_TERRAZA: { housingType: 'Departamento', hasOutdoorSpace: 'No' },
+  DEPARTAMENTO_CON_TERRAZA: { housingType: 'Departamento', hasOutdoorSpace: 'Sí' },
+  CASA_SIN_PATIO: { housingType: 'Casa', hasOutdoorSpace: 'No' },
+  CASA_CON_PATIO: { housingType: 'Casa', hasOutdoorSpace: 'Sí' },
+}
 const YESNO_MAP = { 'Sí': true, 'No': false }
-const CARETAKER_MAP = { 'Yo': 'YO', 'Familia': 'FAMILIAR', 'Ambos': 'AMBOS' }
-const HOURS_MAP = { 'menos4': 2, '4a8': 6, 'mas8': 10 }
 
 const ADOPTION_STATUS_FROM_BACKEND = {
   PENDIENTE: 'pendiente',
@@ -179,13 +180,11 @@ export function mapAdoptionToBackend(data) {
     numeroContacto: data.phone,
     direccion: data.address,
     nivelActividad: data.nivelActividad || 'MODERADO',
-    horasSolo: HOURS_MAP[data.hoursAlone] ?? (Number(data.hoursAlone) || 0),
-    cuidadoVacaciones: CARETAKER_MAP[data.caretaker] || 'FAMILIAR',
-    tipoVivienda: HOUSING_MAP[data.housingType] || data.housingType,
-    descripcionEspacio: data.housingType?.includes('con patio') || data.housingType?.includes('con jardín')
-      ? 'La vivienda cuenta con espacio exterior.'
-      : data.housingType?.includes('con terraza')
-      ? 'La vivienda cuenta con terraza.'
+    horasSolo: Number(data.hoursAlone) || 0,
+    cuidadoVacaciones: data.caretaker,
+    tipoVivienda: HOUSING_MAP[`${data.housingType}|${data.hasOutdoorSpace}`] || data.housingType,
+    descripcionEspacio: data.hasOutdoorSpace === 'Sí'
+      ? (data.descripcionEspacio || 'La vivienda cuenta con espacio exterior.')
       : '',
     tieneNinos: YESNO_MAP[data.hasChildren] ?? data.hasChildren,
     tieneOtrasMascotas: YESNO_MAP[data.hasOtherPets] ?? data.hasOtherPets,
@@ -193,6 +192,7 @@ export function mapAdoptionToBackend(data) {
 }
 
 export function mapAdoptionFromBackend(raw) {
+  const housing = HOUSING_REVERSE[raw.tipoVivienda] || { housingType: raw.tipoVivienda || '', hasOutdoorSpace: '' }
   return {
     id: String(raw.id ?? ''),
     animalId: String(raw.animalId ?? ''),
@@ -204,8 +204,8 @@ export function mapAdoptionFromBackend(raw) {
     email: raw.email ?? '',
     phone: raw.numeroContacto ?? '',
     address: raw.direccion ?? '',
-    region: raw.region ?? '',
-    housingType: raw.tipoVivienda ? (HOUSING_REVERSE[raw.tipoVivienda] ?? raw.tipoVivienda) : '',
+    housingType: housing.housingType,
+    hasOutdoorSpace: housing.hasOutdoorSpace,
     hasChildren: raw.tieneNinos ?? false,
     childrenAges: raw.edadesNinos ?? '',
     hasOtherPets: raw.tieneOtrasMascotas ?? false,

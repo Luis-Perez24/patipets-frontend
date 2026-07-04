@@ -4,7 +4,7 @@ import { ref, watch } from 'vue'
 const props = defineProps({
   data: { type: Object, required: true },
 })
-const emit = defineEmits(['prev', 'submit', 'cancel'])
+const emit = defineEmits(['update', 'prev', 'submit'])
 const commit = ref({
   agreements: props.data.agreements || [],
   accepted: props.data.accepted || false,
@@ -14,12 +14,10 @@ const commit = ref({
 watch(commit, (v) => { emit('update', v) }, { deep: true })
 
 const AGREEMENTS = [
-  { key: 'alimentacion', text: 'Proveer alimentación adecuada y agua fresca todos los días' },
-  { key: 'veterinaria', text: 'Proporcionar atención veterinaria regular y vacunas al día' },
-  { key: 'no_abandono', text: 'No abandonar ni maltratar al animal bajo ninguna circunstancia' },
-  { key: 'ambiente_seguro', text: 'Mantener al animal en un ambiente seguro y limpio' },
-  { key: 'seguimiento', text: 'Permitir visitas de seguimiento por parte del refugio' },
-  { key: 'devolucion', text: 'Devolver el animal al refugio si no puedo mantenerlo' },
+  { key: 'alimentacion', text: 'Me comprometo a proveer alimentación balanceada y agua fresca diariamente.', icon: 'food' },
+  { key: 'veterinaria', text: 'Mantendré sus vacunas y desparasitaciones al día con un veterinario certificado.', icon: 'health' },
+  { key: 'proteccion', text: 'Protegeré al animal de condiciones climáticas extremas y peligros externos.', icon: 'shield' },
+  { key: 'afecto', text: 'Brindaré afecto, tiempo de juego y paseos diarios para su salud mental.', icon: 'heart' },
 ]
 
 const error = ref('')
@@ -38,11 +36,11 @@ function handleSubmit() {
     return
   }
   if (!commit.value.accepted) {
-    error.value = 'Debes aceptar los términos de adopción.'
+    error.value = 'Debes confirmar que te comprometes formalmente.'
     return
   }
   if (!commit.value.signature.trim()) {
-    error.value = 'Ingresa tu nombre completo como firma.'
+    error.value = 'Ingresa tu nombre completo como firma digital.'
     return
   }
   error.value = ''
@@ -51,38 +49,54 @@ function handleSubmit() {
 </script>
 
 <template>
-  <form class="flex flex-col gap-5" @submit.prevent="handleSubmit">
-    <h2 class="text-xl font-bold text-heading">Acuerdo de adopción</h2>
-    <p class="text-sm text-dark/70">
-      Por favor lee y acepta los siguientes compromisos para completar tu postulación.
-    </p>
+  <form class="flex flex-col gap-6" @submit.prevent="handleSubmit">
+    <div>
+      <h2 class="text-xl font-bold text-heading">Compromiso de Adopción</h2>
+      <p class="text-sm text-dark/60 mt-1">Por favor lee cuidadosamente nuestra declaración de responsabilidad antes de finalizar.</p>
+    </div>
 
-    <div class="flex flex-col gap-3">
-      <label
-        v-for="a in AGREEMENTS"
-        :key="a.key"
-        class="flex items-start gap-3 cursor-pointer group"
-      >
-        <div
-          @click="toggleAgreement(a.key)"
-          role="checkbox"
-          :aria-checked="commit.agreements.includes(a.key)"
-          :tabindex="0"
-          @keydown.enter.prevent="toggleAgreement(a.key)"
-          @keydown.space.prevent="toggleAgreement(a.key)"
-          :class="[
-            'w-5 h-5 rounded border-2 shrink-0 mt-0.5 flex items-center justify-center transition-colors',
-            commit.agreements.includes(a.key)
-              ? 'bg-olive border-olive'
-              : 'border-border-subtle group-hover:border-olive/50',
-          ]"
+    <div class="bg-cream/60 rounded-xl p-5">
+      <h3 class="text-sm font-bold text-heading mb-2">Términos y Condiciones</h3>
+      <p class="text-sm text-dark/70 leading-relaxed">
+        Al enviar esta solicitud, el adoptante reconoce que el animal es un ser sintiente con
+        necesidades específicas. Se compromete a proporcionar un ambiente seguro, libre de
+        maltrato y con el espacio adecuado para su desarrollo.
+      </p>
+      <p class="text-sm text-dark/70 leading-relaxed mt-2">
+        PatiPets se reserva el derecho de realizar visitas de seguimiento programadas para
+        asegurar el bienestar del animal en su nuevo hogar chileno.
+      </p>
+    </div>
+
+    <div>
+      <h3 class="text-sm font-bold text-heading mb-3">Declaración de Responsabilidad</h3>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <label
+          v-for="a in AGREEMENTS"
+          :key="a.key"
+          class="flex items-start gap-3 bg-cream/60 rounded-xl p-4 cursor-pointer group"
         >
-          <svg v-if="commit.agreements.includes(a.key)" class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="4">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-          </svg>
-        </div>
-        <span class="text-sm text-dark">{{ a.text }}</span>
-      </label>
+          <div
+            @click="toggleAgreement(a.key)"
+            role="checkbox"
+            :aria-checked="commit.agreements.includes(a.key)"
+            :tabindex="0"
+            @keydown.enter.prevent="toggleAgreement(a.key)"
+            @keydown.space.prevent="toggleAgreement(a.key)"
+            :class="[
+              'w-5 h-5 rounded border-2 shrink-0 mt-0.5 flex items-center justify-center transition-colors',
+              commit.agreements.includes(a.key)
+                ? 'bg-olive border-olive'
+                : 'border-border-subtle group-hover:border-olive/50',
+            ]"
+          >
+            <svg v-if="commit.agreements.includes(a.key)" class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <span class="text-sm text-dark">{{ a.text }}</span>
+        </label>
+      </div>
     </div>
 
     <div class="h-px bg-muted" />
@@ -105,16 +119,17 @@ function handleSubmit() {
         </svg>
       </div>
       <span class="text-sm text-dark">
-        Acepto los <strong>términos y condiciones</strong> del proceso de adopción
+        Confirmo que he leído los términos y me comprometo formalmente a entregar una vida digna
+        y amorosa al animal descrito en esta solicitud.
       </span>
     </label>
 
     <div class="flex flex-col gap-2">
-      <label class="text-sm font-medium text-dark">Firma (nombre completo) <span class="text-red-500">*</span></label>
+      <label class="text-sm font-medium text-dark uppercase tracking-wide text-xs">Firma Digital (Nombre Completo) <span class="text-red-500">*</span></label>
       <input
         v-model="commit.signature"
         type="text"
-        placeholder="Escribe tu nombre completo como firma"
+        placeholder="Ej: Juan Pablo Pérez Silva"
         class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
       >
     </div>
@@ -133,7 +148,7 @@ function handleSubmit() {
         type="submit"
         class="px-5 py-2.5 rounded-md text-sm font-medium text-white bg-olive hover:opacity-90 transition-opacity"
       >
-        Enviar solicitud
+        Enviar Solicitud
       </button>
     </div>
   </form>

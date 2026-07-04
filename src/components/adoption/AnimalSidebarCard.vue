@@ -4,6 +4,7 @@ import { getAnimalImage } from '@/utils/images'
 
 defineProps({
   animal: { type: Object, required: true },
+  progress: { type: Number, default: null },
 })
 </script>
 
@@ -57,6 +58,20 @@ defineProps({
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
           <span>{{ animal.location }} · {{ animal.shelterName }}</span>
+        </div>
+      </div>
+
+      <div v-if="animal.story" class="bg-cream/60 rounded-lg p-3">
+        <p class="text-xs text-dark/70 italic leading-relaxed">"{{ animal.story }}"</p>
+      </div>
+
+      <div v-if="progress !== null" class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between text-xs font-medium text-dark/70">
+          <span>Progreso Solicitud</span>
+          <span>{{ progress }}%</span>
+        </div>
+        <div class="h-1.5 rounded-full bg-muted overflow-hidden">
+          <div class="h-full bg-olive rounded-full transition-all" :style="{ width: `${progress}%` }" />
         </div>
       </div>
     </div>

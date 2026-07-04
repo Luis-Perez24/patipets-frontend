@@ -29,16 +29,17 @@ const currentStep = ref(1)
 const formData = reactive({
   userName: auth.user?.name || '',
   email: auth.user?.email || '',
-  phone: '',
-  address: '',
-  region: '',
+  phone: auth.user?.phone || '',
+  address: auth.user?.location || '',
   housingType: '',
+  hasOutdoorSpace: '',
   hasChildren: '',
   childrenAges: '',
   hasOtherPets: '',
   otherPetsDetail: '',
   hoursAlone: '',
   caretaker: '',
+  descripcionEspacio: '',
   agreements: [],
   accepted: false,
   signature: '',
@@ -84,14 +85,15 @@ async function handleSubmit(agreementData) {
       email: formData.email,
       phone: formData.phone,
       address: formData.address,
-      region: formData.region,
       housingType: formData.housingType,
+      hasOutdoorSpace: formData.hasOutdoorSpace,
       hasChildren: formData.hasChildren,
       childrenAges: formData.childrenAges,
       hasOtherPets: formData.hasOtherPets,
       otherPetsDetail: formData.otherPetsDetail,
       hoursAlone: formData.hoursAlone,
       caretaker: formData.caretaker,
+      descripcionEspacio: formData.descripcionEspacio,
       agreements: formData.agreements,
       signature: formData.signature,
     })
@@ -155,7 +157,7 @@ async function handleSubmit(agreementData) {
           </div>
 
           <div class="lg:col-span-1">
-            <AnimalSidebarCard :animal="animal" />
+            <AnimalSidebarCard :animal="animal" :progress="Math.round((currentStep / 3) * 100)" />
           </div>
         </div>
       </template>

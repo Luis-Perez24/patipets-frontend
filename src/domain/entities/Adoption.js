@@ -1,8 +1,8 @@
 export class Adoption {
   constructor({
     id, animalId, animalName, shelterId, shelterName,
-    userId, userName, email, phone, address, region,
-    housingType, hasChildren, childrenAges,
+    userId, userName, email, phone, address,
+    housingType, hasOutdoorSpace, hasChildren, childrenAges,
     hasOtherPets, otherPetsDetail, hoursAlone, caretaker,
     nivelActividad, descripcionEspacio,
     agreements, signature,
@@ -18,8 +18,8 @@ export class Adoption {
     this.email = email
     this.phone = phone
     this.address = address
-    this.region = region
     this.housingType = housingType
+    this.hasOutdoorSpace = hasOutdoorSpace
     this.hasChildren = hasChildren
     this.childrenAges = childrenAges
     this.hasOtherPets = hasOtherPets
