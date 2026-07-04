@@ -16,6 +16,13 @@ export class ProfileRepository extends IProfileRepository {
     return new Profile(mapProfileFromBackend(result))
   }
 
+  async uploadPhoto(file) {
+    const formData = new FormData()
+    formData.append('archivo', file)
+    const result = await httpClient.requestFormData('POST', '/auth/me/foto', formData)
+    return result.foto_perfil ?? result.fotoUrl ?? result.url ?? null
+  }
+
   async updatePassword(_userId, currentPassword, newPassword) {
     await httpClient.put('/auth/password', {
       passwordActual: currentPassword,
