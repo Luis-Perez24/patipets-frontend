@@ -20,7 +20,7 @@ export function requireAdmin(to, from, next) {
 export function requireRole(role) {
   return (to, from, next) => {
     const auth = useAuthStore()
-    if (!auth.user?.roles?.includes(role)) return next('/')
+    if (!auth.user?.roles?.includes(role)) return next('/perfil')
     next()
   }
 }

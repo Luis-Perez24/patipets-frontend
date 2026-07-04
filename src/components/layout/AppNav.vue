@@ -179,6 +179,20 @@ function closeMenu() {
         >
           Mi Refugio
         </router-link>
+        <router-link
+          v-if="auth.user?.roles?.includes('VOLUNTARIO')"
+          to="/voluntariado"
+          class="text-sm font-semibold text-olive hover:underline"
+        >
+          Mis Compromisos
+        </router-link>
+        <router-link
+          v-if="auth.user?.roles?.includes('PADRINO')"
+          to="/perfil"
+          class="text-sm font-semibold text-olive hover:underline"
+        >
+          Mi Apadrinamiento
+        </router-link>
 
         <button
           @click="handleLogout"
@@ -299,6 +313,22 @@ function closeMenu() {
               @click="closeMenu"
             >
               Mi Refugio
+            </router-link>
+            <router-link
+              v-if="auth.user?.roles?.includes('VOLUNTARIO')"
+              to="/voluntariado"
+              class="font-jakarta text-olive text-lg font-semibold py-2 block"
+              @click="closeMenu"
+            >
+              Mis Compromisos
+            </router-link>
+            <router-link
+              v-if="auth.user?.roles?.includes('PADRINO')"
+              to="/perfil"
+              class="font-jakarta text-olive text-lg font-semibold py-2 block"
+              @click="closeMenu"
+            >
+              Mi Apadrinamiento
             </router-link>
             <button
               class="font-jakarta text-dark text-lg font-semibold py-2 text-left"

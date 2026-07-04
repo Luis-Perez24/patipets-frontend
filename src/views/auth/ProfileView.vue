@@ -41,8 +41,8 @@ async function onActivate(roleKey) {
   activationError.value = ''
   try {
     await auth.activarRol(roleKey)
-    if (profile.value && !profile.value.roles.includes(roleKey)) {
-      profile.value.roles.push(roleKey)
+    if (profile.value) {
+      profile.value.roles = [roleKey]
     }
   } catch (e) {
     activationError.value = e.message || 'Error al activar rol.'
@@ -50,7 +50,7 @@ async function onActivate(roleKey) {
   }
   if (roleKey === 'VOLUNTARIO') {
     router.push('/voluntariado')
-  } else if (roleKey === 'PADRINO') {
+  } else {
     router.push('/catalogo')
   }
 }
