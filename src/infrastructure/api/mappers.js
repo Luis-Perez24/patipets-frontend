@@ -130,8 +130,10 @@ export function mapShelterFromBackend(raw) {
 }
 
 export function mapShelterRequestToBackend(data) {
-  return {
+  const formData = new FormData()
+  const json = {
     nombre: data.nombre,
+    descripcion: data.descripcion || '',
     direccion: data.direccion,
     region: data.region,
     comuna: data.comuna,
@@ -141,6 +143,11 @@ export function mapShelterRequestToBackend(data) {
     latitud: 0,
     longitud: 0,
   }
+  formData.append('datos', JSON.stringify(json))
+  if (data.archivo) {
+    formData.append('archivo', data.archivo)
+  }
+  return formData
 }
 
 export function mapShelterRequestFromBackend(raw) {
@@ -149,10 +156,14 @@ export function mapShelterRequestFromBackend(raw) {
     userId: String(raw.usuarioId ?? ''),
     userName: raw.usuarioNombre ?? raw.nombreSolicitante ?? '',
     nombre: raw.nombre ?? '',
+    descripcion: raw.descripcion ?? '',
     direccion: raw.direccion ?? '',
     region: raw.region ?? '',
+    comuna: raw.comuna ?? '',
     capacidad: raw.capacidad ?? 0,
-    descripcion: raw.descripcion ?? '',
+    email: raw.email ?? '',
+    numeroContacto: raw.numeroContacto ?? raw.numeroContacto ?? '',
+    foto: raw.foto ?? null,
     latitud: raw.latitud ?? null,
     longitud: raw.longitud ?? null,
     status: raw.estado ?? 'pendiente',

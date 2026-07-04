@@ -7,6 +7,10 @@ export class IShelterRepository {
     throw new Error('IShelterRepository: requestShelter() not implemented')
   }
 
+  async getMyRequests() {
+    throw new Error('IShelterRepository: getMyRequests() not implemented')
+  }
+
   async getPendingRequests() {
     throw new Error('IShelterRepository: getPendingRequests() not implemented')
   }
