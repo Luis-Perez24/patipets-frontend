@@ -25,7 +25,6 @@ const CATEGORIES = [
   {
     label: 'Animales',
     cards: [
-      { key: 'totalAnimals', label: 'Total animales', icon: 'paw' },
       { key: 'availableAnimals', label: 'Disponibles', icon: 'check' },
       { key: 'totalAdoptions', label: 'Adopciones', icon: 'heart' },
     ],
