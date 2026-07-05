@@ -5,55 +5,109 @@ defineProps({
   applications: { type: Array, default: () => [] },
 })
 
-const STATS_CARD = 'bg-white rounded-xl border border-muted p-5 flex flex-col gap-1'
-const STATS_VAL = 'text-3xl font-bold text-heading'
-const STATS_LBL = 'text-xs text-dark/60 font-medium uppercase tracking-wide'
+const stats = computed(() => {
+  const available = animals.value.filter(a => a.status === 'disponible').length
+  const pending = applications.value.filter(a => a.status === 'pendiente').length
+  const adopted = applications.value.filter(a => a.status === 'aprobada').length
+  return { available, pending, adopted }
+})
+
+const recentActivity = computed(() => {
+  const items = [
+    ...animals.value.map(a => ({
+      type: 'animal',
+      id: 'a' + a.id,
+      text: `Nuevo animal registrado: ${a.name}`,
+      meta: a.breed,
+      icon: '🐾',
+      color: 'bg-olive/10 text-olive',
+    })),
+    ...applications.value.map(p => ({
+      type: 'application',
+      id: 'p' + p.id,
+      text: `Postulación para ${p.animalName}`,
+      meta: `por ${p.userName}`,
+      icon: '📋',
+      color: 'bg-amber-50 text-amber-700',
+    })),
+  ]
+  return items.sort((a, b) => b.id - a.id).slice(0, 5)
+})
+
+import { computed } from 'vue'
 </script>
 
 <template>
-  <div class="flex flex-col gap-6">
-    <h2 class="text-xl font-bold text-heading">Resumen</h2>
+  <div class="flex flex-col gap-8 pb-8">
+    <div>
+      <h2 class="text-2xl font-bold text-heading mb-6">Panel de Control</h2>
 
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div :class="STATS_CARD">
-        <span :class="STATS_VAL">{{ animals.length }}</span>
-        <span :class="STATS_LBL">Total animales</span>
-      </div>
-      <div :class="STATS_CARD">
-        <span :class="STATS_VAL">{{ animals.filter(a => a.status === 'disponible').length }}</span>
-        <span :class="STATS_LBL">Disponibles</span>
-      </div>
-      <div :class="STATS_CARD">
-        <span :class="STATS_VAL">{{ applications.filter(a => a.status === 'pendiente').length }}</span>
-        <span :class="STATS_LBL">Postulaciones pendientes</span>
-      </div>
-      <div :class="STATS_CARD">
-        <span :class="STATS_VAL">{{ shelter.foundedYear }}</span>
-        <span :class="STATS_LBL">Refugio desde</span>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="group bg-white rounded-xl border border-muted/50 p-6 hover:border-olive/30 hover:shadow-sm transition-all">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-dark/60 font-medium">Total de animales</p>
+              <p class="text-3xl font-bold text-heading mt-2">{{ animals.length }}</p>
+            </div>
+            <div class="text-3xl opacity-30 group-hover:opacity-50 transition-opacity">🐾</div>
+          </div>
+        </div>
+
+        <div class="group bg-white rounded-xl border border-muted/50 p-6 hover:border-green-300/50 hover:shadow-sm transition-all">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-dark/60 font-medium">Disponibles</p>
+              <p class="text-3xl font-bold text-green-600 mt-2">{{ stats.available }}</p>
+            </div>
+            <div class="text-3xl opacity-30 group-hover:opacity-50 transition-opacity">✨</div>
+          </div>
+        </div>
+
+        <div class="group bg-white rounded-xl border border-muted/50 p-6 hover:border-amber-300/50 hover:shadow-sm transition-all">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-dark/60 font-medium">Postulaciones pendientes</p>
+              <p class="text-3xl font-bold text-amber-600 mt-2">{{ stats.pending }}</p>
+            </div>
+            <div class="text-3xl opacity-30 group-hover:opacity-50 transition-opacity">📋</div>
+          </div>
+        </div>
+
+        <div class="group bg-white rounded-xl border border-muted/50 p-6 hover:border-blue-300/50 hover:shadow-sm transition-all">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-dark/60 font-medium">Adopciones completadas</p>
+              <p class="text-3xl font-bold text-blue-600 mt-2">{{ stats.adopted }}</p>
+            </div>
+            <div class="text-3xl opacity-30 group-hover:opacity-50 transition-opacity">💚</div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-muted p-5">
-      <h3 class="text-sm font-bold text-heading mb-3">Actividad reciente</h3>
-      <div v-if="animals.length === 0 && applications.length === 0" class="text-sm text-dark/60 py-4 text-center">
-        No hay actividad registrada aún.
+    <div class="bg-gradient-to-br from-white to-olive/5 rounded-xl border border-muted/50 p-6">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-2 h-2 rounded-full bg-olive" />
+        <h3 class="font-bold text-heading">Actividad reciente</h3>
       </div>
-      <div v-else class="flex flex-col gap-2">
+
+      <div v-if="recentActivity.length === 0" class="text-center py-8">
+        <p class="text-dark/50 text-sm">No hay actividad registrada aún</p>
+      </div>
+
+      <div v-else class="space-y-3">
         <div
-          v-for="a in animals.slice(-3).reverse()"
-          :key="'a'+a.id"
-          class="flex items-center gap-3 text-sm"
+          v-for="item in recentActivity"
+          :key="item.id"
+          class="flex items-center gap-4 p-3 rounded-lg hover:bg-white/50 transition-colors"
         >
-          <div class="w-2 h-2 rounded-full bg-olive shrink-0" />
-          <span class="text-dark"><strong>{{ a.name }}</strong> — {{ a.breed }} ({{ a.status }})</span>
-        </div>
-        <div
-          v-for="p in applications.slice(-3).reverse()"
-          :key="'p'+p.id"
-          class="flex items-center gap-3 text-sm"
-        >
-          <div class="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
-          <span class="text-dark">Postulación para <strong>{{ p.animalName }}</strong> por {{ p.userName }}</span>
+          <div :class="['w-10 h-10 rounded-lg flex items-center justify-center text-lg', item.color]">
+            {{ item.icon }}
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-heading">{{ item.text }}</p>
+            <p class="text-xs text-dark/60 mt-0.5">{{ item.meta }}</p>
+          </div>
         </div>
       </div>
     </div>

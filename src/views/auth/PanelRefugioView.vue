@@ -74,23 +74,30 @@ onMounted(loadData)
     </template>
 
     <template v-else>
-      <div class="bg-white border-b border-muted">
-        <div class="max-w-6xl mx-auto px-4 pt-6 pb-0">
-          <div class="flex items-center gap-4 mb-4">
-            <div class="w-14 h-14 rounded-full bg-olive flex items-center justify-center text-white text-xl font-bold shrink-0">
-              {{ shelter.initial }}
-            </div>
-            <div>
-              <h1 class="text-2xl font-bold text-heading">{{ shelter.name }}</h1>
-              <p class="text-sm text-dark/60">{{ shelter.location }}, {{ shelter.region }}</p>
+      <div class="bg-gradient-to-br from-olive/5 to-transparent border-b border-muted/30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-6">
+          <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-olive to-olive/80 flex items-center justify-center text-white text-2xl font-bold shrink-0 shadow-sm">
+                {{ shelter.initial }}
+              </div>
+              <div class="min-w-0">
+                <h1 class="text-3xl font-bold text-heading">{{ shelter.name }}</h1>
+                <p class="text-sm text-dark/60 mt-1">{{ shelter.location }} • {{ shelter.region }}</p>
+              </div>
             </div>
           </div>
 
-          <nav class="flex gap-2 pb-2">
+          <nav class="flex gap-1 mt-6 border-b border-muted/20 -mx-4 px-4 overflow-x-auto">
             <button
               v-for="tab in TABS"
               :key="tab.key"
-              :class="tabClass(activeTab, tab.key)"
+              :class="[
+                'px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0',
+                activeTab === tab.key
+                  ? 'text-olive border-olive'
+                  : 'text-dark/60 border-transparent hover:text-dark/80'
+              ]"
               @click="activeTab = tab.key"
             >
               {{ tab.label }}
@@ -99,7 +106,7 @@ onMounted(loadData)
         </div>
       </div>
 
-      <div class="max-w-6xl mx-auto px-4 pt-6">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-8">
         <ResumenTab
           v-if="activeTab === 'resumen'"
           :shelter="shelter"
