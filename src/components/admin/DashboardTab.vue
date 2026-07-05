@@ -41,7 +41,6 @@ const CATEGORIES = [
     label: 'Usuarios',
     cards: [
       { key: 'totalUsers', label: 'Usuarios registrados', icon: 'users' },
-      { key: 'blockedUsers', label: 'Usuarios bloqueados', icon: 'shield' },
     ],
   },
 ]
