@@ -18,7 +18,7 @@ import ActivityTimeline from '@/components/profile/ActivityTimeline.vue'
 const router = useRouter()
 const route = useRoute()
 const auth = useAuthStore()
-const { profile: repo, shelter: shelterRepo } = useRepositories()
+const { profile: repo } = useRepositories()
 const useCase = new GetProfileUseCase(repo)
 const getProfileActivities = new GetProfileActivitiesUseCase(repo)
 
@@ -26,7 +26,6 @@ const profile = ref(null)
 const loading = ref(true)
 const activities = ref([])
 const error = ref('')
-const panelShelterId = ref(null)
 
 onMounted(async () => {
   try {
@@ -35,18 +34,6 @@ onMounted(async () => {
 
     if (route.query.tab && tabs.find(t => t.key === route.query.tab)) {
       activeTab.value = route.query.tab
-    }
-
-    if (auth.user?.roles?.includes('REFUGIO') && !profile.value?.shelterId) {
-      try {
-        const myRequests = await shelterRepo.getMyRequests()
-        const approved = myRequests.find(r => r.status === 'aprobada')
-        if (approved) {
-          panelShelterId.value = approved.id
-        }
-      } catch {
-        // no crítico
-      }
     }
   } catch (e) {
     error.value = e.message || 'Error al cargar perfil.'
@@ -80,7 +67,7 @@ async function onActivate(roleKey) {
   if (roleKey === 'VOLUNTARIO') {
     router.push('/voluntariado')
   } else if (roleKey === 'REFUGIO') {
-    const id = profile.value?.shelterId || panelShelterId.value
+    const id = profile.value?.shelterId
     if (id) {
       router.push(`/panel-refugio/${id}`)
     } else {
@@ -157,33 +144,12 @@ function onRequestShelter() {
 
             <RoleActivationCards
               :active-roles="profile.roles"
-              :shelter-id="profile.shelterId || panelShelterId"
+              :shelter-id="profile.shelterId"
               @activate="onActivate"
               @request-shelter="onRequestShelter"
             />
           </div>
         </div>
-
-        <router-link
-          v-if="profile.shelterId || panelShelterId"
-          :to="`/panel-refugio/${profile.shelterId || panelShelterId}`"
-          class="block bg-white rounded-xl border border-muted p-5 hover:shadow-md transition-shadow"
-        >
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-full bg-olive/15 flex items-center justify-center shrink-0">
-              <svg class="w-6 h-6 text-olive" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
-              </svg>
-            </div>
-            <div class="flex-1">
-              <h4 class="font-bold text-heading">Panel de tu Refugio</h4>
-              <p class="text-sm text-dark/60">Administra animales, revisa postulaciones y gestiona tu refugio.</p>
-            </div>
-            <svg class="w-5 h-5 text-dark/40 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
-          </div>
-        </router-link>
 
         <div class="mt-10">
           <div class="flex overflow-x-auto gap-6 border-b border-muted mb-8 -mx-1 px-1">
