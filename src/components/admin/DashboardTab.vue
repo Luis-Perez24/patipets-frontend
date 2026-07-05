@@ -79,7 +79,7 @@ const ICONS = {
       {{ error }}
     </div>
 
-    <div v-else class="text-center text-dark/60 py-10">
+    <div v-else-if="!stats" class="text-center text-dark/60 py-10">
       No hay datos de estadísticas disponibles.
     </div>
 
