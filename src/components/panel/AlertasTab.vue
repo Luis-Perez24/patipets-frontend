@@ -74,6 +74,7 @@ async function handleSubmit() {
 }
 
 async function handleResolve(alert) {
+  if (processing.value !== null) return
   processing.value = alert.id
   error.value = ''
   try {
@@ -216,7 +217,7 @@ onMounted(loadAlerts)
               class="bg-green-100 text-green-700 text-sm font-semibold px-3 py-1.5 rounded-md hover:bg-green-200 transition-colors disabled:opacity-50"
               @click="handleResolve(alert)"
             >
-              Resolver
+              {{ processing === alert.id ? 'Resolviendo...' : 'Resolver' }}
             </button>
                 <button
                   :disabled="processing === alert.id"
