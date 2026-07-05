@@ -1,8 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
-import { useAuthStore } from '@/stores/auth'
-import { useRouter } from 'vue-router'
-import AppAvatar from '@/components/ui/AppAvatar.vue'
+import { ref } from 'vue'
 import SolicitudesPendientesTab from '@/components/admin/SolicitudesPendientesTab.vue'
 import DashboardTab from '@/components/admin/DashboardTab.vue'
 import UsuariosTab from '@/components/admin/UsuariosTab.vue'
@@ -10,30 +7,7 @@ import SolicitudesAdopcionTab from '@/components/admin/SolicitudesAdopcionTab.vu
 import AnimalesAdminTab from '@/components/admin/AnimalesAdminTab.vue'
 import RefugiosAdminTab from '@/components/admin/RefugiosAdminTab.vue'
 
-const auth = useAuthStore()
-const router = useRouter()
-
 const activeTab = ref('dashboard')
-const showUserMenu = ref(false)
-const userMenuRef = ref(null)
-
-function handleLogout() {
-  auth.logout()
-  router.push('/')
-}
-
-function toggleUserMenu() {
-  showUserMenu.value = !showUserMenu.value
-}
-
-function onClickOutside(e) {
-  if (userMenuRef.value && !userMenuRef.value.contains(e.target)) {
-    showUserMenu.value = false
-  }
-}
-
-onMounted(() => document.addEventListener('click', onClickOutside))
-onUnmounted(() => document.removeEventListener('click', onClickOutside))
 
 function activeBg(key) {
   const map = {
@@ -112,9 +86,9 @@ const TABS = [
 </script>
 
 <template>
-  <div class="h-screen bg-panel-bg overflow-hidden">
+  <div class="h-screen bg-panel-bg">
     <div class="flex h-full">
-      <aside class="w-56 shrink-0 h-screen sticky top-0 bg-white border-r border-muted hidden lg:flex flex-col">
+      <aside class="w-56 shrink-0 h-screen bg-white border-r border-muted hidden lg:flex flex-col">
         <div class="p-5 border-b border-muted">
           <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-lg bg-olive flex items-center justify-center text-white text-sm font-bold">
@@ -160,49 +134,6 @@ const TABS = [
               <p class="text-sm text-dark/50">Gestiona solicitudes de refugio y usuarios</p>
             </div>
 
-            <div ref="userMenuRef" class="relative">
-              <button
-                class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-muted/50 transition-colors text-sm"
-                @click="toggleUserMenu"
-              >
-                <AppAvatar
-                  :src="auth.user?.avatar"
-                  :initials="auth.initials"
-                  :alt="auth.user?.name"
-                  size="xs"
-                  class="bg-muted text-dark"
-                />
-                <span class="hidden sm:inline font-medium text-dark/80">{{ auth.user?.name }}</span>
-                <svg class="w-4 h-4 text-dark/40" :class="showUserMenu ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                </svg>
-              </button>
-
-              <transition enter-active-class="transition duration-100 ease-out" enter-from-class="scale-95 opacity-0" leave-active-class="transition duration-75 ease-in" leave-to-class="scale-95 opacity-0">
-                <div v-if="showUserMenu" class="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-modal border border-muted py-1 z-50">
-                  <router-link
-                    to="/perfil"
-                    class="flex items-center gap-3 px-4 py-2.5 text-sm text-dark/80 hover:bg-muted/50 hover:text-dark transition-colors"
-                    @click="showUserMenu = false"
-                  >
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                    </svg>
-                    Ver perfil
-                  </router-link>
-                  <hr class="border-muted mx-2" />
-                  <button
-                    class="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors"
-                    @click="handleLogout"
-                  >
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
-                    </svg>
-                    Cerrar sesión
-                  </button>
-                </div>
-              </transition>
-            </div>
           </div>
         </div>
 
