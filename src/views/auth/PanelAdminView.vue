@@ -5,6 +5,7 @@ import DashboardTab from '@/components/admin/DashboardTab.vue'
 import UsuariosTab from '@/components/admin/UsuariosTab.vue'
 import SolicitudesAdopcionTab from '@/components/admin/SolicitudesAdopcionTab.vue'
 import AnimalesAdminTab from '@/components/admin/AnimalesAdminTab.vue'
+import RefugiosAdminTab from '@/components/admin/RefugiosAdminTab.vue'
 
 const activeTab = ref('dashboard')
 
@@ -32,6 +33,12 @@ const TABS = [
     label: 'Animales',
     shortLabel: 'Anim.',
     icon: '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.182 15.182a4.5 4.5 0 0 1-6.364 0M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Z"/></svg>',
+  },
+  {
+    key: 'refugios',
+    label: 'Refugios',
+    shortLabel: 'Refug.',
+    icon: '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3.5-6.75h1.5m-1.5 3h1.5m-1.5 3h1.5M6.75 21V7.5a2.25 2.25 0 0 1 2.25-2.25h6A2.25 2.25 0 0 1 17.25 7.5V21"/></svg>',
   },
   {
     key: 'usuarios',
@@ -110,6 +117,7 @@ const TABS = [
             <SolicitudesPendientesTab v-if="activeTab === 'solicitudes'" />
             <SolicitudesAdopcionTab v-if="activeTab === 'adopciones'" />
             <AnimalesAdminTab v-if="activeTab === 'animales'" />
+            <RefugiosAdminTab v-if="activeTab === 'refugios'" />
             <UsuariosTab v-if="activeTab === 'usuarios'" />
           </div>
         </div>
