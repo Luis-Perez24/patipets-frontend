@@ -134,6 +134,7 @@ export function mapRefugioFromAdminBackend(raw) {
   return {
     id: String(raw.id ?? ''),
     name: raw.nombre ?? '',
+    description: raw.descripcion ?? '',
     address: raw.direccion ?? '',
     region: raw.region ?? '',
     comuna: raw.comuna ?? '',
