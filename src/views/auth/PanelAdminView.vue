@@ -5,8 +5,45 @@ import DashboardTab from '@/components/admin/DashboardTab.vue'
 import UsuariosTab from '@/components/admin/UsuariosTab.vue'
 import SolicitudesAdopcionTab from '@/components/admin/SolicitudesAdopcionTab.vue'
 import AnimalesAdminTab from '@/components/admin/AnimalesAdminTab.vue'
+import RefugiosAdminTab from '@/components/admin/RefugiosAdminTab.vue'
 
 const activeTab = ref('dashboard')
+
+function activeBg(key) {
+  const map = {
+    dashboard: 'bg-olive/10 text-olive font-semibold',
+    solicitudes: 'bg-amber-50 text-amber-700 font-semibold',
+    adopciones: 'bg-sky-50 text-sky-700 font-semibold',
+    animales: 'bg-emerald-50 text-emerald-700 font-semibold',
+    refugios: 'bg-amber-50 text-amber-700 font-semibold',
+    usuarios: 'bg-indigo-50 text-indigo-700 font-semibold',
+  }
+  return map[key] || 'bg-olive/10 text-olive font-semibold'
+}
+
+function accentBorder(key) {
+  const map = {
+    dashboard: 'bg-olive',
+    solicitudes: 'bg-amber-500',
+    adopciones: 'bg-sky-500',
+    animales: 'bg-emerald-500',
+    refugios: 'bg-amber-500',
+    usuarios: 'bg-indigo-500',
+  }
+  return map[key] || 'bg-olive'
+}
+
+function iconBg(key) {
+  const map = {
+    dashboard: 'bg-olive/15 text-olive',
+    solicitudes: 'bg-amber-100 text-amber-700',
+    adopciones: 'bg-sky-100 text-sky-700',
+    animales: 'bg-emerald-100 text-emerald-700',
+    refugios: 'bg-amber-100 text-amber-700',
+    usuarios: 'bg-indigo-100 text-indigo-700',
+  }
+  return map[key] || 'bg-olive/15 text-olive'
+}
 
 const TABS = [
   {
@@ -34,6 +71,12 @@ const TABS = [
     icon: '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.182 15.182a4.5 4.5 0 0 1-6.364 0M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Z"/></svg>',
   },
   {
+    key: 'refugios',
+    label: 'Refugios',
+    shortLabel: 'Refug.',
+    icon: '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3.5-6.75h1.5m-1.5 3h1.5m-1.5 3h1.5M6.75 21V7.5a2.25 2.25 0 0 1 2.25-2.25h6A2.25 2.25 0 0 1 17.25 7.5V21"/></svg>',
+  },
+  {
     key: 'usuarios',
     label: 'Usuarios',
     shortLabel: 'Usuarios',
@@ -45,7 +88,7 @@ const TABS = [
 <template>
   <div class="min-h-screen bg-panel-bg">
     <div class="flex">
-      <aside class="w-56 shrink-0 min-h-screen bg-white border-r border-muted hidden lg:flex flex-col">
+      <aside class="w-56 shrink-0 sticky top-0 h-screen bg-white border-r border-muted hidden lg:flex flex-col">
         <div class="p-5 border-b border-muted">
           <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-lg bg-olive flex items-center justify-center text-white text-sm font-bold">
@@ -66,13 +109,13 @@ const TABS = [
             :aria-label="tab.label"
             class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 relative"
             :class="activeTab === tab.key
-              ? 'bg-olive/10 text-olive font-semibold'
+              ? activeBg(tab.key)
               : 'text-dark/70 hover:bg-muted/60 hover:text-dark'"
             @click="activeTab = tab.key"
           >
-            <span v-if="activeTab === tab.key" class="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-olive rounded-full" />
+            <span v-if="activeTab === tab.key" class="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-full" :class="accentBorder(tab.key)" />
             <span
-              :class="activeTab === tab.key ? 'bg-olive/15 text-olive' : 'bg-transparent text-current'"
+              :class="activeTab === tab.key ? iconBg(tab.key) : 'bg-transparent text-current'"
               class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors"
               v-html="tab.icon"
             />
@@ -80,17 +123,7 @@ const TABS = [
           </button>
         </nav>
 
-        <div class="p-3 border-t border-muted">
-          <router-link
-            to="/"
-            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-dark/50 hover:text-dark hover:bg-muted/50 transition-all"
-          >
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3" />
-            </svg>
-            Volver al inicio
-          </router-link>
-        </div>
+        <div class="flex-1" />
       </aside>
 
       <main class="flex-1 min-w-0">
@@ -110,22 +143,11 @@ const TABS = [
             <SolicitudesPendientesTab v-if="activeTab === 'solicitudes'" />
             <SolicitudesAdopcionTab v-if="activeTab === 'adopciones'" />
             <AnimalesAdminTab v-if="activeTab === 'animales'" />
+            <RefugiosAdminTab v-if="activeTab === 'refugios'" />
             <UsuariosTab v-if="activeTab === 'usuarios'" />
           </div>
         </div>
       </main>
-
-      <div class="fixed bottom-4 left-1/2 -translate-x-1/2 lg:hidden z-50 flex gap-2 bg-white rounded-xl shadow-modal border border-muted p-1">
-        <button
-          v-for="tab in TABS"
-          :key="tab.key"
-          class="px-3 py-2 rounded-lg text-xs font-medium transition-colors"
-          :class="activeTab === tab.key ? 'bg-olive text-white' : 'text-dark/60'"
-          @click="activeTab = tab.key"
-        >
-          {{ tab.shortLabel }}
-        </button>
-      </div>
     </div>
   </div>
 </template>

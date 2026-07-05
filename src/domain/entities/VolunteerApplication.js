@@ -1,11 +1,12 @@
 export class VolunteerApplication {
   constructor({
-    id, opportunityId, shelterId, shelterName,
+    id, opportunityId, opportunityTitle, shelterId, shelterName,
     userId, userName, helpType, availability, message,
     status = 'pendiente', createdAt,
   }) {
     this.id = id
     this.opportunityId = opportunityId
+    this.opportunityTitle = opportunityTitle || ''
     this.shelterId = shelterId
     this.shelterName = shelterName
     this.userId = userId

@@ -116,7 +116,7 @@ onMounted(load)
               <p class="text-xs text-dark/40 mt-1">{{ formatDate(req.requestDate) }}</p>
             </div>
             <button
-              class="bg-olive/10 text-olive text-xs font-semibold px-4 py-1.5 rounded-md hover:bg-olive/20 transition-colors shrink-0 mt-1"
+              class="bg-amber-50 text-amber-700 text-xs font-semibold px-4 py-1.5 rounded-md hover:bg-amber-100 transition-colors shrink-0 mt-1"
               @click="openDetail(req)"
             >
               Ver detalles

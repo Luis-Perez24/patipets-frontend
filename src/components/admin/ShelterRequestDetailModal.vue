@@ -74,6 +74,13 @@ function handleCancel() {
   confirmType.value = null
 }
 
+const confirmMessage = computed(() => {
+  if (confirmType.value === 'approve') {
+    return `¿Estás seguro de aprobar a ${props.request?.nombre}?`
+  }
+  return `¿Estás seguro de rechazar a ${props.request?.nombre}?`
+})
+
 function formatDate(dateStr) {
   if (!dateStr) return ''
   return new Date(dateStr).toLocaleDateString('es-CL', {
@@ -214,9 +221,7 @@ function formatDate(dateStr) {
     <ConfirmModal
       :show="showConfirm"
       :title="confirmType === 'approve' ? 'Aprobar refugio' : 'Rechazar refugio'"
-      :message="confirmType === 'approve'
-        ? `¿Estás seguro de aprobar a ${request?.nombre}?`
-        : `¿Estás seguro de rechazar a ${request?.nombre}?`"
+      :message="confirmMessage"
       :confirm-text="confirmType === 'approve' ? 'Aprobar' : 'Rechazar'"
       :danger="confirmType === 'reject'"
       :loading="processing !== null"

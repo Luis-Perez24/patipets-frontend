@@ -72,6 +72,13 @@ function handleCancel() {
   confirmType.value = null
 }
 
+const confirmMessage = computed(() => {
+  if (confirmType.value === 'approve') {
+    return `¿Estás seguro de aprobar la solicitud de ${props.solicitud?.nombreCompleto} para adoptar a ${props.solicitud?.animalName}?`
+  }
+  return `¿Estás seguro de rechazar la solicitud de ${props.solicitud?.nombreCompleto} para adoptar a ${props.solicitud?.animalName}?`
+})
+
 function formatDate(dateStr) {
   if (!dateStr) return ''
   return new Date(dateStr).toLocaleDateString('es-CL', {
@@ -206,9 +213,7 @@ function formatDate(dateStr) {
     <ConfirmModal
       :show="showConfirm"
       :title="confirmType === 'approve' ? 'Aprobar solicitud de adopción' : 'Rechazar solicitud de adopción'"
-      :message="confirmType === 'approve'
-        ? `¿Estás seguro de aprobar la solicitud de ${solicitud?.nombreCompleto} para adoptar a ${solicitud?.animalName}?`
-        : `¿Estás seguro de rechazar la solicitud de ${solicitud?.nombreCompleto} para adoptar a ${solicitud?.animalName}?`"
+      :message="confirmMessage"
       :confirm-text="confirmType === 'approve' ? 'Aprobar' : 'Rechazar'"
       :danger="confirmType === 'reject'"
       :loading="processing !== null"
