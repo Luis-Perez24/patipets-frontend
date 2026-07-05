@@ -162,7 +162,7 @@ export function mapShelterRequestFromBackend(raw) {
     comuna: raw.comuna ?? '',
     capacidad: raw.capacidad ?? 0,
     email: raw.email ?? '',
-    numeroContacto: raw.numeroContacto ?? raw.numeroContacto ?? '',
+    numeroContacto: raw.numero_contacto ?? raw.numeroContacto ?? '',
     foto: raw.foto ?? null,
     latitud: raw.latitud ?? null,
     longitud: raw.longitud ?? null,
@@ -196,6 +196,7 @@ export function mapAdoptionToBackend(data) {
   return {
     animalId: Number(data.animalId),
     nombreCompleto: data.userName || data.nombreCompleto,
+    email: data.email,
     numeroContacto: data.phone,
     direccion: data.address,
     nivelActividad: data.nivelActividad || 'MODERADO',
