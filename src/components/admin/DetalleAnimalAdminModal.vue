@@ -55,6 +55,13 @@ const statusBadgeClass = computed(() => {
   return 'bg-gray-100 text-gray-800'
 })
 
+const confirmMessage = computed(() => {
+  if (!props.animal) return ''
+  const label = newStatus.value === 'DISPONIBLE' ? 'Disponible'
+    : newStatus.value === 'ADOPTADO' ? 'Adoptado' : 'En proceso'
+  return `¿Estás seguro de cambiar el estado de ${props.animal.name} a "${label}"?`
+})
+
 const canChangeStatus = computed(() => {
   const s = props.animal?.status?.toLowerCase()
   return s === 'disponible' || s === 'en proceso'
@@ -201,7 +208,7 @@ function formatDate(dateStr) {
     <ConfirmModal
       :show="showConfirm"
       title="Cambiar estado del animal"
-      :message="`¿Estás seguro de cambiar el estado de ${animal?.name} a \"${newStatus === 'DISPONIBLE' ? 'Disponible' : newStatus === 'ADOPTADO' ? 'Adoptado' : 'En proceso'}\"?`"
+      :message="confirmMessage"
       :confirm-text="'Cambiar estado'"
       :loading="processing"
       @confirm="handleConfirm"
