@@ -24,6 +24,7 @@ onMounted(async () => {
 const CATEGORIES = [
   {
     label: 'Animales',
+    color: 'emerald',
     cards: [
       { key: 'availableAnimals', label: 'Disponibles', icon: 'check' },
       { key: 'totalAdoptions', label: 'Adopciones', icon: 'heart' },
@@ -31,6 +32,7 @@ const CATEGORIES = [
   },
   {
     label: 'Refugios',
+    color: 'amber',
     cards: [
       { key: 'pendingRequests', label: 'Solicitudes pendientes', icon: 'clock' },
       { key: 'approvedShelters', label: 'Refugios aprobados', icon: 'building' },
@@ -38,11 +40,18 @@ const CATEGORIES = [
   },
   {
     label: 'Usuarios',
+    color: 'blue',
     cards: [
       { key: 'totalUsers', label: 'Usuarios registrados', icon: 'users' },
     ],
   },
 ]
+
+const CARD_COLORS = {
+  emerald: { bg: 'bg-emerald-50', iconBg: 'bg-emerald-100', iconColor: 'text-emerald-600', border: 'border-emerald-200' },
+  amber: { bg: 'bg-amber-50', iconBg: 'bg-amber-100', iconColor: 'text-amber-600', border: 'border-amber-200' },
+  blue: { bg: 'bg-blue-50', iconBg: 'bg-blue-100', iconColor: 'text-blue-600', border: 'border-blue-200' },
+}
 
 const ICONS = {
   paw: '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.182 15.182a4.5 4.5 0 0 1-6.364 0M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Z"/></svg>',
@@ -81,9 +90,14 @@ const ICONS = {
           <div
             v-for="card in cat.cards"
             :key="card.key"
-            class="bg-white rounded-xl border border-muted p-5 flex items-center gap-4 hover:shadow-sm transition-shadow"
+            :class="[CARD_COLORS[cat.color].bg, CARD_COLORS[cat.color].border]"
+            class="rounded-xl border p-5 flex items-center gap-4 hover:shadow-sm transition-shadow"
           >
-            <div class="w-11 h-11 rounded-xl bg-olive/10 flex items-center justify-center text-olive shrink-0" v-html="ICONS[card.icon]" />
+            <div
+              :class="[CARD_COLORS[cat.color].iconBg, CARD_COLORS[cat.color].iconColor]"
+              class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
+              v-html="ICONS[card.icon]"
+            />
             <div>
               <span class="text-2xl font-extrabold text-heading block">{{ stats[card.key] }}</span>
               <span class="text-sm text-dark/60">{{ card.label }}</span>

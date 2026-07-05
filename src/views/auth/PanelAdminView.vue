@@ -48,13 +48,18 @@ const TABS = [
           <button
             v-for="tab in TABS"
             :key="tab.key"
-            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150"
+            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 relative"
             :class="activeTab === tab.key
-              ? 'bg-olive/10 text-olive'
-              : 'text-dark/70 hover:bg-muted/50 hover:text-dark'"
+              ? 'bg-olive/10 text-olive font-semibold'
+              : 'text-dark/70 hover:bg-muted/60 hover:text-dark'"
             @click="activeTab = tab.key"
           >
-            <span v-html="tab.icon" />
+            <span v-if="activeTab === tab.key" class="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-olive rounded-full" />
+            <span
+              :class="activeTab === tab.key ? 'bg-olive/15 text-olive' : 'bg-transparent text-current'"
+              class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors"
+              v-html="tab.icon"
+            />
             {{ tab.label }}
           </button>
         </nav>
@@ -73,7 +78,7 @@ const TABS = [
       </aside>
 
       <main class="flex-1 min-w-0">
-        <div class="bg-white border-b border-muted">
+        <div class="bg-gradient-to-r from-olive/[0.04] to-transparent border-b border-muted">
           <div class="max-w-6xl mx-auto px-4 lg:px-8 py-4 flex items-center justify-between">
             <div>
               <h1 class="text-xl font-bold text-heading">Panel de Administración</h1>
