@@ -7,6 +7,7 @@ import {
   mapShelterRequestFromBackend,
   mapAdoptionSolicitudFromBackend,
   mapAnimalFromBackend,
+  mapRefugioFromAdminBackend,
 } from '@/infrastructure/api/mappers'
 
 export class AdminRepository extends IAdminRepository {
@@ -120,5 +121,27 @@ export class AdminRepository extends IAdminRepository {
   async updateAnimalStatus(id, estado) {
     const result = await httpClient.put(`/admin/animales/${id}/estado`, { estado })
     return mapAnimalFromBackend(result)
+  }
+
+  async getAllRefugios(filters = {}) {
+    const params = new URLSearchParams()
+    if (filters.estado) params.set('estado', filters.estado)
+    if (filters.region) params.set('region', filters.region)
+    if (filters.busqueda) params.set('busqueda', filters.busqueda)
+    if (filters.page !== undefined) params.set('page', filters.page)
+    if (filters.size !== undefined) params.set('size', filters.size)
+    const qs = params.toString()
+    const raw = await httpClient.get(`/admin/refugios${qs ? `?${qs}` : ''}`)
+    if (Array.isArray(raw)) {
+      const items = raw.map(mapRefugioFromAdminBackend)
+      return { items, totalPages: 1, totalElements: items.length, page: 0 }
+    }
+    const contenido = raw.contenido ?? raw.content ?? []
+    return {
+      items: contenido.map(mapRefugioFromAdminBackend),
+      totalPages: raw.totalPages ?? raw.total_paginas ?? 1,
+      totalElements: raw.totalElements ?? raw.total_elementos ?? contenido.length,
+      page: raw.number ?? raw.page ?? (filters.page ?? 0),
+    }
   }
 }

@@ -130,6 +130,26 @@ export function mapShelterFromBackend(raw) {
   }
 }
 
+export function mapRefugioFromAdminBackend(raw) {
+  return {
+    id: String(raw.id ?? ''),
+    name: raw.nombre ?? '',
+    address: raw.direccion ?? '',
+    region: raw.region ?? '',
+    comuna: raw.comuna ?? '',
+    latitud: raw.latitud ?? null,
+    longitud: raw.longitud ?? null,
+    capacity: raw.capacidad ?? 0,
+    email: raw.email ?? '',
+    phone: raw.numero_contacto ?? '',
+    status: raw.estado ?? 'PENDIENTE',
+    photo: raw.foto ?? null,
+    userId: String(raw.usuario_id ?? ''),
+    userName: raw.usuario_nombre ?? '',
+    createdAt: raw.fecha_creacion ?? null,
+  }
+}
+
 export function mapShelterRequestToBackend(data) {
   const formData = new FormData()
   const json = {
