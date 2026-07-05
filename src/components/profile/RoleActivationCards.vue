@@ -1,10 +1,13 @@
 <script setup>
 import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
 
 const props = defineProps({
   activeRoles: { type: Array, default: () => ['CIUDADANO'] },
+  shelterId: { type: String, default: null },
 })
 const emit = defineEmits(['activate', 'request-shelter'])
+const router = useRouter()
 
 const currentRole = computed(() => props.activeRoles?.[0] || 'CIUDADANO')
 
@@ -29,18 +32,9 @@ const ROLES = [
     overlayClass: 'bg-brown/5',
     icon: 'heart',
   },
-  {
-    key: 'REFUGIO',
-    title: 'Registrar un Refugio',
-    description: '¿Eres administrador de un refugio? Solicita una cuenta oficial para gestionar tu santuario en PatiPets.',
-    buttonLabel: 'Iniciar Solicitud',
-    overlayClass: '',
-    icon: 'building',
-    fullWidth: true,
-  },
 ]
 
-const ROLE_LABELS = { VOLUNTARIO: 'Voluntario', PADRINO: 'Padrino' }
+const ROLE_LABELS = { VOLUNTARIO: 'Voluntario', PADRINO: 'Padrino', REFUGIO: 'Refugio' }
 
 const pendingRole = ref(null)
 
@@ -63,6 +57,14 @@ function confirmSwitch() {
 
 function cancelSwitch() {
   pendingRole.value = null
+}
+
+function goToPanel() {
+  if (props.shelterId) {
+    router.push(`/panel-refugio/${props.shelterId}`)
+  } else {
+    emit('request-shelter')
+  }
 }
 </script>
 
@@ -109,10 +111,24 @@ function cancelSwitch() {
             </svg>
           </div>
           <div class="flex-1 flex flex-col gap-2">
-            <h4 class="text-base font-bold text-heading">Registrar un Refugio</h4>
-            <p class="text-sm text-dark">¿Eres administrador de un refugio? Solicita una cuenta oficial para gestionar tu santuario en PatiPets.</p>
+            <h4 class="text-base font-bold text-heading">
+              {{ currentRole === 'REFUGIO' ? 'Administra tu Refugio' : 'Registrar un Refugio' }}
+            </h4>
+            <p class="text-sm text-dark">
+              {{ currentRole === 'REFUGIO'
+                ? 'Tienes un refugio aprobado. Accede al panel para gestionar animales, postulaciones y más.'
+                : '¿Eres administrador de un refugio? Solicita una cuenta oficial para gestionar tu santuario en PatiPets.' }}
+            </p>
           </div>
           <button
+            v-if="currentRole === 'REFUGIO'"
+            @click="goToPanel"
+            class="bg-olive text-white rounded-md px-6 py-3 text-sm font-medium shadow-sm hover:opacity-90 transition-opacity shrink-0"
+          >
+            Ir al Panel
+          </button>
+          <button
+            v-else
             @click="emit('request-shelter')"
             class="bg-olive text-white rounded-md px-6 py-3 text-sm font-medium shadow-sm hover:opacity-90 transition-opacity shrink-0"
           >

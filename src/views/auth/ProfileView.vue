@@ -79,6 +79,13 @@ async function onActivate(roleKey) {
   }
   if (roleKey === 'VOLUNTARIO') {
     router.push('/voluntariado')
+  } else if (roleKey === 'REFUGIO') {
+    const id = profile.value?.shelterId || panelShelterId.value
+    if (id) {
+      router.push(`/panel-refugio/${id}`)
+    } else {
+      router.push('/perfil')
+    }
   } else {
     router.push('/catalogo')
   }
@@ -150,6 +157,7 @@ function onRequestShelter() {
 
             <RoleActivationCards
               :active-roles="profile.roles"
+              :shelter-id="profile.shelterId || panelShelterId"
               @activate="onActivate"
               @request-shelter="onRequestShelter"
             />

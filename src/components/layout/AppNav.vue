@@ -41,6 +41,7 @@ function handleClickNotificacion(n) {
   if (n.tipo === 'CAMBIO_ESTADO_SOLICITUD') {
     router.push('/perfil?tab=adoption')
   } else if (n.tipo === 'CAMBIO_ESTADO_REFUGIO') {
+    auth.restoreSession()
     router.push('/perfil?tab=shelter')
   }
   showNotif.value = false
