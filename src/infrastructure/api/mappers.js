@@ -301,8 +301,8 @@ export function mapUserToAdminBackend(data) {
   const body = {}
   if (data.name) body.nombre = data.name
   if (data.roles?.length > 0) body.rol = data.roles[0]
-  body.numeroContacto = data.phone ?? ''
-  body.ubicacion = data.location ?? ''
+  if (data.phone) body.numeroContacto = data.phone
+  if (data.location) body.ubicacion = data.location
   if (data.bio) body.biografia = data.bio
   return body
 }

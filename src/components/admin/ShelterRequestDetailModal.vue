@@ -42,6 +42,7 @@ async function handleConfirm() {
     } else {
       await reviewUseCase.reject(req.id)
     }
+    processing.value = null
     showConfirm.value = false
     confirmType.value = null
     emit('updated')
