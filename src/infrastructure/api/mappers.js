@@ -126,7 +126,7 @@ export function mapShelterFromBackend(raw) {
     phone: raw.telefono ?? '',
     email: raw.email ?? '',
     animalCount: raw.cantidadAnimales ?? raw.animalCount ?? 0,
-    foundedYear: raw.anioFundacion ?? raw.foundedYear ?? '',
+    foundedYear: raw.anioFundacion ?? raw.foundedYear ?? (raw.fecha_creacion ? new Date(raw.fecha_creacion).getFullYear().toString() : ''),
   }
 }
 
