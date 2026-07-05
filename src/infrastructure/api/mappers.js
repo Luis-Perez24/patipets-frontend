@@ -222,7 +222,7 @@ export function mapAdoptionFromBackend(raw) {
     shelterName: raw.refugioNombre ?? '',
     userId: String(raw.usuarioId ?? ''),
     userName: raw.nombreCompleto ?? raw.usuarioNombre ?? '',
-    email: raw.email ?? '',
+    email: raw.email ?? raw.correo ?? '',
     phone: raw.numeroContacto ?? '',
     address: raw.direccion ?? '',
     housingType: housing.housingType,

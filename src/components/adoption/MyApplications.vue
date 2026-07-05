@@ -156,7 +156,7 @@ function closeDetail() {
             </div>
             <div>
               <p class="text-xs font-semibold text-dark/50 uppercase tracking-wide">Correo</p>
-              <p class="text-heading font-medium mt-0.5">{{ selectedApp.email }}</p>
+              <p class="text-heading font-medium mt-0.5">{{ selectedApp.email || auth.user?.email || '—' }}</p>
             </div>
           </div>
 
