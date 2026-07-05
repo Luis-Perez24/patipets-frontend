@@ -30,4 +30,16 @@ export class IAdminRepository {
   async getPendingShelterRequests() {
     throw new Error('IAdminRepository: getPendingShelterRequests() not implemented')
   }
+
+  async getPendingAdoptionSolicitudes() {
+    throw new Error('IAdminRepository: getPendingAdoptionSolicitudes() not implemented')
+  }
+
+  async approveAdoptionSolicitud(_id) {
+    throw new Error('IAdminRepository: approveAdoptionSolicitud() not implemented')
+  }
+
+  async rejectAdoptionSolicitud(_id) {
+    throw new Error('IAdminRepository: rejectAdoptionSolicitud() not implemented')
+  }
 }
