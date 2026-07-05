@@ -91,12 +91,10 @@ onMounted(load)
       </button>
     </div>
 
+    <p v-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">{{ error }}</p>
+
     <div v-if="loading" class="flex items-center justify-center py-20">
       <AppSpinner size="lg" />
-    </div>
-
-    <div v-else-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">
-      {{ error }}
     </div>
 
     <div v-else-if="shelterRequests.length === 0" class="bg-white rounded-xl border border-muted p-10 text-center">

@@ -224,6 +224,9 @@ function handleClose() {
             </button>
           </div>
         </form>
+        <div v-else class="p-10 text-center text-dark/60">
+          No se pudo cargar el usuario.
+        </div>
       </div>
     </div>
   </Teleport>

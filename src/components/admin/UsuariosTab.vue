@@ -68,6 +68,7 @@ function onFilterChange() {
 }
 
 function prevPage() {
+  clearTimeout(searchTimer)
   if (page.value > 0) {
     page.value--
     loadUsers()
@@ -75,6 +76,7 @@ function prevPage() {
 }
 
 function nextPage() {
+  clearTimeout(searchTimer)
   if (page.value < totalPages.value - 1) {
     page.value++
     loadUsers()
@@ -162,6 +164,8 @@ onMounted(loadUsers)
       </select>
     </div>
 
+    <p v-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">{{ error }}</p>
+
     <div v-if="loading" class="flex flex-col gap-2">
       <div v-for="n in 5" :key="n" class="bg-white rounded-xl border border-muted p-4 flex items-center gap-4 animate-pulse">
         <div class="w-10 h-10 rounded-full bg-muted shrink-0" />
@@ -171,10 +175,6 @@ onMounted(loadUsers)
         </div>
         <div class="h-8 w-20 bg-muted rounded-md" />
       </div>
-    </div>
-
-    <div v-else-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">
-      {{ error }}
     </div>
 
     <div v-else-if="users.length === 0" class="bg-white rounded-xl border border-muted p-10 text-center">
