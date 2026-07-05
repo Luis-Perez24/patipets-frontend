@@ -295,6 +295,7 @@ export function mapUserFromAdminBackend(raw) {
     phone: raw.numero_contacto ?? raw.numeroContacto ?? '',
     location: raw.ubicacion ?? '',
     bio: raw.biografia ?? '',
+    avatar: raw.fotoPerfil ?? raw.foto_perfil ?? null,
     createdAt: raw.fechaRegistro ?? raw.createdAt ?? new Date().toISOString(),
   }
 }
@@ -303,8 +304,8 @@ export function mapUserToAdminBackend(data) {
   const body = {}
   if (data.name) body.nombre = data.name
   if (data.roles) body.rol = data.roles[0]
-  if (data.phone) body.numeroContacto = data.phone
-  if (data.location) body.ubicacion = data.location
+  body.numeroContacto = data.phone ?? ''
+  body.ubicacion = data.location ?? ''
   if (data.bio) body.biografia = data.bio
   return body
 }
