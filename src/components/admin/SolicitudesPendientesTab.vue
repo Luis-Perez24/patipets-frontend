@@ -2,7 +2,6 @@
 import { ref, onMounted } from 'vue'
 import { GetPendingShelterRequestsUseCase } from '@/application/use-cases/shelter/GetPendingShelterRequestsUseCase'
 import { useRepositories } from '@/composables/useRepositories'
-import AppSpinner from '@/components/ui/AppSpinner.vue'
 import ShelterRequestDetailModal from '@/components/admin/ShelterRequestDetailModal.vue'
 
 const { shelter: shelterRepo } = useRepositories()
@@ -68,8 +67,16 @@ onMounted(load)
 
     <p v-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">{{ error }}</p>
 
-    <div v-if="loading" class="flex items-center justify-center py-20">
-      <AppSpinner size="lg" />
+    <div v-if="loading" class="flex flex-col gap-3">
+      <div v-for="n in 4" :key="n" class="bg-white rounded-xl border border-muted p-5 flex items-start gap-4 animate-pulse">
+        <div class="w-11 h-11 rounded-full bg-muted shrink-0" />
+        <div class="flex-1 space-y-2">
+          <div class="h-4 bg-muted rounded w-1/4" />
+          <div class="h-3 bg-muted rounded w-2/3" />
+          <div class="h-3 bg-muted rounded w-1/3" />
+        </div>
+        <div class="h-8 w-24 bg-muted rounded-md shrink-0" />
+      </div>
     </div>
 
     <div v-else-if="shelterRequests.length === 0" class="bg-white rounded-xl border border-muted p-10 text-center">

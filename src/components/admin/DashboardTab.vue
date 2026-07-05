@@ -79,8 +79,12 @@ const ICONS = {
       {{ error }}
     </div>
 
-    <div v-else-if="!stats" class="text-center text-dark/60 py-10">
-      No hay datos de estadísticas disponibles.
+    <div v-else-if="!stats" class="bg-white rounded-xl border border-muted p-10 text-center">
+      <svg class="w-12 h-12 mx-auto text-dark/20 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
+      </svg>
+      <p class="text-dark/60 font-medium">No hay datos de estadísticas disponibles</p>
+      <p class="text-dark/40 text-sm">Intenta recargar la página más tarde</p>
     </div>
 
     <template v-if="stats">
@@ -90,7 +94,7 @@ const ICONS = {
           <div
             v-for="card in cat.cards"
             :key="card.key"
-            class="bg-white rounded-xl border border-muted p-5 flex items-center gap-4 hover:shadow-sm transition-shadow"
+            class="bg-white rounded-xl border border-muted p-5 flex items-center gap-4 hover:shadow-sm hover:border-olive/30 transition-all"
           >
             <div
               :class="[CARD_COLORS[cat.color].iconBg, CARD_COLORS[cat.color].iconColor]"

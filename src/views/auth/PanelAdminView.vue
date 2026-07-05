@@ -84,18 +84,16 @@ const TABS = [
               <h1 class="text-xl font-bold text-heading">Panel de Administración</h1>
               <p class="text-sm text-dark/50">Gestiona solicitudes de refugio y usuarios</p>
             </div>
-            <div class="flex items-center gap-2">
-              <div class="w-9 h-9 rounded-full bg-olive flex items-center justify-center text-white text-sm font-bold">
-                A
-              </div>
-            </div>
+
           </div>
         </div>
 
         <div class="max-w-6xl mx-auto px-4 lg:px-8 py-6">
-          <DashboardTab v-if="activeTab === 'dashboard'" />
-          <SolicitudesPendientesTab v-if="activeTab === 'solicitudes'" />
-          <UsuariosTab v-if="activeTab === 'usuarios'" />
+          <div :key="activeTab" class="transition-opacity duration-150 opacity-100">
+            <DashboardTab v-if="activeTab === 'dashboard'" />
+            <SolicitudesPendientesTab v-if="activeTab === 'solicitudes'" />
+            <UsuariosTab v-if="activeTab === 'usuarios'" />
+          </div>
         </div>
       </main>
 
