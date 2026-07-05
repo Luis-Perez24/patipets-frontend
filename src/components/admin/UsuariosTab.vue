@@ -1,11 +1,10 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { GetUsersPageUseCase } from '@/application/use-cases/admin/GetUsersPageUseCase'
 import { ToggleUserBlockUseCase } from '@/application/use-cases/admin/ToggleUserBlockUseCase'
 import UserDetailModal from '@/components/admin/UserDetailModal.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import { useRepositories } from '@/composables/useRepositories'
-import AppSpinner from '@/components/ui/AppSpinner.vue'
 
 const { admin: repo } = useRepositories()
 const getPageUseCase = new GetUsersPageUseCase(repo)
@@ -25,6 +24,15 @@ const totalPages = ref(0)
 const totalElements = ref(0)
 const size = 10
 
+const filteredUsers = computed(() => {
+  const q = search.value.trim().toLowerCase()
+  if (!q) return users.value
+  return users.value.filter(u =>
+    (u.name && u.name.toLowerCase().includes(q)) ||
+    (u.email && u.email.toLowerCase().includes(q))
+  )
+})
+
 const confirmAction = ref(null)
 const showConfirm = ref(false)
 
@@ -40,7 +48,10 @@ async function loadUsers() {
   error.value = ''
   try {
     const filters = { page: page.value, size }
-    if (search.value.trim()) filters.search = search.value.trim()
+    if (search.value.trim()) {
+      filters.size = 1000
+      filters.page = 0
+    }
     if (roleFilter.value) filters.rol = roleFilter.value
     const result = await getPageUseCase.execute(filters)
     users.value = result.items
@@ -127,7 +138,9 @@ onMounted(loadUsers)
     <div class="flex items-center justify-between">
       <div>
         <h2 class="text-xl font-bold text-heading">Usuarios</h2>
-        <p class="text-sm text-dark/50 mt-0.5">{{ totalElements }} usuarios registrados</p>
+        <p class="text-sm text-dark/50 mt-0.5">
+          {{ search.trim() ? filteredUsers.length : totalElements }} usuarios{{ search.trim() ? ' encontrados' : ' registrados' }}
+        </p>
       </div>
       <button
         class="text-sm text-olive font-medium hover:underline"
@@ -177,7 +190,7 @@ onMounted(loadUsers)
       </div>
     </div>
 
-    <div v-else-if="users.length === 0" class="bg-white rounded-xl border border-muted p-10 text-center">
+    <div v-else-if="filteredUsers.length === 0" class="bg-white rounded-xl border border-muted p-10 text-center">
       <svg class="w-12 h-12 mx-auto text-dark/20 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1">
         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
       </svg>
@@ -197,7 +210,7 @@ onMounted(loadUsers)
           </tr>
         </thead>
         <tbody class="divide-y divide-muted">
-          <tr v-for="user in users" :key="user.id" class="hover:bg-cream/40 transition-colors cursor-pointer" @click="openDetail(user.id)">
+          <tr v-for="user in filteredUsers" :key="user.id" class="hover:bg-cream/40 transition-colors cursor-pointer" @click="openDetail(user.id)">
             <td class="px-4 py-3 font-medium text-heading">{{ user.name }}</td>
             <td class="px-4 py-3 text-dark/70">{{ user.email }}</td>
             <td class="px-4 py-3">
@@ -233,7 +246,7 @@ onMounted(loadUsers)
         </tbody>
       </table>
 
-      <div class="flex items-center justify-between px-4 py-3 border-t border-muted bg-muted/20">
+      <div v-if="!search.trim()" class="flex items-center justify-between px-4 py-3 border-t border-muted bg-muted/20">
         <p class="text-xs text-dark/50">
           Página {{ page + 1 }} de {{ totalPages }}
         </p>

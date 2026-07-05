@@ -10,7 +10,6 @@ export class AdminRepository extends IAdminRepository {
   async getUsers(filters = {}) {
     const params = new URLSearchParams()
     if (filters.rol) params.set('rol', filters.rol)
-    if (filters.search) params.set('q', filters.search)
     if (filters.fecha_desde) params.set('fecha_desde', filters.fecha_desde)
     if (filters.fecha_hasta) params.set('fecha_hasta', filters.fecha_hasta)
     if (filters.page !== undefined) params.set('page', filters.page)
@@ -24,7 +23,6 @@ export class AdminRepository extends IAdminRepository {
   async getUsersPage(filters = {}) {
     const params = new URLSearchParams()
     if (filters.rol) params.set('rol', filters.rol)
-    if (filters.search) params.set('q', filters.search)
     if (filters.fecha_desde) params.set('fecha_desde', filters.fecha_desde)
     if (filters.fecha_hasta) params.set('fecha_hasta', filters.fecha_hasta)
     if (filters.page !== undefined) params.set('page', filters.page)
