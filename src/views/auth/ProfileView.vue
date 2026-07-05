@@ -36,6 +36,15 @@ onMounted(async () => {
   }
 })
 
+const activeTab = ref('shelter')
+const tabs = [
+  { key: 'shelter', label: 'Mis Solicitudes de Refugio' },
+  { key: 'adoption', label: 'Mis Postulaciones' },
+  { key: 'sponsorship', label: 'Mis Apadrinamientos' },
+  { key: 'volunteer', label: 'Mis Voluntariados' },
+  { key: 'activity', label: 'Actividad Reciente' },
+]
+
 const activationError = ref('')
 
 async function onActivate(roleKey) {
@@ -129,7 +138,7 @@ function onRequestShelter() {
         <router-link
           v-if="profile.shelterId"
           :to="`/panel-refugio/${profile.shelterId}`"
-          class="mt-8 block bg-white rounded-xl border border-muted p-5 hover:shadow-md transition-shadow"
+          class="block bg-white rounded-xl border border-muted p-5 hover:shadow-md transition-shadow"
         >
           <div class="flex items-center gap-4">
             <div class="w-12 h-12 rounded-full bg-olive/15 flex items-center justify-center shrink-0">
@@ -148,23 +157,35 @@ function onRequestShelter() {
         </router-link>
 
         <div class="mt-10">
-          <MyShelterRequests />
-        </div>
+          <div class="flex overflow-x-auto gap-6 border-b border-muted mb-8 -mx-1 px-1">
+            <button
+              v-for="tab in tabs"
+              :key="tab.key"
+              @click="activeTab = tab.key"
+              class="whitespace-nowrap pb-3 text-sm font-medium transition-colors shrink-0"
+              :class="activeTab === tab.key
+                ? 'text-olive border-b-2 border-olive'
+                : 'text-dark/50 hover:text-dark/80 border-b-2 border-transparent'"
+            >
+              {{ tab.label }}
+            </button>
+          </div>
 
-        <div class="mt-10">
-          <MyApplications />
-        </div>
-
-        <div class="mt-10">
-          <MisApadrinamientos :user-id="auth.user?.id || '1'" />
-        </div>
-
-        <div class="mt-10">
-          <MisVoluntariados :user-id="auth.user?.id || '1'" />
-        </div>
-
-        <div class="mt-10">
-          <ActivityTimeline :activities="activities" />
+          <div v-if="activeTab === 'shelter'">
+            <MyShelterRequests />
+          </div>
+          <div v-else-if="activeTab === 'adoption'">
+            <MyApplications />
+          </div>
+          <div v-else-if="activeTab === 'sponsorship'">
+            <MisApadrinamientos :user-id="auth.user?.id || '1'" />
+          </div>
+          <div v-else-if="activeTab === 'volunteer'">
+            <MisVoluntariados :user-id="auth.user?.id || '1'" />
+          </div>
+          <div v-else-if="activeTab === 'activity'">
+            <ActivityTimeline :activities="activities" />
+          </div>
         </div>
       </template>
     </div>

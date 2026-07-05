@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { GetMySponsorshipsUseCase } from '@/application/use-cases/sponsorship/GetMySponsorshipsUseCase'
 import { getSponsorshipStatusClass } from '@/utils/statusStyles'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
@@ -25,6 +25,12 @@ onMounted(async () => {
     loading.value = false
   }
 })
+
+const ITEMS_PER_PAGE = 8
+const showAll = ref(false)
+const visibleItems = computed(() =>
+  showAll.value ? sponsorships.value : sponsorships.value.slice(0, ITEMS_PER_PAGE)
+)
 
 const STATUS_STYLES = {
   activo: getSponsorshipStatusClass('activo'),
@@ -54,7 +60,7 @@ const STATUS_STYLES = {
 
     <div v-else class="flex flex-col gap-3">
       <div
-        v-for="s in sponsorships"
+        v-for="s in visibleItems"
         :key="s.id"
         class="bg-white rounded-xl border border-muted p-4 flex items-center gap-4"
       >
@@ -75,6 +81,26 @@ const STATUS_STYLES = {
         >
           {{ s.statusLabel }}
         </span>
+      </div>
+
+      <div
+        v-if="sponsorships.length > ITEMS_PER_PAGE"
+        class="text-center mt-4"
+      >
+        <button
+          v-if="!showAll"
+          class="text-sm font-semibold text-olive hover:opacity-80 transition-opacity"
+          @click="showAll = true"
+        >
+          Ver m&aacute;s ({{ sponsorships.length - ITEMS_PER_PAGE }} restantes)
+        </button>
+        <button
+          v-else
+          class="text-sm font-semibold text-dark/50 hover:text-dark/70 transition-colors"
+          @click="showAll = false"
+        >
+          Mostrar menos
+        </button>
       </div>
     </div>
   </div>

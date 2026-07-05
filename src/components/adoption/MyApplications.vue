@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import { getAdoptionStatusClass } from '@/utils/statusStyles'
@@ -24,6 +24,12 @@ onMounted(async () => {
     loading.value = false
   }
 })
+
+const ITEMS_PER_PAGE = 8
+const showAll = ref(false)
+const visibleItems = computed(() =>
+  showAll.value ? applications.value : applications.value.slice(0, ITEMS_PER_PAGE)
+)
 
 function openDetail(app) {
   selectedApp.value = app
@@ -52,7 +58,7 @@ function closeDetail() {
 
     <div v-else class="flex flex-col gap-3">
       <div
-        v-for="app in applications"
+        v-for="app in visibleItems"
         :key="app.id"
         class="bg-card-bg rounded-xl p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition-shadow"
         @click="openDetail(app)"
@@ -81,6 +87,26 @@ function closeDetail() {
           {{ app.statusLabel }}
         </span>
       </div>
+    </div>
+
+    <div
+      v-if="applications.length > ITEMS_PER_PAGE"
+      class="text-center mt-4"
+    >
+      <button
+        v-if="!showAll"
+        class="text-sm font-semibold text-olive hover:opacity-80 transition-opacity"
+        @click="showAll = true"
+      >
+        Ver m&aacute;s ({{ applications.length - ITEMS_PER_PAGE }} restantes)
+      </button>
+      <button
+        v-else
+        class="text-sm font-semibold text-dark/50 hover:text-dark/70 transition-colors"
+        @click="showAll = false"
+      >
+        Mostrar menos
+      </button>
     </div>
 
     <div
