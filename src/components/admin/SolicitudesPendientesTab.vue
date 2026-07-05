@@ -21,6 +21,7 @@ async function load() {
     shelterRequests.value = await getShelterUseCase.execute()
   } catch (e) {
     error.value = e.message || 'Error al cargar solicitudes.'
+    shelterRequests.value = []
   } finally {
     loading.value = false
   }
@@ -65,11 +66,6 @@ onMounted(load)
       </button>
     </div>
 
-    <div v-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm flex items-center justify-between">
-      <span>{{ error }}</span>
-      <button class="text-sm font-semibold underline hover:no-underline" @click="load">Reintentar</button>
-    </div>
-
     <div v-if="loading" class="flex flex-col gap-3">
       <div v-for="n in 4" :key="n" class="bg-white rounded-xl border border-muted p-5 flex items-start gap-4 animate-pulse">
         <div class="w-11 h-11 rounded-full bg-muted shrink-0" />
@@ -80,6 +76,11 @@ onMounted(load)
         </div>
         <div class="h-8 w-24 bg-muted rounded-md shrink-0" />
       </div>
+    </div>
+
+    <div v-else-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm flex items-center justify-between">
+      <span>{{ error }}</span>
+      <button class="text-sm font-semibold underline hover:no-underline" @click="load">Reintentar</button>
     </div>
 
     <div v-else-if="shelterRequests.length === 0" class="bg-white rounded-xl border border-muted p-10 text-center">

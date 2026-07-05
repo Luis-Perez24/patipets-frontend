@@ -180,11 +180,6 @@ onMounted(loadUsers)
       </select>
     </div>
 
-    <div v-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm flex items-center justify-between">
-      <span>{{ error }}</span>
-      <button class="text-sm font-semibold underline hover:no-underline" @click="loadUsers">Reintentar</button>
-    </div>
-
     <div v-if="loading" class="flex flex-col gap-2">
       <div v-for="n in 5" :key="n" class="bg-white rounded-xl border border-muted p-4 flex items-center gap-4 animate-pulse">
         <div class="w-10 h-10 rounded-full bg-muted shrink-0" />
@@ -194,6 +189,11 @@ onMounted(loadUsers)
         </div>
         <div class="h-8 w-20 bg-muted rounded-md" />
       </div>
+    </div>
+
+    <div v-else-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm flex items-center justify-between">
+      <span>{{ error }}</span>
+      <button class="text-sm font-semibold underline hover:no-underline" @click="loadUsers">Reintentar</button>
     </div>
 
     <div v-else-if="filteredUsers.length === 0" class="bg-white rounded-xl border border-muted p-10 text-center">
