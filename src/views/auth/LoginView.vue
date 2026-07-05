@@ -1,10 +1,11 @@
 <script setup>
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
 
 const email = ref('')
 const password = ref('')
@@ -34,7 +35,11 @@ async function handleSubmit() {
       email: email.value,
       password: password.value,
     })
-    router.push('/')
+    if (auth.user?.roles?.includes('ADMIN')) {
+      router.push('/panel-admin')
+    } else {
+      router.push(route.query.redirect || '/')
+    }
   } catch {
     error.value = 'Credenciales inválidas. Intenta de nuevo.'
   } finally {
