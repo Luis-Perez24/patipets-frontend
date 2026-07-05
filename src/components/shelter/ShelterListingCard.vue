@@ -7,8 +7,8 @@ const props = defineProps({
 
 const router = useRouter()
 
-function goToCatalog() {
-  router.push(`/catalogo?shelter=${encodeURIComponent(props.shelter.name)}`)
+function goToDetail() {
+  router.push(`/refugio/${props.shelter.id}`)
 }
 </script>
 
@@ -61,9 +61,9 @@ function goToCatalog() {
 
       <button
         class="mt-auto w-full bg-olive text-white font-medium text-sm rounded-md py-2.5 px-4 transition-opacity duration-200 hover:opacity-90"
-        @click="goToCatalog"
+        @click="goToDetail"
       >
-        Ver animales
+        Ver refugio
       </button>
     </div>
   </div>

@@ -4,6 +4,7 @@ import { GetSheltersUseCase } from '@/application/use-cases/shelter/GetSheltersU
 import { useRepositories } from '@/composables/useRepositories'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import ShelterListingCard from '@/components/shelter/ShelterListingCard.vue'
+import ShelterMapView from '@/components/shelter/ShelterMapView.vue'
 
 const { shelter: repo } = useRepositories()
 const useCase = new GetSheltersUseCase(repo)
@@ -11,6 +12,7 @@ const useCase = new GetSheltersUseCase(repo)
 const shelters = ref([])
 const loading = ref(true)
 const error = ref('')
+const activeTab = ref('lista')
 
 onMounted(async () => {
   try {
@@ -37,6 +39,27 @@ onMounted(async () => {
         {{ error }}
       </div>
 
+      <div v-if="!loading && shelters.length > 0" class="flex gap-2 mb-6 border-b border-muted/30">
+        <button
+          class="px-4 py-2 text-sm font-medium border-b-2 transition-colors"
+          :class="activeTab === 'lista'
+            ? 'text-olive border-olive'
+            : 'text-dark/60 border-transparent hover:text-dark/80'"
+          @click="activeTab = 'lista'"
+        >
+          Lista
+        </button>
+        <button
+          class="px-4 py-2 text-sm font-medium border-b-2 transition-colors"
+          :class="activeTab === 'mapa'
+            ? 'text-olive border-olive'
+            : 'text-dark/60 border-transparent hover:text-dark/80'"
+          @click="activeTab = 'mapa'"
+        >
+          Mapa
+        </button>
+      </div>
+
       <div v-if="loading" class="flex items-center justify-center py-32">
         <AppSpinner size="lg" />
       </div>
@@ -45,15 +68,16 @@ onMounted(async () => {
         <p class="text-lg text-dark/60">No hay refugios registrados aún.</p>
       </div>
 
-      <div
-        v-else
-        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
-      >
+      <div v-else-if="activeTab === 'lista'" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <ShelterListingCard
           v-for="shelter in shelters"
           :key="shelter.id"
           :shelter="shelter"
         />
+      </div>
+
+      <div v-else>
+        <ShelterMapView :shelters="shelters" />
       </div>
     </div>
   </main>

@@ -55,7 +55,7 @@ export function mapAnimalFromBackend(raw) {
     personality: raw.personalidad ?? '',
     size: raw.tamano ?? '',
     ageGroup: raw.grupo_edad ?? '',
-    location: raw.ubicacion ?? raw.refugio_region ?? '',
+    location: raw.refugio_direccion ?? raw.refugio_region ?? '',
     shelterName: raw.refugio_nombre ?? '',
     shelterPhone: raw.refugio_telefono ?? '',
     shelterEmail: raw.refugio_email ?? '',
@@ -120,11 +120,13 @@ export function mapShelterFromBackend(raw) {
     id: String(raw.id ?? ''),
     name: raw.nombre ?? '',
     description: raw.descripcion ?? '',
-    location: raw.ubicacion ?? raw.location ?? '',
+    location: raw.direccion ?? '',
     region: raw.region ?? '',
     address: raw.direccion ?? '',
     phone: raw.telefono ?? '',
     email: raw.email ?? '',
+    latitud: raw.latitud ?? null,
+    longitud: raw.longitud ?? null,
     animalCount: raw.cantidadAnimales ?? raw.animalCount ?? 0,
     foundedYear: raw.anioFundacion ?? raw.foundedYear ?? (raw.fecha_creacion ? new Date(raw.fecha_creacion).getFullYear().toString() : ''),
   }
@@ -162,9 +164,9 @@ export function mapShelterRequestToBackend(data) {
     capacidad: Number(data.capacidad) || 0,
     email: data.email,
     numeroContacto: data.numeroContacto,
-    latitud: 0,
-    longitud: 0,
   }
+  if (typeof data.latitud === 'number') json.latitud = data.latitud
+  if (typeof data.longitud === 'number') json.longitud = data.longitud
   formData.append('datos', new Blob([JSON.stringify(json)], { type: 'application/json' }))
   if (data.archivo) {
     formData.append('archivo', data.archivo)
