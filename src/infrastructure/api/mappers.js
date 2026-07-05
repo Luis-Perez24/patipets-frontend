@@ -143,7 +143,7 @@ export function mapShelterRequestToBackend(data) {
     latitud: 0,
     longitud: 0,
   }
-  formData.append('datos', JSON.stringify(json))
+  formData.append('datos', new Blob([JSON.stringify(json)], { type: 'application/json' }))
   if (data.archivo) {
     formData.append('archivo', data.archivo)
   }
