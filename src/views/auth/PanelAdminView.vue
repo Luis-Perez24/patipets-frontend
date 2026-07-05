@@ -9,6 +9,42 @@ import RefugiosAdminTab from '@/components/admin/RefugiosAdminTab.vue'
 
 const activeTab = ref('dashboard')
 
+function activeBg(key) {
+  const map = {
+    dashboard: 'bg-olive/10 text-olive font-semibold',
+    solicitudes: 'bg-amber-50 text-amber-700 font-semibold',
+    adopciones: 'bg-sky-50 text-sky-700 font-semibold',
+    animales: 'bg-emerald-50 text-emerald-700 font-semibold',
+    refugios: 'bg-amber-50 text-amber-700 font-semibold',
+    usuarios: 'bg-indigo-50 text-indigo-700 font-semibold',
+  }
+  return map[key] || 'bg-olive/10 text-olive font-semibold'
+}
+
+function accentBorder(key) {
+  const map = {
+    dashboard: 'bg-olive',
+    solicitudes: 'bg-amber-500',
+    adopciones: 'bg-sky-500',
+    animales: 'bg-emerald-500',
+    refugios: 'bg-amber-500',
+    usuarios: 'bg-indigo-500',
+  }
+  return map[key] || 'bg-olive'
+}
+
+function iconBg(key) {
+  const map = {
+    dashboard: 'bg-olive/15 text-olive',
+    solicitudes: 'bg-amber-100 text-amber-700',
+    adopciones: 'bg-sky-100 text-sky-700',
+    animales: 'bg-emerald-100 text-emerald-700',
+    refugios: 'bg-amber-100 text-amber-700',
+    usuarios: 'bg-indigo-100 text-indigo-700',
+  }
+  return map[key] || 'bg-olive/15 text-olive'
+}
+
 const TABS = [
   {
     key: 'dashboard',
@@ -73,13 +109,13 @@ const TABS = [
             :aria-label="tab.label"
             class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 relative"
             :class="activeTab === tab.key
-              ? 'bg-olive/10 text-olive font-semibold'
+              ? activeBg(tab.key)
               : 'text-dark/70 hover:bg-muted/60 hover:text-dark'"
             @click="activeTab = tab.key"
           >
-            <span v-if="activeTab === tab.key" class="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-olive rounded-full" />
+            <span v-if="activeTab === tab.key" class="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-full" :class="accentBorder(tab.key)" />
             <span
-              :class="activeTab === tab.key ? 'bg-olive/15 text-olive' : 'bg-transparent text-current'"
+              :class="activeTab === tab.key ? iconBg(tab.key) : 'bg-transparent text-current'"
               class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors"
               v-html="tab.icon"
             />

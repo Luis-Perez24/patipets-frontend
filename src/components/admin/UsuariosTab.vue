@@ -183,11 +183,14 @@ onMounted(loadUsers)
     <div v-if="loading" class="flex flex-col gap-2">
       <div v-for="n in 5" :key="n" class="bg-white rounded-xl border border-muted p-4 flex items-center gap-4 animate-pulse">
         <div class="w-10 h-10 rounded-full bg-muted shrink-0" />
-        <div class="flex-1 space-y-2">
-          <div class="h-4 bg-muted rounded w-1/3" />
-          <div class="h-3 bg-muted rounded w-1/2" />
+        <div class="flex-1 grid grid-cols-5 gap-4">
+          <div class="h-4 bg-muted rounded col-span-1" />
+          <div class="h-4 bg-muted rounded col-span-1" />
+          <div class="h-4 bg-muted rounded col-span-1" />
+          <div class="h-4 bg-muted rounded col-span-1" />
+          <div class="h-4 bg-muted rounded col-span-1" />
         </div>
-        <div class="h-8 w-20 bg-muted rounded-md" />
+        <div class="h-8 w-24 bg-muted rounded-md shrink-0" />
       </div>
     </div>
 
@@ -206,17 +209,17 @@ onMounted(loadUsers)
 
     <div v-else class="bg-white rounded-xl border border-muted overflow-hidden">
       <table class="w-full text-sm">
-        <thead class="bg-muted/30">
-          <tr>
-            <th scope="col" class="text-left px-4 py-3 font-semibold text-heading">Nombre</th>
-            <th scope="col" class="text-left px-4 py-3 font-semibold text-heading">Email</th>
-            <th scope="col" class="text-left px-4 py-3 font-semibold text-heading">Roles</th>
-            <th scope="col" class="text-left px-4 py-3 font-semibold text-heading">Estado</th>
-            <th scope="col" class="text-right px-4 py-3 font-semibold text-heading">Acción</th>
+        <thead>
+          <tr class="bg-muted/50 text-left text-xs font-bold text-dark/60 uppercase tracking-wider">
+            <th scope="col" class="px-4 py-3">Nombre</th>
+            <th scope="col" class="px-4 py-3">Email</th>
+            <th scope="col" class="px-4 py-3">Roles</th>
+            <th scope="col" class="px-4 py-3">Estado</th>
+            <th scope="col" class="px-4 py-3 text-right">Acción</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-muted">
-          <tr v-for="user in filteredUsers" :key="user.id" class="hover:bg-cream/40 transition-colors cursor-pointer" @click="openDetail(user.id)">
+          <tr v-for="user in filteredUsers" :key="user.id" class="hover:bg-muted/30 transition-colors">
             <td class="px-4 py-3 font-medium text-heading">{{ user.name }}</td>
             <td class="px-4 py-3 text-dark/70">{{ user.email }}</td>
             <td class="px-4 py-3">
@@ -239,39 +242,46 @@ onMounted(loadUsers)
               </span>
             </td>
             <td class="px-4 py-3 text-right">
-              <button
-                :disabled="processing === user.id"
-                :class="user.blocked ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'bg-red-100 text-red-700 hover:bg-red-200'"
-                class="text-xs font-semibold px-3 py-1.5 rounded-md transition-colors disabled:opacity-50"
-                @click.stop="confirmToggleBlock(user)"
-              >
-                {{ user.blocked ? 'Desbloquear' : 'Bloquear' }}
-              </button>
+              <div class="flex items-center justify-end gap-1.5">
+                <button
+                  class="bg-indigo-50 text-indigo-700 text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-indigo-100 transition-colors"
+                  @click="openDetail(user.id)"
+                >
+                  Ver detalle
+                </button>
+                <button
+                  :disabled="processing === user.id"
+                  :class="user.blocked ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'bg-red-100 text-red-700 hover:bg-red-200'"
+                  class="text-xs font-semibold px-3 py-1.5 rounded-md transition-colors disabled:opacity-50"
+                  @click.stop="confirmToggleBlock(user)"
+                >
+                  {{ user.blocked ? 'Desbloquear' : 'Bloquear' }}
+                </button>
+              </div>
             </td>
           </tr>
         </tbody>
       </table>
+    </div>
 
-      <div v-if="!search.trim()" class="flex items-center justify-between px-4 py-3 border-t border-muted bg-muted/20">
-        <p class="text-xs text-dark/50">
-          Página {{ page + 1 }} de {{ totalPages }}
-        </p>
-        <div class="flex gap-2">
-          <button
-            :disabled="page <= 0"
-            class="px-3 py-1.5 text-xs font-medium rounded-md border border-muted bg-white text-dark/70 hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-            @click="prevPage"
-          >
-            Anterior
-          </button>
-          <button
-            :disabled="page >= totalPages - 1"
-            class="px-3 py-1.5 text-xs font-medium rounded-md border border-muted bg-white text-dark/70 hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-            @click="nextPage"
-          >
-            Siguiente
-          </button>
-        </div>
+    <div v-if="totalPages > 1 && !search.trim()" class="flex items-center justify-between text-sm">
+      <p class="text-dark/50">{{ totalElements }} usuarios en total</p>
+      <div class="flex items-center gap-2">
+        <button
+          :disabled="page <= 0"
+          class="px-3 py-1.5 rounded-md border border-muted text-sm font-medium disabled:opacity-40 hover:bg-muted transition-colors"
+          @click="prevPage"
+        >
+          Anterior
+        </button>
+        <span class="text-dark/60">Página {{ page + 1 }} de {{ totalPages }}</span>
+        <button
+          :disabled="page >= totalPages - 1"
+          class="px-3 py-1.5 rounded-md border border-muted text-sm font-medium disabled:opacity-40 hover:bg-muted transition-colors"
+          @click="nextPage"
+        >
+          Siguiente
+        </button>
       </div>
     </div>
 
