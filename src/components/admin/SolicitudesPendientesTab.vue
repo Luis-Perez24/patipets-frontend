@@ -85,7 +85,7 @@ onMounted(load)
         <div
           v-for="req in shelterRequests"
           :key="'s-' + req.id"
-          class="bg-white rounded-xl border border-muted border-l-4 border-l-amber-400 p-5 hover:shadow-sm transition-shadow"
+          class="bg-white rounded-xl border border-muted border-l-2 border-l-amber-300 p-5 hover:shadow-sm transition-shadow"
         >
           <div class="flex items-start gap-4">
             <div class="w-11 h-11 rounded-full bg-olive/15 flex items-center justify-center shrink-0">

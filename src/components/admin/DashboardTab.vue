@@ -48,9 +48,9 @@ const CATEGORIES = [
 ]
 
 const CARD_COLORS = {
-  emerald: { bg: 'bg-emerald-50', iconBg: 'bg-emerald-100', iconColor: 'text-emerald-600', border: 'border-emerald-200' },
-  amber: { bg: 'bg-amber-50', iconBg: 'bg-amber-100', iconColor: 'text-amber-600', border: 'border-amber-200' },
-  blue: { bg: 'bg-blue-50', iconBg: 'bg-blue-100', iconColor: 'text-blue-600', border: 'border-blue-200' },
+  emerald: { iconBg: 'bg-emerald-100/50', iconColor: 'text-emerald-600' },
+  amber: { iconBg: 'bg-amber-100/50', iconColor: 'text-amber-600' },
+  blue: { iconBg: 'bg-blue-100/50', iconColor: 'text-blue-600' },
 }
 
 const ICONS = {
@@ -90,8 +90,7 @@ const ICONS = {
           <div
             v-for="card in cat.cards"
             :key="card.key"
-            :class="[CARD_COLORS[cat.color].bg, CARD_COLORS[cat.color].border]"
-            class="rounded-xl border p-5 flex items-center gap-4 hover:shadow-sm transition-shadow"
+            class="bg-white rounded-xl border border-muted p-5 flex items-center gap-4 hover:shadow-sm transition-shadow"
           >
             <div
               :class="[CARD_COLORS[cat.color].iconBg, CARD_COLORS[cat.color].iconColor]"

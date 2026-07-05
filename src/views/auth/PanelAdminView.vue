@@ -78,7 +78,7 @@ const TABS = [
       </aside>
 
       <main class="flex-1 min-w-0">
-        <div class="bg-gradient-to-r from-olive/[0.04] to-transparent border-b border-muted">
+        <div class="border-b border-muted">
           <div class="max-w-6xl mx-auto px-4 lg:px-8 py-4 flex items-center justify-between">
             <div>
               <h1 class="text-xl font-bold text-heading">Panel de Administración</h1>
