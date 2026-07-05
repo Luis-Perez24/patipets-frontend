@@ -65,7 +65,10 @@ onMounted(load)
       </button>
     </div>
 
-    <p v-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">{{ error }}</p>
+    <div v-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm flex items-center justify-between">
+      <span>{{ error }}</span>
+      <button class="text-sm font-semibold underline hover:no-underline" @click="load">Reintentar</button>
+    </div>
 
     <div v-if="loading" class="flex flex-col gap-3">
       <div v-for="n in 4" :key="n" class="bg-white rounded-xl border border-muted p-5 flex items-start gap-4 animate-pulse">

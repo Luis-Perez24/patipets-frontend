@@ -11,7 +11,9 @@ const stats = ref(null)
 const loading = ref(true)
 const error = ref('')
 
-onMounted(async () => {
+async function load() {
+  loading.value = true
+  error.value = ''
   try {
     stats.value = await useCase.execute()
   } catch (e) {
@@ -19,7 +21,9 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
-})
+}
+
+onMounted(load)
 
 const CATEGORIES = [
   {
@@ -75,8 +79,9 @@ const ICONS = {
       <AppSpinner size="lg" />
     </div>
 
-    <div v-else-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">
-      {{ error }}
+    <div v-else-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm flex items-center justify-between">
+      <span>{{ error }}</span>
+      <button class="text-sm font-semibold underline hover:no-underline" @click="load">Reintentar</button>
     </div>
 
     <div v-else-if="!stats" class="bg-white rounded-xl border border-muted p-10 text-center">

@@ -94,13 +94,16 @@ function handleClose() {
   <Teleport to="body">
     <div
       v-if="show"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="user-modal-title"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
       @click.self="handleClose"
     >
       <div class="bg-white rounded-xl w-full max-w-2xl shadow-xl max-h-[90vh] flex flex-col">
         <div class="flex items-center justify-between px-6 pt-6 pb-4">
-          <h3 class="text-lg font-bold text-heading">Detalle del usuario</h3>
-          <button @click="handleClose" class="text-dark/50 hover:text-dark p-1 rounded-lg hover:bg-muted transition-colors">
+          <h3 id="user-modal-title" class="text-lg font-bold text-heading">Detalle del usuario</h3>
+          <button aria-label="Cerrar" @click="handleClose" class="text-dark/50 hover:text-dark p-1 rounded-lg hover:bg-muted transition-colors">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>

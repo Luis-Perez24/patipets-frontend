@@ -161,6 +161,7 @@ onMounted(loadUsers)
           v-model="search"
           class="w-full rounded-lg border border-muted pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-olive/30 focus:border-olive transition-shadow"
           placeholder="Buscar por nombre o email..."
+          aria-label="Buscar usuarios por nombre o email"
           @input="onSearchInput"
         />
       </div>
@@ -179,7 +180,10 @@ onMounted(loadUsers)
       </select>
     </div>
 
-    <p v-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">{{ error }}</p>
+    <div v-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm flex items-center justify-between">
+      <span>{{ error }}</span>
+      <button class="text-sm font-semibold underline hover:no-underline" @click="loadUsers">Reintentar</button>
+    </div>
 
     <div v-if="loading" class="flex flex-col gap-2">
       <div v-for="n in 5" :key="n" class="bg-white rounded-xl border border-muted p-4 flex items-center gap-4 animate-pulse">
@@ -204,11 +208,11 @@ onMounted(loadUsers)
       <table class="w-full text-sm">
         <thead class="bg-muted/30">
           <tr>
-            <th class="text-left px-4 py-3 font-semibold text-heading">Nombre</th>
-            <th class="text-left px-4 py-3 font-semibold text-heading">Email</th>
-            <th class="text-left px-4 py-3 font-semibold text-heading">Roles</th>
-            <th class="text-left px-4 py-3 font-semibold text-heading">Estado</th>
-            <th class="text-right px-4 py-3 font-semibold text-heading">Acción</th>
+            <th scope="col" class="text-left px-4 py-3 font-semibold text-heading">Nombre</th>
+            <th scope="col" class="text-left px-4 py-3 font-semibold text-heading">Email</th>
+            <th scope="col" class="text-left px-4 py-3 font-semibold text-heading">Roles</th>
+            <th scope="col" class="text-left px-4 py-3 font-semibold text-heading">Estado</th>
+            <th scope="col" class="text-right px-4 py-3 font-semibold text-heading">Acción</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-muted">

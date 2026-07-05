@@ -16,11 +16,14 @@ const emit = defineEmits(['confirm', 'cancel'])
   <Teleport to="body">
     <div
       v-if="show"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-modal-title"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
       @click.self="emit('cancel')"
     >
       <div class="bg-white rounded-xl w-full max-w-sm shadow-xl p-6 flex flex-col gap-4">
-        <h3 class="text-lg font-bold text-heading">{{ title }}</h3>
+        <h3 id="confirm-modal-title" class="text-lg font-bold text-heading">{{ title }}</h3>
         <p class="text-sm text-dark/70">{{ message }}</p>
         <div class="flex gap-3 justify-end pt-2">
           <button

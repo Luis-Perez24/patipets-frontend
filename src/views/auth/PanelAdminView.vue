@@ -48,6 +48,8 @@ const TABS = [
           <button
             v-for="tab in TABS"
             :key="tab.key"
+            :aria-current="activeTab === tab.key ? 'page' : undefined"
+            :aria-label="tab.label"
             class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 relative"
             :class="activeTab === tab.key
               ? 'bg-olive/10 text-olive font-semibold'
