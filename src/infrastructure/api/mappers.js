@@ -283,11 +283,11 @@ export function mapUserFromAdminBackend(raw) {
     name: raw.nombre ?? raw.name ?? '',
     email: raw.email ?? '',
     roles: Array.isArray(rawRoles) ? rawRoles : [rawRoles],
-    blocked: raw.bloqueado ?? raw.blocked ?? false,
+    blocked: !(raw.activo ?? true),
     phone: raw.numeroContacto ?? '',
     location: raw.ubicacion ?? '',
     bio: raw.biografia ?? '',
-    createdAt: raw.fechaCreacion ?? raw.createdAt ?? new Date().toISOString(),
+    createdAt: raw.fechaRegistro ?? raw.createdAt ?? new Date().toISOString(),
   }
 }
 
