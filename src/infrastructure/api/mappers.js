@@ -414,13 +414,20 @@ export function mapAlertaToVolunteerOpportunity(raw, shelterLookup) {
 }
 
 export function mapVolunteerOpportunityToAlerta(data) {
+  const HELP_TYPE_MAP = {
+    'paseos': 'PASEOS',
+    'limpieza': 'LIMPIEZA',
+    'transporte': 'TRANSPORTE',
+    'atencion': 'ATENCION',
+    'otros': 'OTROS',
+  }
   return {
     titulo: data.title,
     descripcion: data.description || '',
-    nivelUrgencia: 'MEDIO',
+    nivelUrgencia: 'BAJO',
     refugioId: Number(data.shelterId),
-    tipoAyuda: (data.helpType || 'OTRO').toUpperCase(),
-    fecha: data.date || null,
+    tipoAyuda: HELP_TYPE_MAP[data.helpType] || 'OTROS',
+    fecha: data.date || '',
     perfilRequerido: data.requiredProfile || '',
   }
 }
