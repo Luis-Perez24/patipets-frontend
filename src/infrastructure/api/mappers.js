@@ -153,8 +153,8 @@ export function mapShelterRequestToBackend(data) {
 export function mapShelterRequestFromBackend(raw) {
   return {
     id: String(raw.id ?? ''),
-    userId: String(raw.usuarioId ?? ''),
-    userName: raw.usuarioNombre ?? raw.nombreSolicitante ?? '',
+    userId: String(raw.usuarioId ?? raw.usuario_id ?? ''),
+    userName: raw.usuarioNombre ?? raw.usuario_nombre ?? raw.nombreSolicitante ?? '',
     nombre: raw.nombre ?? '',
     descripcion: raw.descripcion ?? '',
     direccion: raw.direccion ?? '',
@@ -167,7 +167,7 @@ export function mapShelterRequestFromBackend(raw) {
     latitud: raw.latitud ?? null,
     longitud: raw.longitud ?? null,
     status: raw.estado ?? 'pendiente',
-    requestDate: raw.fechaSolicitud ?? raw.createdAt ?? new Date().toISOString(),
+    requestDate: raw.fechaSolicitud ?? raw.fecha_creacion ?? raw.createdAt ?? new Date().toISOString(),
   }
 }
 
@@ -276,7 +276,7 @@ export function mapDashboardStatsFromBackend(raw) {
     totalAnimals: raw.animalesDisponibles ?? raw.totalAnimals ?? 0,
     availableAnimals: raw.animalesDisponibles ?? 0,
     totalAdoptions: raw.solicitudesAprobadas ?? raw.totalAdoptions ?? 0,
-    pendingRequests: raw.solicitudesPendientes ?? raw.pendingRequests ?? 0,
+    pendingRequests: raw.refugiosPendientes ?? raw.pendingRequests ?? 0,
     approvedShelters: raw.refugiosAprobados ?? raw.approvedShelters ?? 0,
     pendingShelters: raw.refugiosPendientes ?? raw.pendingShelters ?? 0,
     totalUsers: raw.usuariosTotales ?? raw.totalUsers ?? 0,
