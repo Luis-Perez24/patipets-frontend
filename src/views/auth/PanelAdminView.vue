@@ -88,7 +88,7 @@ const TABS = [
 <template>
   <div class="min-h-screen bg-panel-bg">
     <div class="flex">
-      <aside class="w-56 shrink-0 bg-white border-r border-muted hidden lg:flex flex-col self-start">
+      <aside class="w-56 shrink-0 sticky top-0 h-screen bg-white border-r border-muted hidden lg:flex flex-col">
         <div class="p-5 border-b border-muted">
           <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-lg bg-olive flex items-center justify-center text-white text-sm font-bold">
