@@ -1,5 +1,5 @@
 export function mapUserFromBackend(raw) {
-  const rawRoles = raw.rol ?? ['CIUDADANO']
+  const rawRoles = raw.rol || ['CIUDADANO']
   return {
     id: String(raw.id ?? ''),
     name: raw.nombre ?? raw.name ?? '',
@@ -267,25 +267,22 @@ export function mapAlertFromBackend(raw) {
 export function mapDashboardStatsFromBackend(raw) {
   if (!raw) {
     return {
-      totalAnimals: 0, availableAnimals: 0, totalAdoptions: 0,
-      pendingRequests: 0, approvedShelters: 0, pendingShelters: 0,
-      totalUsers: 0, blockedUsers: 0,
+      availableAnimals: 0, totalAdoptions: 0,
+      pendingRequests: 0, approvedShelters: 0,
+      totalUsers: 0,
     }
   }
   return {
-    totalAnimals: raw.animalesDisponibles ?? raw.totalAnimals ?? 0,
     availableAnimals: raw.animalesDisponibles ?? 0,
     totalAdoptions: raw.solicitudesAprobadas ?? raw.totalAdoptions ?? 0,
     pendingRequests: raw.refugiosPendientes ?? raw.pendingRequests ?? 0,
     approvedShelters: raw.refugiosAprobados ?? raw.approvedShelters ?? 0,
-    pendingShelters: raw.refugiosPendientes ?? raw.pendingShelters ?? 0,
     totalUsers: raw.usuariosTotales ?? raw.totalUsers ?? 0,
-    blockedUsers: raw.usuariosBloqueados ?? raw.blockedUsers ?? 0,
   }
 }
 
 export function mapUserFromAdminBackend(raw) {
-  const rawRoles = raw.rol ?? ['CIUDADANO']
+  const rawRoles = raw.rol || ['CIUDADANO']
   return {
     id: String(raw.id ?? ''),
     name: raw.nombre ?? raw.name ?? '',
@@ -303,7 +300,7 @@ export function mapUserFromAdminBackend(raw) {
 export function mapUserToAdminBackend(data) {
   const body = {}
   if (data.name) body.nombre = data.name
-  if (data.roles) body.rol = data.roles[0]
+  if (data.roles?.length > 0) body.rol = data.roles[0]
   body.numeroContacto = data.phone ?? ''
   body.ubicacion = data.location ?? ''
   if (data.bio) body.biografia = data.bio

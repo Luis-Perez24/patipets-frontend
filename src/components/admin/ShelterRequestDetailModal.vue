@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { ReviewShelterRequestUseCase } from '@/application/use-cases/shelter/ReviewShelterRequestUseCase'
 import { useRepositories } from '@/composables/useRepositories'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
@@ -54,6 +54,20 @@ async function handleConfirm() {
   }
 }
 
+const statusBadgeClass = computed(() => {
+  const s = props.request?.status?.toLowerCase()
+  if (s === 'aprobada' || s === 'aprobado') return 'bg-green-100 text-green-800'
+  if (s === 'rechazada' || s === 'rechazado') return 'bg-red-100 text-red-800'
+  return 'bg-amber-100 text-amber-800'
+})
+
+const statusLabel = computed(() => {
+  const s = props.request?.status?.toLowerCase()
+  if (s === 'aprobada' || s === 'aprobado') return 'Aprobada'
+  if (s === 'rechazada' || s === 'rechazado') return 'Rechazada'
+  return 'Pendiente'
+})
+
 function handleCancel() {
   showConfirm.value = false
   confirmType.value = null
@@ -93,7 +107,7 @@ function formatDate(dateStr) {
               <p class="font-semibold text-heading text-lg">{{ request.nombre }}</p>
               <p class="text-sm text-dark/60">{{ request.direccion }}, {{ request.region }}</p>
             </div>
-            <span class="bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-1 rounded-full ml-auto shrink-0">Pendiente</span>
+            <span :class="statusBadgeClass" class="text-xs font-semibold px-2.5 py-1 rounded-full ml-auto shrink-0">{{ statusLabel }}</span>
           </div>
 
           <div>

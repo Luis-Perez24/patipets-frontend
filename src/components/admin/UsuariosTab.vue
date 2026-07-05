@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { GetUsersPageUseCase } from '@/application/use-cases/admin/GetUsersPageUseCase'
 import { ToggleUserBlockUseCase } from '@/application/use-cases/admin/ToggleUserBlockUseCase'
 import UserDetailModal from '@/components/admin/UserDetailModal.vue'
@@ -37,6 +37,8 @@ const confirmAction = ref(null)
 const showConfirm = ref(false)
 
 let searchTimer = null
+
+onUnmounted(() => clearTimeout(searchTimer))
 
 function openDetail(userId) {
   selectedUserId.value = userId

@@ -1,11 +1,11 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { GetPendingShelterRequestsUseCase } from '@/application/use-cases/shelter/GetPendingShelterRequestsUseCase'
+import { GetPendingShelterRequestsUseCase } from '@/application/use-cases/admin/GetPendingShelterRequestsUseCase'
 import { useRepositories } from '@/composables/useRepositories'
 import ShelterRequestDetailModal from '@/components/admin/ShelterRequestDetailModal.vue'
 
-const { shelter: shelterRepo } = useRepositories()
-const getShelterUseCase = new GetPendingShelterRequestsUseCase(shelterRepo)
+const { admin: adminRepo } = useRepositories()
+const getShelterUseCase = new GetPendingShelterRequestsUseCase(adminRepo)
 
 const shelterRequests = ref([])
 const loading = ref(true)

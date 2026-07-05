@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, watch, onUnmounted } from 'vue'
 import { GetUserUseCase } from '@/application/use-cases/admin/GetUserUseCase'
 import { UpdateUserUseCase } from '@/application/use-cases/admin/UpdateUserUseCase'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
@@ -26,6 +26,8 @@ const editPhone = ref('')
 const editLocation = ref('')
 const editBio = ref('')
 
+let cancelled = false
+
 const ROLE_OPTIONS = [
   { value: 'CIUDADANO', label: 'Ciudadano' },
   { value: 'VOLUNTARIO', label: 'Voluntario' },
@@ -36,22 +38,29 @@ const ROLE_OPTIONS = [
 
 watch(() => props.show, async (v) => {
   if (v && props.userId) {
+    cancelled = false
     error.value = ''
     loading.value = true
     try {
       user.value = await getUserUseCase.execute(props.userId)
+      if (cancelled) return
       editName.value = user.value.name
       editRole.value = user.value.roles?.[0]?.toUpperCase() || ''
       editPhone.value = user.value.phone || ''
       editLocation.value = user.value.location || ''
       editBio.value = user.value.bio || ''
     } catch (e) {
+      if (cancelled) return
       error.value = e.message || 'Error al cargar usuario.'
     } finally {
-      loading.value = false
+      if (!cancelled) loading.value = false
     }
+  } else {
+    cancelled = true
   }
 })
+
+onUnmounted(() => { cancelled = true })
 
 async function handleSave() {
   if (!editName.value.trim()) {

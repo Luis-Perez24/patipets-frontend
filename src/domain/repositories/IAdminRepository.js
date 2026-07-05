@@ -26,4 +26,8 @@ export class IAdminRepository {
   async getPendingSolicitudes() {
     throw new Error('IAdminRepository: getPendingSolicitudes() not implemented')
   }
+
+  async getPendingShelterRequests() {
+    throw new Error('IAdminRepository: getPendingShelterRequests() not implemented')
+  }
 }

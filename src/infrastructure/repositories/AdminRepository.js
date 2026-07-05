@@ -4,6 +4,7 @@ import {
   mapUserFromAdminBackend,
   mapUserToAdminBackend,
   mapSolicitudFromBackend,
+  mapShelterRequestFromBackend,
 } from '@/infrastructure/api/mappers'
 
 export class AdminRepository extends IAdminRepository {
@@ -67,5 +68,11 @@ export class AdminRepository extends IAdminRepository {
     const data = await httpClient.get('/admin/solicitudes/pendientes')
     const list = Array.isArray(data) ? data : (data.contenido ?? data.content ?? [])
     return list.map(mapSolicitudFromBackend)
+  }
+
+  async getPendingShelterRequests() {
+    const data = await httpClient.get('/admin/refugios/pendientes')
+    const list = Array.isArray(data) ? data : []
+    return list.map(mapShelterRequestFromBackend)
   }
 }
