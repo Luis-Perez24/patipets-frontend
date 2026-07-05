@@ -151,6 +151,12 @@ export function mapShelterRequestToBackend(data) {
   return formData
 }
 
+const SHELTER_STATUS_FROM_BACKEND = {
+  PENDIENTE: 'pendiente',
+  APROBADO: 'aprobada',
+  RECHAZADO: 'rechazada',
+}
+
 export function mapShelterRequestFromBackend(raw) {
   return {
     id: String(raw.id ?? ''),
@@ -167,7 +173,7 @@ export function mapShelterRequestFromBackend(raw) {
     foto: raw.foto ?? null,
     latitud: raw.latitud ?? null,
     longitud: raw.longitud ?? null,
-    status: raw.estado ?? 'pendiente',
+    status: SHELTER_STATUS_FROM_BACKEND[raw.estado] ?? 'pendiente',
     requestDate: raw.fechaSolicitud ?? raw.fecha_creacion ?? raw.createdAt ?? new Date().toISOString(),
   }
 }
