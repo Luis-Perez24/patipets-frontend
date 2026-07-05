@@ -123,6 +123,13 @@ function handleCancelBlock() {
   confirmAction.value = null
 }
 
+const confirmMessage = computed(() => {
+  if (confirmAction.value?.blocked) {
+    return `¿Estás seguro de desbloquear a ${confirmAction.value?.name}?`
+  }
+  return `¿Estás seguro de bloquear a ${confirmAction.value?.name}?`
+})
+
 const ROLE_OPTIONS = [
   { value: '', label: 'Todos los roles' },
   { value: 'CIUDADANO', label: 'Ciudadano' },
@@ -295,9 +302,7 @@ onMounted(loadUsers)
     <ConfirmModal
       :show="showConfirm"
       :title="confirmAction?.blocked ? 'Desbloquear usuario' : 'Bloquear usuario'"
-      :message="confirmAction?.blocked
-        ? `¿Estás seguro de desbloquear a ${confirmAction?.name}?`
-        : `¿Estás seguro de bloquear a ${confirmAction?.name}?`"
+      :message="confirmMessage"
       :confirm-text="confirmAction?.blocked ? 'Desbloquear' : 'Bloquear'"
       :danger="!confirmAction?.blocked"
       :loading="processing !== null"
