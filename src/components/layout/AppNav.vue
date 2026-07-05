@@ -3,6 +3,7 @@ import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificacionesStore } from '@/stores/notificaciones'
+import AppAvatar from '@/components/ui/AppAvatar.vue'
 
 const POLL_INTERVAL_MS = 60000
 
@@ -202,19 +203,14 @@ function closeMenu() {
         </button>
 
         <div class="pl-4">
-          <router-link
-            to="/perfil"
-            class="w-9 h-9 rounded-full bg-muted flex items-center justify-center overflow-hidden"
-          >
-            <img
-              v-if="auth.user?.avatar"
-              :src="auth.user.avatar"
-              :alt="auth.user.name"
-              class="w-full h-full object-cover"
-            >
-            <span v-else class="text-sm font-bold text-dark">
-              {{ auth.initials || 'P' }}
-            </span>
+          <router-link to="/perfil">
+            <AppAvatar
+              :src="auth.user?.avatar"
+              :initials="auth.initials"
+              :alt="auth.user?.name"
+              size="xs"
+              class="bg-muted text-dark"
+            />
           </router-link>
         </div>
       </div>
@@ -282,17 +278,13 @@ function closeMenu() {
 
           <template v-if="auth.isAuthenticated">
             <div class="flex items-center gap-3 py-2">
-              <div class="w-10 h-10 rounded-full bg-muted flex items-center justify-center overflow-hidden">
-                <img
-                  v-if="auth.user?.avatar"
-                  :src="auth.user.avatar"
-                  :alt="auth.user.name"
-                  class="w-full h-full object-cover"
-                >
-                <span v-else class="text-base font-bold text-dark">
-                  {{ auth.initials || 'P' }}
-                </span>
-              </div>
+              <AppAvatar
+                :src="auth.user?.avatar"
+                :initials="auth.initials"
+                :alt="auth.user?.name"
+                size="sm"
+                class="bg-muted text-dark"
+              />
               <div>
                 <p class="font-jakarta text-dark font-semibold">{{ auth.user?.name || 'Usuario' }}</p>
                 <p class="font-jakarta text-dark text-sm opacity-60">Ver perfil</p>

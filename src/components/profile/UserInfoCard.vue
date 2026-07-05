@@ -1,4 +1,6 @@
 <script setup>
+import AppAvatar from '@/components/ui/AppAvatar.vue'
+
 defineProps({
   profile: { type: Object, required: true },
 })
@@ -7,10 +9,13 @@ defineProps({
 <template>
   <div class="bg-card-bg rounded-xl p-6 flex flex-col items-center gap-4">
     <div class="w-[130px] h-[152px] flex items-center justify-center">
-      <div class="w-24 h-24 rounded-full bg-olive/20 flex items-center justify-center">
-        <span v-if="!profile.avatar" class="text-3xl font-bold text-olive">{{ profile.initials }}</span>
-        <img v-else :src="profile.avatar" :alt="profile.name" class="w-full h-full rounded-full object-cover" />
-      </div>
+      <AppAvatar
+        :src="profile.avatar"
+        :initials="profile.initials"
+        :alt="profile.name"
+        size="2xl"
+        class="bg-olive/20 text-olive"
+      />
     </div>
 
     <h2 class="text-xl font-bold text-heading text-center">{{ profile.name }}</h2>

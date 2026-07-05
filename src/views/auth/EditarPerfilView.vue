@@ -6,6 +6,7 @@ import { UpdateProfileUseCase } from '@/application/use-cases/profile/UpdateProf
 import { UpdatePasswordUseCase } from '@/application/use-cases/profile/UpdatePasswordUseCase'
 import { useRepositories } from '@/composables/useRepositories'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
+import AppAvatar from '@/components/ui/AppAvatar.vue'
 import { getRegiones, getComunasByRegion } from '@/utils/comunas'
 
 const auth = useAuthStore()
@@ -162,15 +163,13 @@ async function handleChangePassword() {
           <h2 class="text-lg font-bold text-heading">Foto de perfil</h2>
 
           <div class="flex items-center gap-6">
-            <div class="w-20 h-20 rounded-full bg-olive/20 flex items-center justify-center overflow-hidden shrink-0">
-              <img
-                v-if="avatarPreview"
-                :src="avatarPreview"
-                alt="Foto de perfil"
-                class="w-full h-full object-cover"
-              >
-              <span v-else class="text-2xl font-bold text-olive">{{ initial?.initials || '?' }}</span>
-            </div>
+            <AppAvatar
+              :src="avatarPreview"
+              :initials="initial?.initials"
+              alt="Foto de perfil"
+              size="xl"
+              class="bg-olive/20 text-olive"
+            />
             <div>
               <label class="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-muted text-sm font-medium text-dark cursor-pointer hover:bg-muted transition-colors">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">

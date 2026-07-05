@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import { GetUserUseCase } from '@/application/use-cases/admin/GetUserUseCase'
 import { UpdateUserUseCase } from '@/application/use-cases/admin/UpdateUserUseCase'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
+import AppAvatar from '@/components/ui/AppAvatar.vue'
 import { useRepositories } from '@/composables/useRepositories'
 
 const props = defineProps({
@@ -107,9 +108,13 @@ function handleClose() {
 
         <form v-else-if="user" class="flex-1 overflow-y-auto px-6 pb-6" @submit.prevent="handleSave">
           <div class="flex items-center gap-4 pb-5 mb-5 border-b border-muted">
-            <div class="w-12 h-12 rounded-full bg-olive/15 flex items-center justify-center shrink-0">
-              <span class="text-olive font-bold text-lg">{{ user.name[0] }}</span>
-            </div>
+            <AppAvatar
+              :src="user.avatar"
+              :initials="user.name?.[0]"
+              :alt="user.name"
+              size="md"
+              class="bg-olive/15 text-olive"
+            />
             <div class="min-w-0">
               <p class="font-semibold text-heading">{{ user.name }}</p>
               <p class="text-sm text-dark/60 truncate">{{ user.email }}</p>
