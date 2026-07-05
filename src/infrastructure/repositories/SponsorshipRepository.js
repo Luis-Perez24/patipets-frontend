@@ -1,21 +1,21 @@
 import { ISponsorshipRepository } from '@/domain/repositories/ISponsorshipRepository'
 import { Sponsorship } from '@/domain/entities/Sponsorship'
-
-const STORE = []
+import { httpClient } from '@/infrastructure/api/httpClient'
+import {
+  mapApadrinamientoToSponsorship,
+  mapSponsorshipDataToApadrinarRequest,
+} from '@/infrastructure/api/mappers'
 
 export class SponsorshipRepository extends ISponsorshipRepository {
   async apply(data) {
-    await new Promise(r => setTimeout(r, 300))
-    const sponsorship = new Sponsorship({
-      id: crypto.randomUUID?.() || Date.now().toString(),
-      ...data,
-    })
-    STORE.push(sponsorship)
-    return sponsorship
+    const body = mapSponsorshipDataToApadrinarRequest(data)
+    const result = await httpClient.post('/apadrinamientos', body)
+    return new Sponsorship(mapApadrinamientoToSponsorship(result))
   }
 
-  async getByUserId(userId) {
-    await new Promise(r => setTimeout(r, 150))
-    return STORE.filter(s => s.userId === userId).map(s => new Sponsorship({ ...s }))
+  async getByUserId(_userId) {
+    const raw = await httpClient.get('/apadrinamientos/mis-apadrinamientos')
+    const list = Array.isArray(raw) ? raw : []
+    return list.map(item => new Sponsorship(mapApadrinamientoToSponsorship(item)))
   }
 }

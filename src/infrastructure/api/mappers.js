@@ -364,3 +364,81 @@ export function mapSolicitudFromBackend(raw) {
     usuarioId: String(raw.usuarioId ?? raw.userId ?? ''),
   }
 }
+
+export function mapAlertaToVolunteerOpportunity(raw, shelterLookup) {
+  const shelter = shelterLookup?.[raw.refugioId] || {}
+  return {
+    id: String(raw.id ?? ''),
+    shelterId: String(raw.refugioId ?? ''),
+    shelterName: raw.refugioNombre || shelter.name || '',
+    shelterLocation: shelter.location || '',
+    title: raw.titulo ?? '',
+    description: raw.descripcion ?? '',
+    helpType: raw.tipoAyuda ? raw.tipoAyuda.toLowerCase() : '',
+    date: raw.fecha ?? '',
+    requiredProfile: raw.perfilRequerido ?? '',
+    status: raw.activa !== false ? 'abierta' : 'cerrada',
+    createdAt: raw.createdAt ?? new Date().toISOString(),
+  }
+}
+
+export function mapVolunteerOpportunityToAlerta(data) {
+  return {
+    titulo: data.title,
+    descripcion: data.description || '',
+    nivelUrgencia: 'MEDIO',
+    refugioId: Number(data.shelterId),
+    tipoAyuda: (data.helpType || 'OTRO').toUpperCase(),
+    fecha: data.date || null,
+    perfilRequerido: data.requiredProfile || '',
+  }
+}
+
+export function mapRespuestaToVolunteerApplication(raw) {
+  return {
+    id: String(raw.id ?? ''),
+    opportunityId: String(raw.alertaId ?? ''),
+    opportunityTitle: raw.alertaTitulo ?? '',
+    shelterId: '',
+    shelterName: '',
+    userId: String(raw.usuarioId ?? ''),
+    userName: raw.usuarioNombre ?? '',
+    helpType: raw.tipoAyuda ? raw.tipoAyuda.toLowerCase() : '',
+    availability: raw.disponibilidad ?? '',
+    message: raw.mensaje ?? '',
+    status: 'pendiente',
+    createdAt: raw.createdAt ?? new Date().toISOString(),
+  }
+}
+
+export function mapApplicationToRespuesta(data) {
+  return {
+    tipoAyuda: (data.helpType || 'OTRO').toUpperCase(),
+    mensaje: data.message || '',
+    disponibilidad: data.availability || '',
+  }
+}
+
+export function mapApadrinamientoToSponsorship(raw) {
+  return {
+    id: String(raw.id ?? ''),
+    animalId: String(raw.animalId ?? ''),
+    animalName: raw.animalNombre ?? '',
+    shelterId: String(raw.refugioId ?? ''),
+    shelterName: raw.refugioNombre ?? '',
+    userId: String(raw.padrinoId ?? ''),
+    userName: '',
+    supportType: (raw.tipoApoyo ?? '').toLowerCase(),
+    commitment: raw.compromiso ?? '',
+    status: raw.activo !== false ? 'activo' : 'cancelado',
+    createdAt: raw.fechaInicio ?? new Date().toISOString(),
+  }
+}
+
+export function mapSponsorshipDataToApadrinarRequest(data) {
+  return {
+    animalId: Number(data.animalId),
+    tipoApoyo: (data.supportType || 'OTRO').toUpperCase(),
+    compromiso: data.commitment || '',
+  }
+}
