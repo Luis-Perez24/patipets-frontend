@@ -1,22 +1,19 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { GetPendingShelterRequestsUseCase } from '@/application/use-cases/shelter/GetPendingShelterRequestsUseCase'
-import { ReviewShelterRequestUseCase } from '@/application/use-cases/shelter/ReviewShelterRequestUseCase'
 import { useRepositories } from '@/composables/useRepositories'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
-import ConfirmModal from '@/components/ui/ConfirmModal.vue'
+import ShelterRequestDetailModal from '@/components/admin/ShelterRequestDetailModal.vue'
 
 const { shelter: shelterRepo } = useRepositories()
 const getShelterUseCase = new GetPendingShelterRequestsUseCase(shelterRepo)
-const reviewUseCase = new ReviewShelterRequestUseCase(shelterRepo)
 
 const shelterRequests = ref([])
 const loading = ref(true)
-const processing = ref(null)
 const error = ref('')
 
-const confirmAction = ref(null)
-const showConfirm = ref(false)
+const selectedRequest = ref(null)
+const showDetailModal = ref(false)
 
 async function load() {
   loading.value = true
@@ -30,40 +27,18 @@ async function load() {
   }
 }
 
-function confirmApprove(req) {
-  confirmAction.value = { type: 'approve', req }
-  showConfirm.value = true
+function openDetail(req) {
+  selectedRequest.value = req
+  showDetailModal.value = true
 }
 
-function confirmReject(req) {
-  confirmAction.value = { type: 'reject', req }
-  showConfirm.value = true
+function handleModalClose() {
+  showDetailModal.value = false
+  selectedRequest.value = null
 }
 
-async function handleConfirm() {
-  if (!confirmAction.value) return
-  const { type, req } = confirmAction.value
-  processing.value = req.id
-  error.value = ''
-  try {
-    if (type === 'approve') {
-      await reviewUseCase.approve(req.id)
-    } else {
-      await reviewUseCase.reject(req.id)
-    }
-    shelterRequests.value = shelterRequests.value.filter(r => r.id !== req.id)
-  } catch (e) {
-    error.value = e.message || `Error al ${type === 'approve' ? 'aprobar' : 'rechazar'} solicitud.`
-  } finally {
-    processing.value = null
-    showConfirm.value = false
-    confirmAction.value = null
-  }
-}
-
-function handleCancel() {
-  showConfirm.value = false
-  confirmAction.value = null
+async function handleUpdated() {
+  await load()
 }
 
 function formatDate(dateStr) {
@@ -114,7 +89,7 @@ onMounted(load)
         >
           <div class="flex items-start gap-4">
             <div class="w-11 h-11 rounded-full bg-olive/15 flex items-center justify-center shrink-0">
-              <span class="text-olive font-bold text-base">{{ req.nombre[0] }}</span>
+              <span class="text-olive font-bold text-base">{{ req.nombre?.[0] || '?' }}</span>
             </div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
@@ -129,38 +104,22 @@ onMounted(load)
               </div>
               <p class="text-xs text-dark/40 mt-1">{{ formatDate(req.requestDate) }}</p>
             </div>
-            <div class="flex gap-2 shrink-0">
-              <button
-                :disabled="processing === req.id"
-                class="bg-green-100 text-green-700 text-xs font-semibold px-4 py-1.5 rounded-md hover:bg-green-200 transition-colors disabled:opacity-50"
-                @click="confirmApprove(req)"
-              >
-                Aprobar
-              </button>
-              <button
-                :disabled="processing === req.id"
-                class="bg-red-100 text-red-700 text-xs font-semibold px-4 py-1.5 rounded-md hover:bg-red-200 transition-colors disabled:opacity-50"
-                @click="confirmReject(req)"
-              >
-                Rechazar
-              </button>
-            </div>
+            <button
+              class="bg-olive/10 text-olive text-xs font-semibold px-4 py-1.5 rounded-md hover:bg-olive/20 transition-colors shrink-0 mt-1"
+              @click="openDetail(req)"
+            >
+              Ver detalles
+            </button>
           </div>
         </div>
       </div>
     </template>
 
-    <ConfirmModal
-      :show="showConfirm"
-      :title="confirmAction?.type === 'approve' ? 'Aprobar refugio' : 'Rechazar refugio'"
-      :message="confirmAction?.type === 'approve'
-        ? `¿Estás seguro de aprobar a ${confirmAction?.req?.nombre}?`
-        : `¿Estás seguro de rechazar a ${confirmAction?.req?.nombre}?`"
-      :confirm-text="confirmAction?.type === 'approve' ? 'Aprobar' : 'Rechazar'"
-      :danger="confirmAction?.type === 'reject'"
-      :loading="processing !== null"
-      @confirm="handleConfirm"
-      @cancel="handleCancel"
+    <ShelterRequestDetailModal
+      :show="showDetailModal"
+      :request="selectedRequest"
+      @close="handleModalClose"
+      @updated="handleUpdated"
     />
   </div>
 </template>
