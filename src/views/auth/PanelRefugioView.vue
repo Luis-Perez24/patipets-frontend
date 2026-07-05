@@ -3,9 +3,10 @@ import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { GetShelterByIdUseCase } from '@/application/use-cases/shelter/GetShelterByIdUseCase'
 import { GetAnimalsByShelterUseCase } from '@/application/use-cases/shelter/GetAnimalsByShelterUseCase'
+import { GetAdoptionsByShelterUseCase } from '@/application/use-cases/adoption/GetAdoptionsByShelterUseCase'
+import { GetVolunteerOpportunitiesByShelterUseCase } from '@/application/use-cases/volunteer/GetVolunteerOpportunitiesByShelterUseCase'
 import { useRepositories } from '@/composables/useRepositories'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
-import { tabClass } from '@/utils/tabHelper'
 import ResumenTab from '@/components/panel/ResumenTab.vue'
 import AnimalesTab from '@/components/panel/AnimalesTab.vue'
 import PostulacionesTab from '@/components/panel/PostulacionesTab.vue'
@@ -16,6 +17,8 @@ const route = useRoute()
 const { shelter: shelterRepo, animal: animalRepo, adoption: adoptionRepo, volunteer: volunteerRepo } = useRepositories()
 const getShelterById = new GetShelterByIdUseCase(shelterRepo)
 const getAnimalsByShelter = new GetAnimalsByShelterUseCase(animalRepo)
+const getAdoptionsByShelter = new GetAdoptionsByShelterUseCase(adoptionRepo)
+const getOpportunitiesByShelter = new GetVolunteerOpportunitiesByShelterUseCase(volunteerRepo)
 
 const shelter = ref(null)
 const animals = ref([])
@@ -37,11 +40,11 @@ async function loadData() {
   loading.value = true
   error.value = ''
   try {
-    shelter.value = await getShelterById.execute(route.params.shelterId)
-    animals.value = await getAnimalsByShelter.execute(route.params.shelterId)
-
-    applications.value = await adoptionRepo.getByShelterId(route.params.shelterId)
-    opportunities.value = await volunteerRepo.getByShelterId(route.params.shelterId)
+    const shelterId = route.params.shelterId
+    shelter.value = await getShelterById.execute(shelterId)
+    animals.value = await getAnimalsByShelter.execute(shelterId)
+    applications.value = await getAdoptionsByShelter.execute(shelterId)
+    opportunities.value = await getOpportunitiesByShelter.execute(shelterId)
   } catch (e) {
     error.value = e.message || 'Error al cargar datos del refugio.'
   } finally {

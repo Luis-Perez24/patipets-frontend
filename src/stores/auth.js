@@ -42,7 +42,9 @@ export const useAuthStore = defineStore('auth', () => {
   let sessionPromise = null
   function ensureSession() {
     if (!sessionPromise) {
-      sessionPromise = restoreSession()
+      sessionPromise = restoreSession().finally(() => {
+        sessionPromise = null
+      })
     }
     return sessionPromise
   }
@@ -51,6 +53,7 @@ export const useAuthStore = defineStore('auth', () => {
     logoutUseCase.execute()
     user.value = null
     isAuthenticated.value = false
+    sessionPromise = null
   }
 
   async function activarRol(rol) {

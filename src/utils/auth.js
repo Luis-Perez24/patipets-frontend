@@ -25,3 +25,15 @@ export function requireRole(role) {
     next()
   }
 }
+
+export function requireShelterOwner(shelterIdParam) {
+  return async (to, from, next) => {
+    const auth = useAuthStore()
+    await auth.restoreSession()
+    const shelterId = to.params[shelterIdParam]
+    if (!auth.user?.shelterId || auth.user.shelterId !== shelterId) {
+      return next('/perfil')
+    }
+    next()
+  }
+}

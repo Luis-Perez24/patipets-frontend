@@ -3,6 +3,10 @@ export class IShelterRepository {
     throw new Error('IShelterRepository: getAll() not implemented')
   }
 
+  async getById(_id) {
+    throw new Error('IShelterRepository: getById() not implemented')
+  }
+
   async requestShelter(_data) {
     throw new Error('IShelterRepository: requestShelter() not implemented')
   }

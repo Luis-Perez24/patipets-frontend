@@ -10,9 +10,6 @@ export class GetShelterByIdUseCase {
 
   async execute(id) {
     if (!id) throw new Error('ID del refugio es obligatorio.')
-    const shelters = await this.repo.getAll()
-    const shelter = shelters.find(s => s.id === id)
-    if (!shelter) throw new Error('Refugio no encontrado.')
-    return shelter
+    return this.repo.getById(id)
   }
 }
