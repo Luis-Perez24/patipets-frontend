@@ -86,9 +86,9 @@ const TABS = [
 </script>
 
 <template>
-  <div class="h-screen bg-panel-bg">
-    <div class="flex h-full">
-      <aside class="w-56 shrink-0 h-screen bg-white border-r border-muted hidden lg:flex flex-col">
+  <div class="min-h-screen bg-panel-bg">
+    <div class="flex">
+      <aside class="w-56 shrink-0 bg-white border-r border-muted hidden lg:flex flex-col self-start">
         <div class="p-5 border-b border-muted">
           <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-lg bg-olive flex items-center justify-center text-white text-sm font-bold">
@@ -126,7 +126,7 @@ const TABS = [
         <div class="flex-1" />
       </aside>
 
-      <main class="flex-1 min-w-0 overflow-y-auto">
+      <main class="flex-1 min-w-0">
         <div class="border-b border-muted">
           <div class="max-w-6xl mx-auto px-4 lg:px-8 py-4 flex items-center justify-between">
             <div>
