@@ -60,6 +60,7 @@ export function mapAnimalFromBackend(raw) {
     shelterPhone: raw.refugio_telefono ?? '',
     shelterEmail: raw.refugio_email ?? '',
     shelterAddress: raw.refugio_direccion ?? '',
+    createdAt: raw.fecha_registro ?? raw.createdAt ?? null,
   }
 }
 
@@ -440,5 +441,32 @@ export function mapSponsorshipDataToApadrinarRequest(data) {
     animalId: Number(data.animalId),
     tipoApoyo: (data.supportType || 'OTRO').toUpperCase(),
     compromiso: data.commitment || '',
+  }
+}
+
+export function mapAdoptionSolicitudFromBackend(raw) {
+  const housing = HOUSING_REVERSE[raw.tipoVivienda] || { housingType: raw.tipoVivienda || '', hasOutdoorSpace: '' }
+  return {
+    id: String(raw.id ?? ''),
+    estado: raw.estado ?? 'pendiente',
+    fechaCreacion: raw.fechaCreacion ?? new Date().toISOString(),
+    fechaActualizacion: raw.fechaActualizacion ?? null,
+    animalId: String(raw.animalId ?? ''),
+    animalName: raw.animalNombre ?? '',
+    animalFoto: raw.animalFoto ?? null,
+    adoptanteId: String(raw.adoptanteId ?? ''),
+    refugioId: String(raw.refugioId ?? ''),
+    refugioName: raw.refugioNombre ?? '',
+    nombreCompleto: raw.nombreCompleto ?? '',
+    numeroContacto: raw.numeroContacto ?? '',
+    direccion: raw.direccion ?? '',
+    nivelActividad: raw.nivelActividad ?? '',
+    horasSolo: raw.horasSolo ?? 0,
+    cuidadoVacaciones: raw.cuidadoVacaciones ?? '',
+    housingType: housing.housingType,
+    hasOutdoorSpace: housing.hasOutdoorSpace,
+    descripcionEspacio: raw.descripcionEspacio ?? '',
+    tieneNinos: raw.tieneNinos ?? false,
+    tieneOtrasMascotas: raw.tieneOtrasMascotas ?? false,
   }
 }
