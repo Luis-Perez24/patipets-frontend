@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import AppAvatar from '@/components/ui/AppAvatar.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -16,8 +16,9 @@ import MisVoluntariados from '@/components/volunteer/MisVoluntariados.vue'
 import ActivityTimeline from '@/components/profile/ActivityTimeline.vue'
 
 const router = useRouter()
+const route = useRoute()
 const auth = useAuthStore()
-const { profile: repo } = useRepositories()
+const { profile: repo, shelter: shelterRepo } = useRepositories()
 const useCase = new GetProfileUseCase(repo)
 const getProfileActivities = new GetProfileActivitiesUseCase(repo)
 
@@ -25,11 +26,28 @@ const profile = ref(null)
 const loading = ref(true)
 const activities = ref([])
 const error = ref('')
+const panelShelterId = ref(null)
 
 onMounted(async () => {
   try {
     profile.value = await useCase.execute(auth.user?.id)
     activities.value = await getProfileActivities.execute()
+
+    if (route.query.tab && tabs.find(t => t.key === route.query.tab)) {
+      activeTab.value = route.query.tab
+    }
+
+    if (auth.user?.roles?.includes('REFUGIO') && !profile.value?.shelterId) {
+      try {
+        const myRequests = await shelterRepo.getMyRequests()
+        const approved = myRequests.find(r => r.status === 'aprobada')
+        if (approved) {
+          panelShelterId.value = approved.id
+        }
+      } catch {
+        // no crítico
+      }
+    }
   } catch (e) {
     error.value = e.message || 'Error al cargar perfil.'
   } finally {
@@ -139,8 +157,8 @@ function onRequestShelter() {
         </div>
 
         <router-link
-          v-if="profile.shelterId"
-          :to="`/panel-refugio/${profile.shelterId}`"
+          v-if="profile.shelterId || panelShelterId"
+          :to="`/panel-refugio/${profile.shelterId || panelShelterId}`"
           class="block bg-white rounded-xl border border-muted p-5 hover:shadow-md transition-shadow"
         >
           <div class="flex items-center gap-4">

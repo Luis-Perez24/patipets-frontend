@@ -36,6 +36,16 @@ async function handleMarcarLeida(notificacion) {
   }
 }
 
+function handleClickNotificacion(n) {
+  if (!n.leida) handleMarcarLeida(n)
+  if (n.tipo === 'CAMBIO_ESTADO_SOLICITUD') {
+    router.push('/perfil?tab=adoption')
+  } else if (n.tipo === 'CAMBIO_ESTADO_REFUGIO') {
+    router.push('/perfil?tab=shelter')
+  }
+  showNotif.value = false
+}
+
 function startPolling() {
   notificaciones.fetchUnreadCount()
   pollHandle = setInterval(() => notificaciones.fetchUnreadCount(), POLL_INTERVAL_MS)
@@ -152,7 +162,7 @@ function closeMenu() {
                   :key="n.id"
                   class="p-3 flex flex-col gap-1 cursor-pointer transition-colors hover:bg-cream"
                   :class="{ 'bg-cream/60': !n.leida }"
-                  @click="handleMarcarLeida(n)"
+                  @click="handleClickNotificacion(n)"
                 >
                   <div class="flex items-start justify-between gap-2">
                     <p class="text-sm font-semibold text-heading">{{ n.titulo }}</p>
