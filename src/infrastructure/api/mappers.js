@@ -284,7 +284,7 @@ export function mapUserFromAdminBackend(raw) {
     email: raw.email ?? '',
     roles: Array.isArray(rawRoles) ? rawRoles : [rawRoles],
     blocked: !(raw.activo ?? true),
-    phone: raw.numeroContacto ?? '',
+    phone: raw.numero_contacto ?? raw.numeroContacto ?? '',
     location: raw.ubicacion ?? '',
     bio: raw.biografia ?? '',
     createdAt: raw.fechaRegistro ?? raw.createdAt ?? new Date().toISOString(),
