@@ -72,7 +72,11 @@ const ICONS = {
       {{ error }}
     </div>
 
-    <template v-else-if="stats">
+    <div v-else class="text-center text-dark/60 py-10">
+      No hay datos de estadísticas disponibles.
+    </div>
+
+    <template v-if="stats">
       <div v-for="cat in CATEGORIES" :key="cat.label" class="flex flex-col gap-3">
         <h3 class="text-sm font-bold text-dark/60 uppercase tracking-wider">{{ cat.label }}</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

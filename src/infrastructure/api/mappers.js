@@ -264,14 +264,21 @@ export function mapAlertFromBackend(raw) {
 }
 
 export function mapDashboardStatsFromBackend(raw) {
+  if (!raw) {
+    return {
+      totalAnimals: 0, availableAnimals: 0, totalAdoptions: 0,
+      pendingRequests: 0, approvedShelters: 0, pendingShelters: 0,
+      totalUsers: 0, blockedUsers: 0,
+    }
+  }
   return {
-    totalAnimals: raw.total_animales ?? raw.totalAnimals ?? 0,
-    availableAnimals: raw.animales_disponibles ?? raw.availableAnimals ?? 0,
-    totalAdoptions: raw.adopciones_concretadas ?? raw.totalAdoptions ?? 0,
+    totalAnimals: raw.animalesDisponibles ?? raw.totalAnimals ?? 0,
+    availableAnimals: raw.animalesDisponibles ?? 0,
+    totalAdoptions: raw.solicitudesAprobadas ?? raw.totalAdoptions ?? 0,
     pendingRequests: raw.solicitudesPendientes ?? raw.pendingRequests ?? 0,
-    approvedShelters: raw.refugios_registrados ?? raw.approvedShelters ?? 0,
+    approvedShelters: raw.refugiosAprobados ?? raw.approvedShelters ?? 0,
     pendingShelters: raw.refugiosPendientes ?? raw.pendingShelters ?? 0,
-    totalUsers: raw.totalUsuarios ?? raw.totalUsers ?? 0,
+    totalUsers: raw.usuariosTotales ?? raw.totalUsers ?? 0,
     blockedUsers: raw.usuariosBloqueados ?? raw.blockedUsers ?? 0,
   }
 }
