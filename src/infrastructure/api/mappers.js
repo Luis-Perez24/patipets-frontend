@@ -279,6 +279,7 @@ export function mapAlertToBackend(data) {
 }
 
 export function mapAlertFromBackend(raw) {
+  const status = raw.activa ? 'activa' : 'resuelta'
   return {
     id: String(raw.id ?? ''),
     shelterId: String(raw.refugioId ?? ''),
@@ -286,8 +287,11 @@ export function mapAlertFromBackend(raw) {
     title: raw.titulo ?? '',
     description: raw.descripcion ?? '',
     urgencyLevel: raw.nivelUrgencia ?? 'MEDIO',
-    status: raw.estado ?? 'activa',
-    createdAt: raw.fechaCreacion ?? raw.createdAt ?? new Date().toISOString(),
+    status,
+    statusLabel: status === 'activa' ? 'Activa' : 'Resuelta',
+    formattedDate: raw.createdAt ? new Date(raw.createdAt).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '',
+    urgencyLabel: raw.nivelUrgencia === 'BAJO' ? 'Bajo' : raw.nivelUrgencia === 'MEDIO' ? 'Medio' : 'Urgente',
+    createdAt: raw.createdAt ?? new Date().toISOString(),
   }
 }
 
