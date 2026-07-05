@@ -1,10 +1,12 @@
 <script setup>
 import { onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import AppNav from '@/components/layout/AppNav.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 
 const auth = useAuthStore()
+const route = useRoute()
 onMounted(() => auth.ensureSession())
 </script>
 
@@ -12,6 +14,6 @@ onMounted(() => auth.ensureSession())
   <div class="flex flex-col min-h-screen">
     <AppNav />
     <router-view class="flex-1" />
-    <AppFooter />
+    <AppFooter v-if="!route.path.startsWith('/panel-admin')" />
   </div>
 </template>
