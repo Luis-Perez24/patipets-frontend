@@ -42,4 +42,12 @@ export class IAdminRepository {
   async rejectAdoptionSolicitud(_id) {
     throw new Error('IAdminRepository: rejectAdoptionSolicitud() not implemented')
   }
+
+  async getAllAnimals(_filters = {}) {
+    throw new Error('IAdminRepository: getAllAnimals() not implemented')
+  }
+
+  async updateAnimalStatus(_id, _estado) {
+    throw new Error('IAdminRepository: updateAnimalStatus() not implemented')
+  }
 }

@@ -60,6 +60,7 @@ export function mapAnimalFromBackend(raw) {
     shelterPhone: raw.refugio_telefono ?? '',
     shelterEmail: raw.refugio_email ?? '',
     shelterAddress: raw.refugio_direccion ?? '',
+    createdAt: raw.fecha_registro ?? raw.createdAt ?? null,
   }
 }
 
