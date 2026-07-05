@@ -375,7 +375,7 @@ export function mapAdoptionSolicitudFromBackend(raw) {
     animalId: String(raw.animalId ?? ''),
     animalName: raw.animalNombre ?? '',
     animalFoto: raw.animalFoto ?? null,
-    adoptanteId: String(raw.adoptanteId ?? raw.adoptanteId ?? ''),
+    adoptanteId: String(raw.adoptanteId ?? ''),
     refugioId: String(raw.refugioId ?? ''),
     refugioName: raw.refugioNombre ?? '',
     nombreCompleto: raw.nombreCompleto ?? '',
