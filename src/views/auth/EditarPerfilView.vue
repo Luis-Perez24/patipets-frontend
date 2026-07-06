@@ -1,19 +1,24 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { GetProfileUseCase } from '@/application/use-cases/profile/GetProfileUseCase'
 import { UpdateProfileUseCase } from '@/application/use-cases/profile/UpdateProfileUseCase'
 import { UpdatePasswordUseCase } from '@/application/use-cases/profile/UpdatePasswordUseCase'
+import { DeleteAccountUseCase } from '@/application/use-cases/profile/DeleteAccountUseCase'
 import { useRepositories } from '@/composables/useRepositories'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import AppAvatar from '@/components/ui/AppAvatar.vue'
+import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import { getRegiones, getComunasByRegion } from '@/utils/comunas'
 
+const router = useRouter()
 const auth = useAuthStore()
 const { profile: repo } = useRepositories()
 const getUseCase = new GetProfileUseCase(repo)
 const updateUseCase = new UpdateProfileUseCase(repo)
 const updatePasswordUseCase = new UpdatePasswordUseCase(repo)
+const deleteUseCase = new DeleteAccountUseCase(repo)
 
 const regiones = getRegiones()
 
@@ -40,6 +45,10 @@ const currentPassword = ref('')
 const newPassword = ref('')
 const confirmPassword = ref('')
 const passwordError = ref('')
+
+const showDeleteModal = ref(false)
+const deleteError = ref('')
+const deleting = ref(false)
 
 onMounted(async () => {
   try {
@@ -138,6 +147,21 @@ async function handleChangePassword() {
     passwordError.value = ''
   } catch (e) {
     passwordError.value = e.message
+  }
+}
+
+async function handleDeleteAccount() {
+  deleting.value = true
+  deleteError.value = ''
+  try {
+    await deleteUseCase.execute(auth.user.id)
+    await auth.logout()
+    showDeleteModal.value = false
+    router.push('/')
+  } catch (e) {
+    deleteError.value = e.message || 'Error al eliminar la cuenta.'
+  } finally {
+    deleting.value = false
   }
 }
 </script>
@@ -281,7 +305,36 @@ async function handleChangePassword() {
             </button>
           </div>
         </div>
+
+        <div class="mt-8 bg-red-50/50 rounded-xl border border-red-200 p-6 md:p-8 flex flex-col gap-6">
+          <div>
+            <h2 class="text-lg font-bold text-red-700">Zona de peligro</h2>
+            <p class="text-sm text-red-900/70 mt-1">
+              Una vez que elimines tu cuenta, no hay vuelta atrás. Por favor, asegúrate bien.
+            </p>
+          </div>
+
+          <div class="flex">
+            <button
+              class="px-6 py-2 rounded-md text-sm font-medium text-white bg-red-600 hover:bg-red-700 transition-colors"
+              @click="showDeleteModal = true"
+            >
+              Eliminar mi cuenta permanentemente
+            </button>
+          </div>
+        </div>
       </template>
     </div>
+
+    <ConfirmModal
+      :show="showDeleteModal"
+      title="¿Eliminar cuenta?"
+      message="Esta acción es irreversible. Se eliminarán todos tus datos, postulaciones y apadrinamientos. ¿Estás seguro de continuar?"
+      confirm-text="Sí, eliminar mi cuenta"
+      :danger="true"
+      :loading="deleting"
+      @confirm="handleDeleteAccount"
+      @cancel="showDeleteModal = false"
+    />
   </main>
 </template>
