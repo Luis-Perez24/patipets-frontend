@@ -18,14 +18,37 @@ const deleteUseCase = new DeleteAlertUseCase(repo)
 
 const showForm = ref(false)
 const filterStatus = ref('')
+const filterHelpType = ref('')
+const search = ref('')
+const sortBy = ref('date_desc')
 const showConfirm = ref(false)
 const targetId = ref(null)
 const processing = ref(false)
 const error = ref('')
 
 const filteredOpportunities = computed(() => {
-  if (!filterStatus.value) return props.opportunities
-  return props.opportunities.filter(o => o.status === filterStatus.value)
+  let result = props.opportunities
+  if (filterStatus.value) {
+    result = result.filter(o => o.status === filterStatus.value)
+  }
+  if (filterHelpType.value) {
+    result = result.filter(o => o.helpType === filterHelpType.value)
+  }
+  if (search.value.trim()) {
+    const q = search.value.trim().toLowerCase()
+    result = result.filter(o => (o.title || '').toLowerCase().includes(q))
+  }
+  const sorted = [...result]
+  if (sortBy.value === 'date_desc') {
+    sorted.sort((a, b) => new Date(b.date || b.createdAt || 0) - new Date(a.date || a.createdAt || 0))
+  } else if (sortBy.value === 'date_asc') {
+    sorted.sort((a, b) => new Date(a.date || a.createdAt || 0) - new Date(b.date || b.createdAt || 0))
+  } else if (sortBy.value === 'title_asc') {
+    sorted.sort((a, b) => (a.title || '').localeCompare(b.title || ''))
+  } else if (sortBy.value === 'title_desc') {
+    sorted.sort((a, b) => (b.title || '').localeCompare(a.title || ''))
+  }
+  return sorted
 })
 
 function confirmDelete(id) {
@@ -83,20 +106,52 @@ const HELP_LABELS = {
       </button>
     </div>
 
-    <div class="flex gap-2">
-      <button
-        v-for="opt in [ { value: '', label: 'Todas' }, { value: 'abierta', label: 'Abiertas' }, { value: 'cerrada', label: 'Cerradas' } ]"
-        :key="opt.value"
-        :class="[
-          'px-3 py-1.5 text-xs font-semibold rounded-md transition-colors',
-          filterStatus === opt.value
-            ? 'bg-olive text-white'
-            : 'bg-muted text-dark/60 hover:text-dark'
-        ]"
-        @click="filterStatus = opt.value"
+    <div class="flex flex-col sm:flex-row gap-3 flex-wrap">
+      <div class="flex gap-2 flex-wrap">
+        <button
+          v-for="opt in [ { value: '', label: 'Todas' }, { value: 'abierta', label: 'Abiertas' }, { value: 'cerrada', label: 'Cerradas' } ]"
+          :key="opt.value"
+          :class="[
+            'px-3 py-1.5 text-xs font-semibold rounded-md transition-colors',
+            filterStatus === opt.value
+              ? 'bg-olive text-white'
+              : 'bg-muted text-dark/60 hover:text-dark'
+          ]"
+          @click="filterStatus = opt.value"
+        >
+          {{ opt.label }}
+        </button>
+      </div>
+
+      <select
+        v-model="filterHelpType"
+        class="text-xs font-semibold rounded-md bg-white border border-muted px-3 py-1.5 text-heading focus:outline-none focus:ring-2 focus:ring-olive/30"
       >
-        {{ opt.label }}
-      </button>
+        <option value="">Todos los tipos</option>
+        <option v-for="(label, key) in HELP_LABELS" :key="key" :value="key">{{ label }}</option>
+      </select>
+
+      <select
+        v-model="sortBy"
+        class="text-xs font-semibold rounded-md bg-white border border-muted px-3 py-1.5 text-heading focus:outline-none focus:ring-2 focus:ring-olive/30"
+      >
+        <option value="date_desc">Más recientes primero</option>
+        <option value="date_asc">Más antiguas primero</option>
+        <option value="title_asc">Título A-Z</option>
+        <option value="title_desc">Título Z-A</option>
+      </select>
+
+      <div class="relative flex-1 min-w-[180px]">
+        <input
+          v-model="search"
+          type="search"
+          placeholder="Buscar por título..."
+          class="w-full text-xs rounded-md bg-white border border-muted pl-9 pr-3 py-1.5 text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/30"
+        />
+        <svg class="w-4 h-4 text-dark/40 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+        </svg>
+      </div>
     </div>
 
     <div v-if="filteredOpportunities.length === 0" class="bg-white rounded-xl border border-muted p-8 text-center">

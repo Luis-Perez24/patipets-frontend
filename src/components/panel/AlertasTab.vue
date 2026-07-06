@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, computed } from 'vue'
 import { CreateAlertUseCase } from '@/application/use-cases/alert/CreateAlertUseCase'
 import { ResolveAlertUseCase } from '@/application/use-cases/alert/ResolveAlertUseCase'
 import { DeleteAlertUseCase } from '@/application/use-cases/alert/DeleteAlertUseCase'
@@ -26,11 +26,39 @@ const alertToDelete = ref(null)
 const showForm = ref(false)
 const submitting = ref(false)
 const formError = ref('')
+const filterStatus = ref('')
+const filterUrgency = ref('')
+const search = ref('')
+const sortBy = ref('date_desc')
 
 const form = ref({
   title: '',
   description: '',
   urgencyLevel: 'MEDIO',
+})
+
+const filteredAlerts = computed(() => {
+  let result = props.alerts
+  if (filterStatus.value) {
+    result = result.filter(a => a.status === filterStatus.value)
+  }
+  if (filterUrgency.value) {
+    result = result.filter(a => a.urgencyLevel === filterUrgency.value)
+  }
+  if (search.value.trim()) {
+    const q = search.value.trim().toLowerCase()
+    result = result.filter(a => (a.title || '').toLowerCase().includes(q))
+  }
+  const sorted = [...result]
+  if (sortBy.value === 'date_desc') {
+    sorted.sort((a, b) => new Date(b.date || b.createdAt || 0) - new Date(a.date || a.createdAt || 0))
+  } else if (sortBy.value === 'date_asc') {
+    sorted.sort((a, b) => new Date(a.date || a.createdAt || 0) - new Date(b.date || b.createdAt || 0))
+  } else if (sortBy.value === 'urgency') {
+    const order = { URGENTE: 0, MEDIO: 1, BAJO: 2 }
+    sorted.sort((a, b) => (order[a.urgencyLevel] ?? 99) - (order[b.urgencyLevel] ?? 99))
+  }
+  return sorted
 })
 
 function resetForm() {
@@ -167,17 +195,69 @@ const URGENCY_STYLES = {
       </button>
     </form>
 
+    <div class="flex flex-col sm:flex-row gap-3 flex-wrap">
+      <div class="flex gap-2 flex-wrap">
+        <button
+          v-for="opt in [ { value: '', label: 'Todas' }, { value: 'activa', label: 'Activas' }, { value: 'resuelta', label: 'Resueltas' } ]"
+          :key="opt.value"
+          :class="[
+            'px-3 py-1.5 text-xs font-semibold rounded-md transition-colors',
+            filterStatus === opt.value
+              ? 'bg-olive text-white'
+              : 'bg-muted text-dark/60 hover:text-dark'
+          ]"
+          @click="filterStatus = opt.value"
+        >
+          {{ opt.label }}
+        </button>
+      </div>
+
+      <select
+        v-model="filterUrgency"
+        class="text-xs font-semibold rounded-md bg-white border border-muted px-3 py-1.5 text-heading focus:outline-none focus:ring-2 focus:ring-olive/30"
+      >
+        <option value="">Toda urgencia</option>
+        <option value="URGENTE">Urgente</option>
+        <option value="MEDIO">Medio</option>
+        <option value="BAJO">Bajo</option>
+      </select>
+
+      <select
+        v-model="sortBy"
+        class="text-xs font-semibold rounded-md bg-white border border-muted px-3 py-1.5 text-heading focus:outline-none focus:ring-2 focus:ring-olive/30"
+      >
+        <option value="date_desc">Más recientes primero</option>
+        <option value="date_asc">Más antiguas primero</option>
+        <option value="urgency">Por urgencia</option>
+      </select>
+
+      <div class="relative flex-1 min-w-[180px]">
+        <input
+          v-model="search"
+          type="search"
+          placeholder="Buscar por título..."
+          class="w-full text-xs rounded-md bg-white border border-muted pl-9 pr-3 py-1.5 text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/30"
+        />
+        <svg class="w-4 h-4 text-dark/40 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+        </svg>
+      </div>
+    </div>
+
     <div v-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">
       {{ error }}
     </div>
 
-    <div v-else-if="alerts.length === 0" class="bg-white rounded-xl border border-muted p-8 text-center">
-      <p class="text-dark/60">No hay alertas registradas para este refugio.</p>
+    <div v-else-if="filteredAlerts.length === 0" class="bg-white rounded-xl border border-muted p-8 text-center">
+      <p class="text-dark/60">
+        <template v-if="alerts.length === 0">No hay alertas registradas para este refugio.</template>
+        <template v-else>No hay alertas con el filtro seleccionado.</template>
+      </p>
     </div>
 
     <div v-else class="flex flex-col gap-4">
       <div
-        v-for="alert in alerts"
+        v-for="alert in filteredAlerts"
         :key="alert.id"
         class="bg-white rounded-xl border border-muted p-5"
       >

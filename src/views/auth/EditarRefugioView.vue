@@ -1,10 +1,12 @@
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { ref, computed, onMounted } from 'vue'
+import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import { UpdateShelterUseCase } from '@/application/use-cases/shelter/UpdateShelterUseCase'
 import { useRepositories } from '@/composables/useRepositories'
 import { getRegiones, getComunasByRegion } from '@/utils/comunas'
+
+const MAX_FOTO_MB = 5
 
 const route = useRoute()
 const router = useRouter()
@@ -17,9 +19,11 @@ const loading = ref(true)
 const saving = ref(false)
 const error = ref('')
 const success = ref(false)
+const touched = ref({})
 
 const regiones = getRegiones()
 
+const initial = ref({})
 const nombre = ref('')
 const descripcion = ref('')
 const direccion = ref('')
@@ -31,8 +35,55 @@ const numeroContacto = ref('')
 const fotoPreview = ref(null)
 const fotoFile = ref(null)
 const currentFotoUrl = ref(null)
+const fotoError = ref('')
 
 const comunas = computed(() => getComunasByRegion(region.value))
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+const errors = computed(() => {
+  const e = {}
+  if (touched.value.nombre) {
+    if (!nombre.value.trim()) e.nombre = 'El nombre es obligatorio.'
+    else if (nombre.value.trim().length < 3) e.nombre = 'Debe tener al menos 3 caracteres.'
+  }
+  if (touched.value.direccion && !direccion.value.trim()) e.direccion = 'La dirección es obligatoria.'
+  if (touched.value.region && !region.value) e.region = 'Selecciona una región.'
+  if (touched.value.comuna && !comuna.value) e.comuna = 'Selecciona una comuna.'
+  if (touched.value.capacidad) {
+    if (!capacidad.value || Number(capacidad.value) < 1) e.capacidad = 'La capacidad debe ser al menos 1.'
+  }
+  if (touched.value.email) {
+    if (!email.value.trim()) e.email = 'El correo es obligatorio.'
+    else if (!EMAIL_RE.test(email.value)) e.email = 'Ingresa un correo electrónico válido.'
+  }
+  if (touched.value.numeroContacto && !numeroContacto.value.trim()) e.numeroContacto = 'El número de contacto es obligatorio.'
+  if (fotoError.value) e.foto = fotoError.value
+  return e
+})
+
+const isDirty = computed(() => {
+  return nombre.value !== (initial.value.nombre || '') ||
+    descripcion.value !== (initial.value.descripcion || '') ||
+    direccion.value !== (initial.value.direccion || '') ||
+    region.value !== (initial.value.region || '') ||
+    comuna.value !== (initial.value.comuna || '') ||
+    String(capacidad.value) !== String(initial.value.capacidad || '') ||
+    email.value !== (initial.value.email || '') ||
+    numeroContacto.value !== (initial.value.phone || '') ||
+    !!fotoFile.value
+})
+
+const isValid = computed(() => {
+  return nombre.value.trim().length >= 3 &&
+    direccion.value.trim() &&
+    region.value &&
+    comuna.value &&
+    Number(capacidad.value) >= 1 &&
+    EMAIL_RE.test(email.value) &&
+    numeroContacto.value.trim() &&
+    !fotoError.value
+})
 
 onMounted(async () => {
   try {
@@ -41,6 +92,7 @@ onMounted(async () => {
       error.value = 'No se pudo cargar la información del refugio.'
       return
     }
+    initial.value = refugio
     nombre.value = refugio.name || ''
     descripcion.value = refugio.description || ''
     direccion.value = refugio.address || ''
@@ -58,9 +110,24 @@ onMounted(async () => {
   }
 })
 
+function markTouched(field) {
+  touched.value[field] = true
+}
+
 function onFotoSelected(e) {
+  fotoError.value = ''
   const file = e.target.files?.[0]
   if (!file) return
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    fotoError.value = 'Formato no permitido. Usa JPG, PNG o WebP.'
+    e.target.value = ''
+    return
+  }
+  if (file.size > MAX_FOTO_MB * 1024 * 1024) {
+    fotoError.value = `La imagen supera el máximo de ${MAX_FOTO_MB} MB.`
+    e.target.value = ''
+    return
+  }
   fotoFile.value = file
   const reader = new FileReader()
   reader.onload = (ev) => {
@@ -72,40 +139,14 @@ function onFotoSelected(e) {
 function removeFoto() {
   fotoFile.value = null
   fotoPreview.value = currentFotoUrl.value
+  fotoError.value = ''
 }
 
 async function handleSubmit() {
   error.value = ''
   success.value = false
-
-  if (!nombre.value.trim() || nombre.value.trim().length < 3) {
-    error.value = 'El nombre debe tener al menos 3 caracteres.'
-    return
-  }
-  if (!direccion.value.trim()) {
-    error.value = 'La dirección es obligatoria.'
-    return
-  }
-  if (!region.value) {
-    error.value = 'Selecciona una región.'
-    return
-  }
-  if (!comuna.value) {
-    error.value = 'Selecciona una comuna.'
-    return
-  }
-  if (!capacidad.value || Number(capacidad.value) < 1) {
-    error.value = 'La capacidad debe ser al menos 1.'
-    return
-  }
-  if (!email.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
-    error.value = 'Ingresa un correo electrónico válido.'
-    return
-  }
-  if (!numeroContacto.value.trim()) {
-    error.value = 'El número de contacto es obligatorio.'
-    return
-  }
+  touched.value = { nombre: true, direccion: true, region: true, comuna: true, capacidad: true, email: true, numeroContacto: true }
+  if (!isValid.value) return
 
   saving.value = true
   try {
@@ -134,6 +175,14 @@ async function handleSubmit() {
 function handleCancel() {
   router.push(`/panel-refugio/${shelterId.value}`)
 }
+
+onBeforeRouteLeave((to, from, next) => {
+  if (isDirty.value && !saving.value && !success.value) {
+    const ok = window.confirm('Tienes cambios sin guardar. ¿Salir de todos modos?')
+    if (!ok) return next(false)
+  }
+  next()
+})
 </script>
 
 <template>
@@ -195,7 +244,7 @@ function handleCancel() {
                 >
                   Descartar cambio
                 </button>
-                <p class="text-xs text-dark/40">JPG, PNG o WebP · Máx 10 MB</p>
+                <p class="text-xs text-dark/40">JPG, PNG o WebP · Máx 5 MB</p>
               </div>
             </div>
           </div>
@@ -208,8 +257,10 @@ function handleCancel() {
               v-model="nombre"
               type="text"
               placeholder="Ej: Patita Feliz"
-              class="mt-1.5 w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+              :class="['mt-1.5 w-full rounded-md border bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow', errors.nombre ? 'border-red-400' : 'border-muted']"
+              @blur="markTouched('nombre')"
             />
+            <p v-if="errors.nombre" class="text-xs text-red-600 mt-1">{{ errors.nombre }}</p>
           </div>
 
           <div>
@@ -228,9 +279,11 @@ function handleCancel() {
               v-model="direccion"
               type="text"
               placeholder="Ej: Av. Alemania 123, Temuco"
-              class="mt-1.5 w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+              :class="['mt-1.5 w-full rounded-md border bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow', errors.direccion ? 'border-red-400' : 'border-muted']"
+              @blur="markTouched('direccion')"
             />
-            <p class="text-xs text-dark/40 mt-1">Si cambias la dirección, actualizaremos tu ubicación en el mapa.</p>
+            <p v-if="errors.direccion" class="text-xs text-red-600 mt-1">{{ errors.direccion }}</p>
+            <p v-else class="text-xs text-dark/40 mt-1">Si cambias la dirección, actualizaremos tu ubicación en el mapa.</p>
           </div>
 
           <div class="grid sm:grid-cols-2 gap-4">
@@ -238,23 +291,27 @@ function handleCancel() {
               <label class="text-xs font-semibold text-dark">Región <span class="text-red-500">*</span></label>
               <select
                 v-model="region"
-                class="mt-1.5 w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none"
-                @change="comuna = ''"
+                :class="['mt-1.5 w-full rounded-md border bg-white px-4 py-2.5 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none', errors.region ? 'border-red-400' : 'border-muted']"
+                @change="comuna = ''; markTouched('region'); markTouched('comuna')"
+                @blur="markTouched('region')"
               >
                 <option value="" disabled>Selecciona una región</option>
                 <option v-for="r in regiones" :key="r" :value="r">{{ r }}</option>
               </select>
+              <p v-if="errors.region" class="text-xs text-red-600 mt-1">{{ errors.region }}</p>
             </div>
             <div>
               <label class="text-xs font-semibold text-dark">Comuna <span class="text-red-500">*</span></label>
               <select
                 v-model="comuna"
                 :disabled="!region"
-                class="mt-1.5 w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none disabled:opacity-50"
+                :class="['mt-1.5 w-full rounded-md border bg-white px-4 py-2.5 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none disabled:opacity-50', errors.comuna ? 'border-red-400' : 'border-muted']"
+                @blur="markTouched('comuna')"
               >
                 <option value="" disabled>Selecciona una comuna</option>
                 <option v-for="c in comunas" :key="c" :value="c">{{ c }}</option>
               </select>
+              <p v-if="errors.comuna" class="text-xs text-red-600 mt-1">{{ errors.comuna }}</p>
             </div>
           </div>
 
@@ -265,8 +322,10 @@ function handleCancel() {
               type="number"
               min="1"
               placeholder="Ej: 50"
-              class="mt-1.5 w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+              :class="['mt-1.5 w-full rounded-md border bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow', errors.capacidad ? 'border-red-400' : 'border-muted']"
+              @blur="markTouched('capacidad')"
             />
+            <p v-if="errors.capacidad" class="text-xs text-red-600 mt-1">{{ errors.capacidad }}</p>
           </div>
 
           <div class="grid sm:grid-cols-2 gap-4">
@@ -276,8 +335,10 @@ function handleCancel() {
                 v-model="email"
                 type="email"
                 placeholder="Ej: refugio@correo.cl"
-                class="mt-1.5 w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+                :class="['mt-1.5 w-full rounded-md border bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow', errors.email ? 'border-red-400' : 'border-muted']"
+                @blur="markTouched('email')"
               />
+              <p v-if="errors.email" class="text-xs text-red-600 mt-1">{{ errors.email }}</p>
             </div>
             <div>
               <label class="text-xs font-semibold text-dark">Número de contacto <span class="text-red-500">*</span></label>
@@ -285,10 +346,14 @@ function handleCancel() {
                 v-model="numeroContacto"
                 type="tel"
                 placeholder="Ej: +56 9 1234 5678"
-                class="mt-1.5 w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+                :class="['mt-1.5 w-full rounded-md border bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow', errors.numeroContacto ? 'border-red-400' : 'border-muted']"
+                @blur="markTouched('numeroContacto')"
               />
+              <p v-if="errors.numeroContacto" class="text-xs text-red-600 mt-1">{{ errors.numeroContacto }}</p>
             </div>
           </div>
+
+          <p v-if="errors.foto" class="text-xs text-red-600">{{ errors.foto }}</p>
 
           <div v-if="success" class="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start gap-3">
             <svg class="w-5 h-5 text-green-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -313,8 +378,8 @@ function handleCancel() {
             </button>
             <button
               type="button"
-              :disabled="saving"
-              class="px-6 py-2 rounded-md text-sm font-medium text-white bg-olive hover:opacity-90 disabled:opacity-60 flex items-center gap-2"
+              :disabled="saving || !isValid"
+              class="px-6 py-2 rounded-md text-sm font-medium text-white bg-olive hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2"
               @click="handleSubmit"
             >
               <AppSpinner v-if="saving" size="sm" />

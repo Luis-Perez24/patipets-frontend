@@ -10,8 +10,8 @@ const props = defineProps({
 const stats = computed(() => {
   const available = props.animals.filter(a => a.status === 'disponible').length
   const pending = props.applications.filter(a => a.status === 'pendiente').length
-  const adopted = props.applications.filter(a => a.status === 'aprobada').length
-  return { available, pending, adopted }
+  const completed = props.applications.filter(a => a.status === 'completada' || a.status === 'aprobada').length
+  return { available, pending, completed }
 })
 
 const recentActivity = computed(() => {
@@ -19,6 +19,7 @@ const recentActivity = computed(() => {
     ...props.animals.map(a => ({
       type: 'animal',
       id: 'a' + a.id,
+      date: a.createdAt || null,
       text: `Nuevo animal registrado: ${a.name}`,
       meta: a.breed,
       icon: '🐾',
@@ -27,13 +28,20 @@ const recentActivity = computed(() => {
     ...props.applications.map(p => ({
       type: 'application',
       id: 'p' + p.id,
+      date: p.createdAt || null,
       text: `Postulación para ${p.animalName}`,
       meta: `por ${p.userName}`,
       icon: '📋',
       color: 'bg-amber-50 text-amber-700',
     })),
   ]
-  return items.sort((a, b) => parseInt(b.id.slice(1)) - parseInt(a.id.slice(1))).slice(0, 5)
+  return items
+    .sort((a, b) => {
+      const da = a.date ? new Date(a.date).getTime() : 0
+      const db = b.date ? new Date(b.date).getTime() : 0
+      return db - da
+    })
+    .slice(0, 5)
 })
 </script>
 
@@ -77,7 +85,7 @@ const recentActivity = computed(() => {
           <div class="flex items-center justify-between">
             <div>
               <p class="text-sm text-dark/60 font-medium">Adopciones completadas</p>
-              <p class="text-3xl font-bold text-blue-600 mt-2">{{ stats.adopted }}</p>
+              <p class="text-3xl font-bold text-blue-600 mt-2">{{ stats.completed }}</p>
             </div>
             <div class="text-3xl opacity-30 group-hover:opacity-50 transition-opacity">💚</div>
           </div>

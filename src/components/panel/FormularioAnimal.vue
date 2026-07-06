@@ -30,10 +30,12 @@ const local = ref({
 const loading = ref(false)
 const error = ref('')
 const isEdit = ref(false)
+const touched = ref({})
 
 watch(() => props.show, (v) => {
   if (v) {
     error.value = ''
+    touched.value = {}
     if (props.animal) {
       isEdit.value = true
       local.value = { ...props.animal }
@@ -67,9 +69,41 @@ const photoPreviews = computed(() => (local.value.photos || []).map(
 
 onBeforeUnmount(revokeObjectUrls)
 
+const ageNum = computed(() => {
+  if (local.value.age === '' || local.value.age === null || local.value.age === undefined) return null
+  return Number(local.value.age)
+})
+
+const fieldErrors = computed(() => {
+  const e = {}
+  if (touched.value.name && !local.value.name.trim()) e.name = 'El nombre es obligatorio.'
+  if (touched.value.breed && !local.value.breed.trim()) e.breed = 'La raza es obligatoria.'
+  if (touched.value.age && local.value.age !== '' && (ageNum.value === null || isNaN(ageNum.value) || ageNum.value < 0)) {
+    e.age = 'La edad debe ser un número válido (>= 0).'
+  }
+  if (local.value.photos && local.value.photos.length > 5) {
+    e.photos = 'Máximo 5 fotos por animal.'
+  }
+  return e
+})
+
+const isFormValid = computed(() => {
+  return local.value.name.trim() && local.value.breed.trim() &&
+    (local.value.age === '' || (ageNum.value !== null && !isNaN(ageNum.value) && ageNum.value >= 0)) &&
+    (!local.value.photos || local.value.photos.length <= 5)
+})
+
+function markTouched(field) {
+  touched.value[field] = true
+}
+
 function handleImageUploaded(file) {
   error.value = ''
   if (!local.value.photos) local.value.photos = []
+  if (local.value.photos.length >= 5) {
+    error.value = 'Máximo 5 fotos por animal.'
+    return
+  }
   local.value.photos.push(file)
 }
 
@@ -81,19 +115,13 @@ function handleImageRemoved(previewUrl) {
 
 async function handleSubmit() {
   error.value = ''
-  if (!local.value.name.trim() || !local.value.breed.trim()) {
-    error.value = 'Nombre y raza son obligatorios.'
-    return
-  }
+  touched.value = { name: true, breed: true, age: true }
+  if (!isFormValid.value) return
   loading.value = true
   try {
     const data = {
       ...local.value,
-      age: (() => {
-        const n = Number(local.value.age)
-        if (local.value.age !== '' && (isNaN(n) || n < 0)) throw new Error('La edad debe ser un número válido mayor o igual a 0')
-        return n || 0
-      })(),
+      age: ageNum.value || 0,
       shelterName: props.shelterName,
       shelterId: props.shelterId,
       location: props.location,
@@ -140,11 +168,23 @@ function handleClose() {
           <div class="grid sm:grid-cols-2 gap-4">
             <div class="flex flex-col gap-1.5">
               <label class="text-xs font-semibold text-dark">Nombre <span class="text-red-500">*</span></label>
-              <input v-model="local.name" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow">
+              <input
+                v-model="local.name"
+                :class="['w-full rounded-md border bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow', fieldErrors.name ? 'border-red-400' : 'border-muted']"
+                @blur="markTouched('name')"
+              >
+              <p v-if="fieldErrors.name" class="text-xs text-red-600">{{ fieldErrors.name }}</p>
             </div>
             <div class="flex flex-col gap-1.5">
               <label class="text-xs font-semibold text-dark">Edad</label>
-              <input v-model.number="local.age" type="number" min="0" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow">
+              <input
+                v-model.number="local.age"
+                type="number"
+                min="0"
+                :class="['w-full rounded-md border bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow', fieldErrors.age ? 'border-red-400' : 'border-muted']"
+                @blur="markTouched('age')"
+              >
+              <p v-if="fieldErrors.age" class="text-xs text-red-600">{{ fieldErrors.age }}</p>
             </div>
           </div>
 
@@ -159,7 +199,12 @@ function handleClose() {
             </div>
             <div class="flex flex-col gap-1.5">
               <label class="text-xs font-semibold text-dark">Raza <span class="text-red-500">*</span></label>
-              <input v-model="local.breed" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow">
+              <input
+                v-model="local.breed"
+                :class="['w-full rounded-md border bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow', fieldErrors.breed ? 'border-red-400' : 'border-muted']"
+                @blur="markTouched('breed')"
+              >
+              <p v-if="fieldErrors.breed" class="text-xs text-red-600">{{ fieldErrors.breed }}</p>
             </div>
           </div>
 
@@ -204,12 +249,13 @@ function handleClose() {
           </div>
 
           <div class="flex flex-col gap-1.5">
-            <label class="text-xs font-semibold text-dark">Fotos</label>
+            <label class="text-xs font-semibold text-dark">Fotos <span class="text-dark/40 font-normal">(máx 5)</span></label>
             <AppImageUploader
               :images="photoPreviews"
               @uploaded="handleImageUploaded"
               @removed="handleImageRemoved"
             />
+            <p v-if="fieldErrors.photos" class="text-xs text-red-600">{{ fieldErrors.photos }}</p>
           </div>
 
           <p v-if="error" class="text-red-600 text-sm">{{ error }}</p>
@@ -218,7 +264,7 @@ function handleClose() {
             <button type="button" class="px-4 py-2 rounded-md text-sm font-medium text-dark bg-muted hover:bg-muted-hover" @click="handleClose">
               Cancelar
             </button>
-            <button type="submit" :disabled="loading" class="px-4 py-2 rounded-md text-sm font-medium text-white bg-olive hover:opacity-90 disabled:opacity-60 flex items-center gap-2">
+            <button type="submit" :disabled="loading || !isFormValid" class="px-4 py-2 rounded-md text-sm font-medium text-white bg-olive hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2">
               <AppSpinner v-if="loading" size="sm" />
               {{ isEdit ? 'Guardar cambios' : 'Agregar animal' }}
             </button>

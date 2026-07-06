@@ -27,6 +27,9 @@ const searchQuery = ref('')
 const filterSpecies = ref('')
 const filterStatus = ref('')
 
+const ITEMS_PER_PAGE = 12
+const currentPage = ref(1)
+
 const filteredAnimals = computed(() => {
   let list = props.animals
   if (searchQuery.value.trim()) {
@@ -41,6 +44,16 @@ const filteredAnimals = computed(() => {
   }
   return list
 })
+
+const totalPages = computed(() => Math.max(1, Math.ceil(filteredAnimals.value.length / ITEMS_PER_PAGE)))
+const paginatedAnimals = computed(() => {
+  const start = (currentPage.value - 1) * ITEMS_PER_PAGE
+  return filteredAnimals.value.slice(start, start + ITEMS_PER_PAGE)
+})
+
+function resetPage() {
+  currentPage.value = 1
+}
 
 function openCreate() {
   editingAnimal.value = null
@@ -107,11 +120,13 @@ function handleSaved() {
           type="text"
           placeholder="Buscar por nombre…"
           class="w-full rounded-md border border-muted bg-white pl-9 pr-4 py-2 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+          @input="resetPage"
         />
       </div>
       <select
         v-model="filterSpecies"
         class="rounded-md border border-muted bg-white px-3 py-2 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none"
+        @change="resetPage"
       >
         <option value="">Todas las especies</option>
         <option value="Perro">Perros</option>
@@ -121,6 +136,7 @@ function handleSaved() {
       <select
         v-model="filterStatus"
         class="rounded-md border border-muted bg-white px-3 py-2 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none"
+        @change="resetPage"
       >
         <option value="">Todos los estados</option>
         <option value="disponible">Disponibles</option>
@@ -135,7 +151,7 @@ function handleSaved() {
 
     <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
       <div
-        v-for="animal in filteredAnimals"
+        v-for="animal in paginatedAnimals"
         :key="animal.id"
         class="relative group"
       >
@@ -144,6 +160,7 @@ function handleSaved() {
           <button
             class="bg-white rounded-full p-1.5 shadow-md hover:bg-olive hover:text-white transition-colors text-dark"
             title="Editar"
+            aria-label="Editar animal"
             @click.prevent="openEdit(animal)"
           >
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -153,6 +170,7 @@ function handleSaved() {
           <button
             class="bg-white rounded-full p-1.5 shadow-md hover:bg-red-500 hover:text-white transition-colors text-dark"
             title="Eliminar"
+            aria-label="Eliminar animal"
             @click.prevent="confirmDelete(animal)"
           >
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -160,6 +178,29 @@ function handleSaved() {
             </svg>
           </button>
         </div>
+      </div>
+    </div>
+
+    <div v-if="totalPages > 1" class="flex items-center justify-between pt-2 border-t border-muted/40">
+      <p class="text-xs text-dark/50">
+        Mostrando {{ (currentPage - 1) * ITEMS_PER_PAGE + 1 }}–{{ Math.min(currentPage * ITEMS_PER_PAGE, filteredAnimals.length) }} de {{ filteredAnimals.length }}
+      </p>
+      <div class="flex items-center gap-1">
+        <button
+          class="px-2.5 py-1 rounded text-xs font-semibold border border-muted bg-white text-dark/70 hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed"
+          :disabled="currentPage === 1"
+          @click="currentPage--"
+        >
+          ‹ Anterior
+        </button>
+        <span class="text-xs text-dark/60 px-2">Página {{ currentPage }} / {{ totalPages }}</span>
+        <button
+          class="px-2.5 py-1 rounded text-xs font-semibold border border-muted bg-white text-dark/70 hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed"
+          :disabled="currentPage === totalPages"
+          @click="currentPage++"
+        >
+          Siguiente ›
+        </button>
       </div>
     </div>
 
