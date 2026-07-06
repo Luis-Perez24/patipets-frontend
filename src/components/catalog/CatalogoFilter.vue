@@ -40,7 +40,7 @@ function toggleSize(val) {
 
 <template>
   <aside class="w-full lg:w-80 shrink-0">
-    <div class="bg-white/70 backdrop-blur-md rounded-2xl border border-white/50 shadow-sm p-6 flex flex-col gap-6">
+    <div class="bg-white rounded-2xl border border-black/5 shadow-sm p-6 flex flex-col gap-6">
       <div class="flex items-center justify-between">
         <h2 class="text-xl font-bold text-heading">Filtros</h2>
         <button @click="clearAll" class="text-sm font-medium text-olive hover:underline">Limpiar</button>

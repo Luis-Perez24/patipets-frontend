@@ -126,7 +126,7 @@ function onRequestShelter() {
           <div class="lg:col-span-2 flex flex-col gap-8">
             <router-link
               to="/perfil/editar"
-              class="flex items-center gap-3 bg-white rounded-xl border border-muted p-4 hover:shadow-md transition-shadow"
+              class="flex items-center gap-3 bg-white rounded-2xl border border-black/5 p-4 hover:-translate-y-0.5 hover:shadow-md transition-all duration-300"
             >
               <AppAvatar
                 :src="profile.avatar"
@@ -173,35 +173,27 @@ function onRequestShelter() {
         </div>
 
         <div class="mt-10">
-          <div class="flex overflow-x-auto gap-6 border-b border-muted mb-8 -mx-1 px-1">
+          <div class="flex overflow-x-auto gap-2 mb-8 no-scrollbar pb-2">
             <button
               v-for="tab in tabs"
               :key="tab.key"
               @click="activeTab = tab.key"
-              class="whitespace-nowrap pb-3 text-sm font-medium transition-colors shrink-0"
+              class="whitespace-nowrap px-5 py-2.5 rounded-full text-sm font-bold transition-all duration-300 shrink-0"
               :class="activeTab === tab.key
-                ? 'text-olive border-b-2 border-olive'
-                : 'text-dark/50 hover:text-dark/80 border-b-2 border-transparent'"
+                ? 'bg-olive text-white shadow-md'
+                : 'bg-white text-dark/60 hover:bg-white hover:text-dark border border-black/5'"
             >
               {{ tab.label }}
             </button>
           </div>
 
-          <div v-if="activeTab === 'shelter'">
-            <MyShelterRequests />
-          </div>
-          <div v-else-if="activeTab === 'adoption'">
-            <MyApplications />
-          </div>
-          <div v-else-if="activeTab === 'sponsorship'">
-            <MisApadrinamientos :user-id="auth.user.id" />
-          </div>
-          <div v-else-if="activeTab === 'volunteer'">
-            <MisVoluntariados :user-id="auth.user.id" />
-          </div>
-          <div v-else-if="activeTab === 'activity'">
-            <ActivityTimeline :activities="activities" />
-          </div>
+          <KeepAlive>
+            <MyShelterRequests v-if="activeTab === 'shelter'" key="shelter" />
+            <MyApplications v-else-if="activeTab === 'adoption'" key="adoption" />
+            <MisApadrinamientos v-else-if="activeTab === 'sponsorship'" :user-id="auth.user.id" key="sponsorship" />
+            <MisVoluntariados v-else-if="activeTab === 'volunteer'" :user-id="auth.user.id" key="volunteer" />
+            <ActivityTimeline v-else-if="activeTab === 'activity'" :activities="activities" key="activity" />
+          </KeepAlive>
         </div>
       </template>
     </div>
