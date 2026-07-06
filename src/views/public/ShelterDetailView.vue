@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { GetShelterByIdUseCase } from '@/application/use-cases/shelter/GetShelterByIdUseCase'
 import { GetAnimalsByShelterUseCase } from '@/application/use-cases/shelter/GetAnimalsByShelterUseCase'
@@ -17,9 +17,21 @@ const router = useRouter()
 const auth = useAuthStore()
 const { shelter: shelterRepo, animal: animalRepo, alert: alertRepo } = useRepositories()
 
-const canRespond = computed(() =>
-  auth.isAuthenticated && auth.user?.roles?.some(r => r === 'VOLUNTARIO' || r === 'PADRINO')
-)
+const roleError = ref('')
+
+function handleRespond(alert) {
+  roleError.value = ''
+  if (!auth.isAuthenticated) {
+    router.push(`/login?redirect=/refugio/${route.params.id}`)
+    return
+  }
+  const hasRole = auth.user?.roles?.some(r => r === 'VOLUNTARIO' || r === 'PADRINO')
+  if (!hasRole) {
+    roleError.value = `Necesitas ser voluntario o padrino para responder alertas. <a href="/perfil" class="underline">Ir a mi perfil y cambiar rol</a>.`
+    return
+  }
+  router.push(`/voluntariado/inscribirse/${alert.id}`)
+}
 const getShelterById = new GetShelterByIdUseCase(shelterRepo)
 const getAnimalsByShelter = new GetAnimalsByShelterUseCase(animalRepo)
 const getAlertsByShelter = new GetAlertsByShelterUseCase(alertRepo)
@@ -165,15 +177,16 @@ watch(() => route.params.id, loadData)
                   <p class="text-xs text-dark/40 mt-2">{{ alert.formattedDate }}</p>
                 </div>
                 <button
-                  v-if="canRespond && alert.status === 'activa'"
+                  v-if="alert.status === 'activa'"
                   class="shrink-0 bg-olive text-white text-xs font-medium rounded-md px-3 py-1.5 hover:opacity-90 transition-opacity"
-                  @click.stop="router.push(`/voluntariado/inscribirse/${alert.id}`)"
+                  @click.stop="handleRespond(alert)"
                 >
                   Responder
                 </button>
               </div>
             </div>
           </div>
+          <p v-if="roleError" class="mt-3 text-amber-700 text-sm" v-html="roleError" />
         </div>
 
         <h2 class="text-2xl font-bold text-heading mb-6">
