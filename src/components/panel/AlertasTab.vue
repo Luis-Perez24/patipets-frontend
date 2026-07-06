@@ -212,7 +212,7 @@ onMounted(loadAlerts)
 
           <div class="flex gap-2 shrink-0">
             <button
-              v-if="alert.status === 'activa'"
+              v-if="alert.status === 'activa' && !alert.tipoAyuda"
               :disabled="processing === alert.id"
               class="bg-green-100 text-green-700 text-sm font-semibold px-3 py-1.5 rounded-md hover:bg-green-200 transition-colors disabled:opacity-50"
               @click="handleResolve(alert)"

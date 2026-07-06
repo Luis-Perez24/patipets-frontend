@@ -310,6 +310,7 @@ export function mapAlertFromBackend(raw) {
     statusLabel: status === 'activa' ? 'Activa' : 'Resuelta',
     formattedDate: raw.createdAt ? new Date(raw.createdAt).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '',
     urgencyLabel: raw.nivelUrgencia === 'BAJO' ? 'Bajo' : raw.nivelUrgencia === 'MEDIO' ? 'Medio' : 'Urgente',
+    tipoAyuda: raw.tipoAyuda ?? null,
     createdAt: raw.createdAt ?? new Date().toISOString(),
   }
 }

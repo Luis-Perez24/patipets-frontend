@@ -11,7 +11,7 @@ export class AlertRepository extends IAlertRepository {
   }
 
   async getByShelterId(shelterId) {
-    const data = await httpClient.get(`/alertas/refugio/${shelterId}`)
+    const data = await httpClient.get(`/alertas/refugio/${shelterId}?tipo=alerta`)
     const list = Array.isArray(data) ? data : []
     return list.map(item => new Alert(mapAlertFromBackend(item)))
   }
