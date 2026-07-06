@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 
 const props = defineProps({
   activeRoles: { type: Array, default: () => ['CIUDADANO'] },
@@ -11,6 +12,7 @@ const router = useRouter()
 
 const currentRole = computed(() => props.activeRoles?.[0] || 'CIUDADANO')
 const hasRefugio = computed(() => props.activeRoles?.includes('REFUGIO') || false)
+const tieneRefugioPausado = computed(() => !hasRefugio.value && !!props.shelterId)
 
 const ROLES = [
   {
@@ -39,6 +41,7 @@ const ROLE_LABELS = { VOLUNTARIO: 'Voluntario', PADRINO: 'Padrino', REFUGIO: 'Re
 
 const pendingRole = ref(null)
 const panelError = ref('')
+const showLeaveShelterConfirm = ref(false)
 
 function handleClick(roleKey) {
   if (currentRole.value === roleKey) {
@@ -59,6 +62,23 @@ function confirmSwitch() {
 
 function cancelSwitch() {
   pendingRole.value = null
+}
+
+function openLeaveShelterConfirm() {
+  showLeaveShelterConfirm.value = true
+}
+
+function confirmLeaveShelter() {
+  showLeaveShelterConfirm.value = false
+  emit('activate', 'CIUDADANO')
+}
+
+function cancelLeaveShelter() {
+  showLeaveShelterConfirm.value = false
+}
+
+function reactivarRefugio() {
+  emit('activate', 'REFUGIO')
 }
 
 function goToPanel() {
@@ -117,29 +137,48 @@ function goToPanel() {
           </div>
           <div class="flex-1 flex flex-col gap-2">
             <h4 class="text-base font-bold text-heading">
-              {{ hasRefugio ? 'Administra tu Refugio' : 'Registrar un Refugio' }}
+              {{ hasRefugio ? 'Administra tu Refugio' : tieneRefugioPausado ? 'Tu Refugio está guardado' : 'Registrar un Refugio' }}
             </h4>
             <p class="text-sm text-dark">
               {{ hasRefugio
                 ? 'Tienes un refugio aprobado. Accede al panel para gestionar animales, postulaciones y más.'
-                : '¿Eres administrador de un refugio? Solicita una cuenta oficial para gestionar tu santuario en PatiPets.' }}
+                : tieneRefugioPausado
+                  ? 'Dejaste de administrar tu refugio, pero su información sigue guardada. Puedes retomarlo cuando quieras.'
+                  : '¿Eres administrador de un refugio? Solicita una cuenta oficial para gestionar tu santuario en PatiPets.' }}
             </p>
             <p v-if="panelError" class="text-xs text-red-600">{{ panelError }}</p>
           </div>
-          <button
-            v-if="hasRefugio"
-            @click="goToPanel"
-            class="bg-olive text-white rounded-md px-6 py-3 text-sm font-medium shadow-sm hover:opacity-90 transition-opacity shrink-0"
-          >
-            Ir al Panel
-          </button>
-          <button
-            v-else
-            @click="emit('request-shelter')"
-            class="bg-olive text-white rounded-md px-6 py-3 text-sm font-medium shadow-sm hover:opacity-90 transition-opacity shrink-0"
-          >
-            Iniciar Solicitud
-          </button>
+          <div class="flex flex-col items-end gap-2 shrink-0">
+            <button
+              v-if="hasRefugio"
+              @click="goToPanel"
+              class="bg-olive text-white rounded-md px-6 py-3 text-sm font-medium shadow-sm hover:opacity-90 transition-opacity"
+            >
+              Ir al Panel
+            </button>
+            <button
+              v-else-if="tieneRefugioPausado"
+              @click="reactivarRefugio"
+              class="bg-olive text-white rounded-md px-6 py-3 text-sm font-medium shadow-sm hover:opacity-90 transition-opacity"
+            >
+              Volver a mi Refugio
+            </button>
+            <button
+              v-else
+              @click="emit('request-shelter')"
+              class="bg-olive text-white rounded-md px-6 py-3 text-sm font-medium shadow-sm hover:opacity-90 transition-opacity"
+            >
+              Iniciar Solicitud
+            </button>
+            <button
+              v-if="hasRefugio"
+              type="button"
+              @click="openLeaveShelterConfirm"
+              class="text-xs font-medium text-dark/50 hover:text-red-600 transition-colors"
+            >
+              Dejar de administrar
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -171,5 +210,15 @@ function goToPanel() {
         </div>
       </div>
     </div>
+
+    <ConfirmModal
+      :show="showLeaveShelterConfirm"
+      title="Dejar de administrar tu refugio"
+      message="Tu refugio y toda su información (animales, historial, postulaciones) quedarán guardados tal como están. Podrás retomar su administración cuando quieras desde tu perfil."
+      confirm-text="Sí, dejar de administrar"
+      cancel-text="Cancelar"
+      @confirm="confirmLeaveShelter"
+      @cancel="cancelLeaveShelter"
+    />
   </div>
 </template>
