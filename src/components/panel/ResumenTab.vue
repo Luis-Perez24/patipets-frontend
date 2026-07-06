@@ -1,4 +1,6 @@
 <script setup>
+import { computed } from 'vue'
+
 defineProps({
   shelter: { type: Object, required: true },
   animals: { type: Array, required: true },
@@ -33,8 +35,6 @@ const recentActivity = computed(() => {
   ]
   return items.sort((a, b) => b.id - a.id).slice(0, 5)
 })
-
-import { computed } from 'vue'
 </script>
 
 <template>

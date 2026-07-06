@@ -21,7 +21,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function login(userData) {
     const domainUser = await loginUseCase.execute(userData.email, userData.password || '')
-    user.value = { ...domainUser, name: userData.name || domainUser.name }
+    user.value = domainUser
     isAuthenticated.value = true
   }
 

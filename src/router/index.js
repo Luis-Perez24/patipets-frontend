@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { requireAuth, requireAdmin, requireRole, requireShelterOwner } from '@/utils/auth'
+import { requireAuth, requireAdmin, requireRole, requireShelterOwner, requireNoRefugio } from '@/utils/auth'
 import { useAuthStore } from '@/stores/auth'
 
 const router = createRouter({

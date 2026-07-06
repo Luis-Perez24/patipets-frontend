@@ -43,7 +43,7 @@ const passwordError = ref('')
 
 onMounted(async () => {
   try {
-    const profile = await getUseCase.execute(auth.user?.id || '1')
+    const profile = await getUseCase.execute(auth.user.id)
     initial.value = profile
     name.value = profile.name
     email.value = profile.email
@@ -86,7 +86,7 @@ async function handleSave() {
 
   saving.value = true
   try {
-    await updateUseCase.execute(auth.user?.id || '1', {
+    await updateUseCase.execute(auth.user.id, {
       name: name.value.trim(),
       email: email.value.trim(),
       phone: phone.value.trim(),
@@ -131,7 +131,7 @@ async function handleChangePassword() {
   }
 
   try {
-    await updatePasswordUseCase.execute(auth.user?.id || '1', currentPassword.value, newPassword.value)
+    await updatePasswordUseCase.execute(auth.user.id, currentPassword.value, newPassword.value)
     currentPassword.value = ''
     newPassword.value = ''
     confirmPassword.value = ''
