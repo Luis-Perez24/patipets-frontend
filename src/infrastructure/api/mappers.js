@@ -464,7 +464,6 @@ export function mapRespuestaToVolunteerApplication(raw) {
     helpType: raw.tipoAyuda ? raw.tipoAyuda.toLowerCase() : '',
     availability: raw.disponibilidad ?? '',
     message: raw.mensaje ?? '',
-    status: (raw.estado || 'activa').toLowerCase() === 'cancelada' ? 'cancelada' : 'activa',
     estado: (raw.estado || 'ACTIVA').toLowerCase(),
     motivoCancelacion: raw.motivoCancelacion ?? null,
     fechaCancelacion: raw.fechaCancelacion ?? null,

@@ -40,14 +40,14 @@ const showAll = ref(false)
 const filtered = computed(() =>
   filter.value === 'todas'
     ? inscripciones.value
-    : inscripciones.value.filter(i => (i.estado || i.status) === filter.value)
+    : inscripciones.value.filter(i => i.estado === filter.value)
 )
 const visibleItems = computed(() =>
   showAll.value ? filtered.value : filtered.value.slice(0, ITEMS_PER_PAGE)
 )
 const counters = computed(() => ({
-  activa: inscripciones.value.filter(i => (i.estado || i.status) === 'activa').length,
-  cancelada: inscripciones.value.filter(i => (i.estado || i.status) === 'cancelada').length,
+  activa: inscripciones.value.filter(i => i.estado === 'activa').length,
+  cancelada: inscripciones.value.filter(i => i.estado === 'cancelada').length,
   total: inscripciones.value.length,
 }))
 
@@ -164,7 +164,7 @@ onMounted(load)
             <div class="flex items-center gap-2 flex-wrap">
               <p class="font-semibold text-heading">{{ ins.userName || 'Voluntario' }}</p>
               <span
-                :class="STATUS_BADGE[(ins.estado || ins.status)] || 'bg-gray-100 text-gray-700'"
+                :class="STATUS_BADGE[ins.estado] || 'bg-gray-100 text-gray-700'"
                 class="text-xs font-semibold px-2 py-0.5 rounded-full"
               >
                 {{ ins.statusLabel }}
@@ -181,13 +181,13 @@ onMounted(load)
             <p v-if="ins.message" class="text-sm text-dark/70 mt-1.5 italic">
               "{{ ins.message }}"
             </p>
-            <p v-if="(ins.estado || ins.status) === 'cancelada' && ins.motivoCancelacion" class="text-xs text-dark/50 mt-1.5">
+            <p v-if="ins.estado === 'cancelada' && ins.motivoCancelacion" class="text-xs text-dark/50 mt-1.5">
               <span class="font-medium">Motivo cancelación:</span> {{ ins.motivoCancelacion }}
               <span v-if="ins.fechaCancelacion" class="text-dark/40"> · {{ formatDateTime(ins.fechaCancelacion) }}</span>
             </p>
           </div>
           <button
-            v-if="(ins.estado || ins.status) === 'activa'"
+            v-if="ins.estado === 'activa'"
             class="shrink-0 bg-red-50 text-red-700 text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-red-100 transition-colors"
             @click="openConfirm(ins.id)"
           >

@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { GetShelterByIdUseCase } from '@/application/use-cases/shelter/GetShelterByIdUseCase'
 import { GetAnimalsByShelterUseCase } from '@/application/use-cases/shelter/GetAnimalsByShelterUseCase'
 import { GetAdoptionsByShelterUseCase } from '@/application/use-cases/adoption/GetAdoptionsByShelterUseCase'
@@ -16,6 +16,7 @@ import InscripcionesTab from '@/components/panel/InscripcionesTab.vue'
 import ApadrinamientosTab from '@/components/panel/ApadrinamientosTab.vue'
 
 const route = useRoute()
+const router = useRouter()
 const { shelter: shelterRepo, animal: animalRepo, adoption: adoptionRepo, volunteer: volunteerRepo } = useRepositories()
 const getShelterById = new GetShelterByIdUseCase(shelterRepo)
 const getAnimalsByShelter = new GetAnimalsByShelterUseCase(animalRepo)
@@ -56,9 +57,18 @@ async function loadData() {
   }
 }
 
-onMounted(loadData)
+onMounted(() => {
+  const tabParam = route.query.tab
+  if (tabParam && TABS.some(t => t.key === tabParam)) {
+    activeTab.value = tabParam
+  }
+  loadData()
+})
 
-
+function onTabClick(tabKey) {
+  activeTab.value = tabKey
+  router.replace({ query: { ...route.query, tab: tabKey } })
+}
 </script>
 
 <template>
@@ -120,7 +130,7 @@ onMounted(loadData)
                   ? 'text-olive border-olive'
                   : 'text-dark/60 border-transparent hover:text-dark/80'
               ]"
-              @click="activeTab = tab.key"
+              @click="onTabClick(tab.key)"
             >
               {{ tab.label }}
             </button>

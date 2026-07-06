@@ -2,7 +2,7 @@ export class VolunteerApplication {
   constructor({
     id, opportunityId, opportunityTitle, shelterId, shelterName,
     userId, userName, helpType, availability, message,
-    status = 'activa', estado, motivoCancelacion, fechaCancelacion, createdAt,
+    estado = 'activa', motivoCancelacion, fechaCancelacion, createdAt,
   }) {
     this.id = id
     this.opportunityId = opportunityId
@@ -14,8 +14,7 @@ export class VolunteerApplication {
     this.helpType = helpType
     this.availability = availability
     this.message = message
-    this.status = status
-    this.estado = estado || status || 'activa'
+    this.estado = estado
     this.motivoCancelacion = motivoCancelacion || null
     this.fechaCancelacion = fechaCancelacion || null
     this.createdAt = createdAt || new Date().toISOString()
@@ -33,11 +32,11 @@ export class VolunteerApplication {
       activa: 'Activa',
       cancelada: 'Cancelada por el refugio',
     }
-    return labels[this.estado] || labels[this.status] || this.status || this.estado
+    return labels[this.estado] || this.estado
   }
 
   get isActiva() {
-    return (this.estado || this.status) === 'activa'
+    return this.estado === 'activa'
   }
 
   get helpTypeLabel() {
