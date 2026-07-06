@@ -115,7 +115,7 @@ watch(() => route.params.id, loadData)
                 :alt="shelter.name"
                 class="w-full h-full object-cover"
               />
-              <span v-else>{{ shelter.name[0] }}</span>
+              <span v-else>{{ shelter.name?.[0]?.toUpperCase() || '?' }}</span>
             </div>
             <div>
               <h1 class="text-3xl font-extrabold text-heading">{{ shelter.name }}</h1>
@@ -125,19 +125,27 @@ watch(() => route.params.id, loadData)
           </div>
 
           <div class="flex flex-wrap gap-6 mt-6 text-sm text-dark/60">
-            <span class="flex items-center gap-2">
+            <a
+              v-if="shelter.phone"
+              :href="`tel:${shelter.phone}`"
+              class="flex items-center gap-2 hover:text-olive transition-colors"
+            >
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
               </svg>
               {{ shelter.phone }}
-            </span>
-            <span class="flex items-center gap-2">
+            </a>
+            <a
+              v-if="shelter.email"
+              :href="`mailto:${shelter.email}`"
+              class="flex items-center gap-2 hover:text-olive transition-colors"
+            >
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
               </svg>
               {{ shelter.email }}
-            </span>
-            <span class="flex items-center gap-2">
+            </a>
+            <span v-if="shelter.foundedYear" class="flex items-center gap-2">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -148,6 +156,37 @@ watch(() => route.params.id, loadData)
           <p v-if="shelter.description" class="mt-6 text-dark/70 leading-relaxed max-w-3xl">
             {{ shelter.description }}
           </p>
+
+          <div class="mt-8 flex flex-wrap gap-3">
+            <router-link
+              to="/catalogo"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-olive text-white text-sm font-semibold hover:opacity-90 transition-opacity"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+              </svg>
+              Adoptar
+            </router-link>
+            <router-link
+              to="/voluntariado"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-white border border-olive text-olive text-sm font-semibold hover:bg-olive/5 transition-colors"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
+              </svg>
+              Ser voluntario
+            </router-link>
+            <a
+              v-if="shelter.email"
+              :href="`mailto:${shelter.email}?subject=Apoyo%20al%20refugio%20${encodeURIComponent(shelter.name)}`"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-white border border-muted text-dark text-sm font-semibold hover:bg-muted transition-colors"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+              </svg>
+              Contactar / Apoyar
+            </a>
+          </div>
         </div>
       </div>
 

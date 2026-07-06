@@ -73,6 +73,7 @@ const isDirty = computed(() => {
     numeroContacto.value !== (initial.value.phone || '') ||
     !!fotoFile.value
 })
+const hasSaved = ref(false)
 
 const isValid = computed(() => {
   return nombre.value.trim().length >= 3 &&
@@ -161,10 +162,10 @@ async function handleSubmit() {
       numeroContacto: numeroContacto.value.trim(),
       archivo: fotoFile.value,
     })
+    isDirty.value = false
+    hasSaved.value = true
     success.value = true
-    setTimeout(() => {
-      router.push(`/panel-refugio/${shelterId.value}`)
-    }, 800)
+    router.push(`/panel-refugio/${shelterId.value}`)
   } catch (e) {
     error.value = e.message || 'Error al actualizar el refugio.'
   } finally {
@@ -177,7 +178,7 @@ function handleCancel() {
 }
 
 onBeforeRouteLeave((to, from, next) => {
-  if (isDirty.value && !saving.value && !success.value) {
+  if (isDirty.value && !saving.value && !hasSaved.value) {
     const ok = window.confirm('Tienes cambios sin guardar. ¿Salir de todos modos?')
     if (!ok) return next(false)
   }
@@ -283,7 +284,6 @@ onBeforeRouteLeave((to, from, next) => {
               @blur="markTouched('direccion')"
             />
             <p v-if="errors.direccion" class="text-xs text-red-600 mt-1">{{ errors.direccion }}</p>
-            <p v-else class="text-xs text-dark/40 mt-1">Si cambias la dirección, actualizaremos tu ubicación en el mapa.</p>
           </div>
 
           <div class="grid sm:grid-cols-2 gap-4">

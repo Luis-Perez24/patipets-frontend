@@ -35,7 +35,7 @@ export class ShelterRepository extends IShelterRepository {
 
   async requestShelter(data) {
     const formData = mapShelterRequestToBackend(data)
-    const result = await httpClient.requestFormData('POST', '/admin/refugios', formData)
+    const result = await httpClient.requestFormData('POST', '/refugios/solicitar', formData)
     return new ShelterRequest(mapShelterRequestFromBackend(result))
   }
 

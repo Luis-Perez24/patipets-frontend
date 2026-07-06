@@ -7,6 +7,9 @@ import { RequestShelterUseCase } from '@/application/use-cases/shelter/RequestSh
 import { useRepositories } from '@/composables/useRepositories'
 import { getRegiones, getComunasByRegion } from '@/utils/comunas'
 
+const MAX_FOTO_MB = 5
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 const router = useRouter()
 const auth = useAuthStore()
 const { shelter: repo } = useRepositories()
@@ -25,19 +28,61 @@ const form = ref({
   numeroContacto: '',
 })
 
+const touched = ref({})
 const error = ref('')
 const submitting = ref(false)
 const fotoPreview = ref(null)
 const fotoFile = ref(null)
+const fotoError = ref('')
 const hasPendingRequest = ref(false)
 const checkingStatus = ref(true)
 
 const comunas = computed(() => getComunasByRegion(form.value.region))
 
+const errors = computed(() => {
+  const e = {}
+  if (touched.value.nombre) {
+    if (!form.value.nombre.trim()) e.nombre = 'El nombre es obligatorio.'
+    else if (form.value.nombre.trim().length < 3) e.nombre = 'Debe tener al menos 3 caracteres.'
+  }
+  if (touched.value.direccion && !form.value.direccion.trim()) e.direccion = 'La dirección es obligatoria.'
+  if (touched.value.region && !form.value.region) e.region = 'Selecciona una región.'
+  if (touched.value.comuna && !form.value.comuna) e.comuna = 'Selecciona una comuna.'
+  if (touched.value.capacidad) {
+    const n = Number(form.value.capacidad)
+    if (!form.value.capacidad || isNaN(n) || n < 1) e.capacidad = 'La capacidad debe ser al menos 1.'
+  }
+  if (touched.value.email) {
+    if (!form.value.email.trim()) e.email = 'El correo es obligatorio.'
+    else if (!EMAIL_RE.test(form.value.email)) e.email = 'Ingresa un correo electrónico válido.'
+  }
+  if (touched.value.numeroContacto && !form.value.numeroContacto.trim()) e.numeroContacto = 'El número de contacto es obligatorio.'
+  if (fotoError.value) e.foto = fotoError.value
+  return e
+})
+
+const isValid = computed(() => {
+  return form.value.nombre.trim().length >= 3 &&
+    form.value.direccion.trim() &&
+    form.value.region &&
+    form.value.comuna &&
+    Number(form.value.capacidad) >= 1 &&
+    EMAIL_RE.test(form.value.email) &&
+    form.value.numeroContacto.trim() &&
+    !fotoError.value
+})
+
+function markTouched(field) {
+  touched.value[field] = true
+}
+
 onMounted(async () => {
   try {
     const requests = await repo.getMyRequests()
-    hasPendingRequest.value = Array.isArray(requests) && requests.some(r => r.status === 'pendiente' || r.estado === 'pendiente' || r.estado === 'PENDIENTE')
+    hasPendingRequest.value = Array.isArray(requests) && requests.some(r => {
+      const s = r.status || r.estado
+      return s && s.toLowerCase() === 'pendiente'
+    })
   } catch (e) {
     hasPendingRequest.value = false
   } finally {
@@ -46,8 +91,19 @@ onMounted(async () => {
 })
 
 function onFotoSelected(e) {
+  fotoError.value = ''
   const file = e.target.files?.[0]
   if (!file) return
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    fotoError.value = 'Formato no permitido. Usa JPG, PNG o WebP.'
+    e.target.value = ''
+    return
+  }
+  if (file.size > MAX_FOTO_MB * 1024 * 1024) {
+    fotoError.value = `La imagen supera el máximo de ${MAX_FOTO_MB} MB.`
+    e.target.value = ''
+    return
+  }
   fotoFile.value = file
   const reader = new FileReader()
   reader.onload = (ev) => {
@@ -56,12 +112,20 @@ function onFotoSelected(e) {
   reader.readAsDataURL(file)
 }
 
+function removeFoto() {
+  fotoFile.value = null
+  fotoPreview.value = null
+  fotoError.value = ''
+}
+
 async function onSubmit() {
   if (hasPendingRequest.value) return
   error.value = ''
+  touched.value = { nombre: true, direccion: true, region: true, comuna: true, capacidad: true, email: true, numeroContacto: true }
+  if (!isValid.value) return
   submitting.value = true
   try {
-    await useCase.execute({
+    const created = await useCase.execute({
       userId: auth.user.id,
       userName: auth.user.name || '',
       nombre: form.value.nombre,
@@ -74,7 +138,8 @@ async function onSubmit() {
       numeroContacto: form.value.numeroContacto,
       archivo: fotoFile.value,
     })
-    router.push('/solicitud-enviada')
+    const newId = created?.id
+    router.push(newId ? `/solicitud-enviada?id=${newId}` : '/solicitud-enviada')
   } catch (e) {
     error.value = e.message
   } finally {
@@ -118,7 +183,7 @@ async function onSubmit() {
           </router-link>
         </div>
 
-        <form v-else-if="!checkingStatus" @submit.prevent="onSubmit" class="space-y-5">
+        <form v-else-if="!checkingStatus" @submit.prevent="onSubmit" class="space-y-5" novalidate>
           <div>
             <label class="block text-sm font-semibold text-heading mb-1">Foto del refugio</label>
             <div class="flex items-center gap-4">
@@ -133,18 +198,29 @@ async function onSubmit() {
                 {{ fotoPreview ? 'Cambiar foto' : 'Subir foto' }}
                 <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" @change="onFotoSelected">
               </label>
+              <button
+                v-if="fotoPreview"
+                type="button"
+                class="text-xs text-dark/60 hover:text-dark"
+                @click="removeFoto"
+              >
+                Descartar
+              </button>
             </div>
-            <p class="text-xs text-dark/40 mt-1">JPG, PNG o WebP · Máx 5 MB</p>
+            <p v-if="errors.foto" class="text-xs text-red-600 mt-1">{{ errors.foto }}</p>
+            <p v-else class="text-xs text-dark/40 mt-1">JPG, PNG o WebP · Máx {{ MAX_FOTO_MB }} MB</p>
           </div>
 
           <div>
-            <label class="block text-sm font-semibold text-heading mb-1">Nombre del refugio</label>
+            <label class="block text-sm font-semibold text-heading mb-1">Nombre del refugio <span class="text-red-500">*</span></label>
             <input
               v-model="form.nombre"
               type="text"
               placeholder="Ej: Patita Feliz"
-              class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+              :class="['w-full rounded-md border bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow', errors.nombre ? 'border-red-400' : 'border-muted']"
+              @blur="markTouched('nombre')"
             />
+            <p v-if="errors.nombre" class="text-xs text-red-600 mt-1">{{ errors.nombre }}</p>
           </div>
 
           <div>
@@ -158,77 +234,89 @@ async function onSubmit() {
           </div>
 
           <div>
-            <label class="block text-sm font-semibold text-heading mb-1">Dirección</label>
+            <label class="block text-sm font-semibold text-heading mb-1">Dirección <span class="text-red-500">*</span></label>
             <input
               v-model="form.direccion"
               type="text"
               placeholder="Ej: Av. Alemania 123, Temuco"
-              class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+              :class="['w-full rounded-md border bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow', errors.direccion ? 'border-red-400' : 'border-muted']"
+              @blur="markTouched('direccion')"
             />
+            <p v-if="errors.direccion" class="text-xs text-red-600 mt-1">{{ errors.direccion }}</p>
           </div>
 
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-semibold text-heading mb-1">Región</label>
+              <label class="block text-sm font-semibold text-heading mb-1">Región <span class="text-red-500">*</span></label>
               <select
                 v-model="form.region"
-                class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none"
-                @change="form.comuna = ''"
+                :class="['w-full rounded-md border bg-white px-4 py-2.5 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none', errors.region ? 'border-red-400' : 'border-muted']"
+                @change="form.comuna = ''; markTouched('region'); markTouched('comuna')"
+                @blur="markTouched('region')"
               >
                 <option value="" disabled>Selecciona una región</option>
                 <option v-for="r in regiones" :key="r" :value="r">{{ r }}</option>
               </select>
+              <p v-if="errors.region" class="text-xs text-red-600 mt-1">{{ errors.region }}</p>
             </div>
             <div>
-              <label class="block text-sm font-semibold text-heading mb-1">Comuna</label>
+              <label class="block text-sm font-semibold text-heading mb-1">Comuna <span class="text-red-500">*</span></label>
               <select
                 v-model="form.comuna"
                 :disabled="!form.region"
-                class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none disabled:opacity-50"
+                :class="['w-full rounded-md border bg-white px-4 py-2.5 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none disabled:opacity-50', errors.comuna ? 'border-red-400' : 'border-muted']"
+                @blur="markTouched('comuna')"
               >
                 <option value="" disabled>Selecciona una comuna</option>
                 <option v-for="c in comunas" :key="c" :value="c">{{ c }}</option>
               </select>
+              <p v-if="errors.comuna" class="text-xs text-red-600 mt-1">{{ errors.comuna }}</p>
             </div>
           </div>
 
           <div>
-            <label class="block text-sm font-semibold text-heading mb-1">Capacidad de animales</label>
+            <label class="block text-sm font-semibold text-heading mb-1">Capacidad de animales <span class="text-red-500">*</span></label>
             <input
               v-model="form.capacidad"
               type="number"
               min="1"
               placeholder="Ej: 50"
-              class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+              :class="['w-full rounded-md border bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow', errors.capacidad ? 'border-red-400' : 'border-muted']"
+              @blur="markTouched('capacidad')"
             />
+            <p v-if="errors.capacidad" class="text-xs text-red-600 mt-1">{{ errors.capacidad }}</p>
           </div>
 
           <div class="grid sm:grid-cols-2 gap-4">
             <div class="flex flex-col gap-1.5">
-              <label class="text-xs font-semibold text-dark">Correo electrónico</label>
+              <label class="text-xs font-semibold text-dark">Correo electrónico <span class="text-red-500">*</span></label>
               <input
                 v-model="form.email"
                 type="email"
                 placeholder="Ej: refugio@correo.cl"
-                class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+                :class="['w-full rounded-md border bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow', errors.email ? 'border-red-400' : 'border-muted']"
+                @blur="markTouched('email')"
               />
+              <p v-if="errors.email" class="text-xs text-red-600 mt-1">{{ errors.email }}</p>
             </div>
             <div class="flex flex-col gap-1.5">
-              <label class="text-xs font-semibold text-dark">Número de contacto</label>
+              <label class="text-xs font-semibold text-dark">Número de contacto <span class="text-red-500">*</span></label>
               <input
                 v-model="form.numeroContacto"
                 type="tel"
                 placeholder="Ej: +56 9 1234 5678"
-                class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+                :class="['w-full rounded-md border bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow', errors.numeroContacto ? 'border-red-400' : 'border-muted']"
+                @blur="markTouched('numeroContacto')"
               />
+              <p v-if="errors.numeroContacto" class="text-xs text-red-600 mt-1">{{ errors.numeroContacto }}</p>
             </div>
           </div>
 
           <div class="flex items-center gap-3 pt-2">
             <button
               type="submit"
-              :disabled="submitting"
-              class="bg-olive text-white font-medium text-sm rounded-md px-6 py-2.5 hover:opacity-90 transition-opacity disabled:opacity-50"
+              :disabled="submitting || !isValid"
+              class="bg-olive text-white font-medium text-sm rounded-md px-6 py-2.5 hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <AppSpinner v-if="submitting" size="sm" class="mr-2" />
               {{ submitting ? 'Enviando...' : 'Enviar solicitud' }}
