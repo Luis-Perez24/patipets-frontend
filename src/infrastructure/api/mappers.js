@@ -325,11 +325,11 @@ export function mapDashboardStatsFromBackend(raw) {
     }
   }
   return {
-    availableAnimals: raw.animalesDisponibles ?? 0,
-    totalAdoptions: raw.solicitudesAprobadas ?? raw.totalAdoptions ?? 0,
+    availableAnimals: raw.animalesDisponibles ?? raw.animales_disponibles ?? 0,
+    totalAdoptions: raw.solicitudesAprobadas ?? raw.adopciones_concretadas ?? raw.totalAdoptions ?? 0,
     pendingRequests: raw.refugiosPendientes ?? raw.pendingRequests ?? 0,
-    approvedShelters: raw.refugiosAprobados ?? raw.approvedShelters ?? 0,
-    totalUsers: raw.usuariosTotales ?? raw.totalUsers ?? 0,
+    approvedShelters: raw.refugiosAprobados ?? raw.refugios_registrados ?? raw.approvedShelters ?? 0,
+    totalUsers: raw.usuariosTotales ?? raw.voluntarios_activos ?? raw.totalUsers ?? 0,
   }
 }
 

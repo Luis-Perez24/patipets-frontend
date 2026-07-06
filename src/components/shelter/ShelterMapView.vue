@@ -18,7 +18,6 @@ const dragging = ref(false)
 const dragStart = ref({ x: 0, y: 0 })
 const panStart = ref({ x: 0, y: 0 })
 const active = ref(null)
-const activeScreenPos = ref({ x: 0, y: 0 })
 
 const PADDING = 6
 
@@ -188,18 +187,20 @@ function resetView() {
   active.value = null
 }
 
-function openMarker(group, evt) {
-  active.value = group
-  const rect = containerRef.value?.getBoundingClientRect()
-  activeScreenPos.value = {
-    x: evt.clientX - (rect?.left ?? 0),
-    y: evt.clientY - (rect?.top ?? 0),
-  }
+function openMarker(group) {
+  active.value = active.value === group ? null : group
 }
 
 function closePopup() {
   active.value = null
 }
+
+const regionLabel = computed(() => {
+  if (!active.value) return ''
+  const names = new Set(active.value.items.map((s) => s.comuna || s.region).filter(Boolean))
+  if (names.size === 1) return [...names][0]
+  return 'esta zona'
+})
 
 function goToShelter(id) {
   router.push(`/refugio/${id}`)
@@ -211,10 +212,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="w-full">
+  <div class="w-full flex flex-col lg:flex-row gap-4">
     <div
       ref="containerRef"
-      class="relative w-full h-[520px] rounded-xl border border-muted overflow-hidden bg-gradient-to-b from-cream to-muted/40 select-none"
+      class="relative flex-1 min-w-0 h-[420px] lg:h-[520px] rounded-xl border border-muted overflow-hidden bg-gradient-to-b from-cream to-muted/40 select-none"
     >
       <svg
         ref="svgRef"
@@ -258,14 +259,25 @@ onMounted(() => {
             />
           </circle>
           <circle
+            v-if="active === group"
+            :cx="group.x"
+            :cy="group.y"
+            :r="2.1 / Math.sqrt(zoom)"
+            fill="none"
+            stroke="#c8622f"
+            :stroke-width="0.2 / Math.sqrt(zoom)"
+            stroke-opacity="0.6"
+            class="pointer-events-none"
+          />
+          <circle
             :cx="group.x"
             :cy="group.y"
             :r="1.1 / Math.sqrt(zoom)"
-            fill="#c8622f"
+            :fill="active === group ? '#a84e22' : '#c8622f'"
             stroke="white"
-            :stroke-width="0.25 / Math.sqrt(zoom)"
+            :stroke-width="(active === group ? 0.35 : 0.25) / Math.sqrt(zoom)"
             class="cursor-pointer"
-            @click="openMarker(group, $event)"
+            @click="openMarker(group)"
           />
           <text
             v-if="group.items.length > 1"
@@ -304,71 +316,75 @@ onMounted(() => {
         </button>
       </div>
 
-      <div
-        v-if="active"
-        class="absolute z-10 font-jakarta"
-        :style="{
-          left: `${Math.min(activeScreenPos.x + 12, (containerRef?.clientWidth ?? 999) - 260)}px`,
-          top: `${Math.max(activeScreenPos.y - 12, 8)}px`,
-        }"
-      >
-        <div class="bg-white rounded-xl shadow-lg border border-muted p-3" style="min-width: 220px; max-width: 260px;">
+      <p v-if="shelters.length === 0" class="absolute inset-0 flex items-center justify-center text-sm text-dark/60 text-center px-6">
+        No hay refugios aprobados para mostrar en el mapa.
+      </p>
+      <p v-else-if="validShelters.length === 0" class="absolute inset-0 flex items-center justify-center text-sm text-dark/60 text-center px-6">
+        Los refugios aún no tienen ubicación georreferenciada.
+      </p>
+    </div>
+
+    <aside
+      class="w-full lg:w-80 shrink-0 h-[420px] lg:h-[520px] rounded-xl border border-muted bg-white overflow-hidden flex flex-col font-jakarta"
+    >
+      <template v-if="!active">
+        <div class="flex-1 flex flex-col items-center justify-center text-center px-6 gap-2">
+          <span class="text-3xl">🗺️</span>
+          <p class="text-sm text-dark/60">
+            Selecciona un punto en el mapa para ver los refugios de esa zona.
+          </p>
+        </div>
+      </template>
+
+      <template v-else>
+        <div class="flex items-center justify-between px-4 py-3 border-b border-muted shrink-0">
+          <div class="min-w-0">
+            <h3 class="font-bold text-heading text-sm truncate">
+              {{ active.items.length > 1 ? `${active.items.length} refugios` : '1 refugio' }}
+            </h3>
+            <p class="text-xs text-dark/50 truncate">{{ regionLabel }}</p>
+          </div>
           <button
-            class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-heading text-white text-xs flex items-center justify-center shadow"
+            class="w-7 h-7 shrink-0 rounded-full bg-cream text-heading text-xs flex items-center justify-center hover:bg-muted/60 transition-colors"
+            title="Cerrar"
             @click="closePopup"
           >
             ✕
           </button>
+        </div>
 
-          <template v-if="active.items.length === 1">
-            <div class="flex items-center gap-2">
+        <ul class="flex-1 overflow-y-auto divide-y divide-muted/40">
+          <li v-for="s in active.items" :key="s.id" class="p-4">
+            <div class="flex items-center gap-2.5">
               <div
-                v-if="!active.items[0].photo"
-                class="w-9 h-9 rounded-full bg-olive/20 text-olive font-bold flex items-center justify-center text-sm shrink-0"
+                v-if="!s.photo"
+                class="w-10 h-10 rounded-full bg-olive/20 text-olive font-bold flex items-center justify-center text-sm shrink-0"
               >
-                {{ active.items[0].name?.[0]?.toUpperCase() }}
+                {{ s.name?.[0]?.toUpperCase() }}
               </div>
               <img
                 v-else
-                :src="active.items[0].photo"
-                class="w-9 h-9 rounded-full object-cover shrink-0"
+                :src="s.photo"
+                class="w-10 h-10 rounded-full object-cover shrink-0"
                 alt=""
               />
               <div class="min-w-0">
-                <h3 class="font-bold text-heading text-sm truncate">{{ active.items[0].name }}</h3>
-                <p class="text-xs text-dark/60 truncate">{{ active.items[0].comuna || active.items[0].region }}</p>
+                <h4 class="font-bold text-heading text-sm truncate">{{ s.name }}</h4>
+                <p class="text-xs text-dark/50 truncate">{{ s.comuna || s.region }}</p>
               </div>
             </div>
+            <p class="text-xs text-dark/70 mt-2 line-clamp-2">
+              {{ s.description || 'Este refugio aún no agregó una descripción.' }}
+            </p>
             <button
               class="mt-3 w-full bg-olive text-white text-xs font-semibold py-2 rounded-md hover:opacity-90 transition-opacity"
-              @click="goToShelter(active.items[0].id)"
+              @click="goToShelter(s.id)"
             >
               Ver refugio
             </button>
-          </template>
-
-          <template v-else>
-            <h3 class="font-bold text-heading text-sm mb-2">{{ active.items.length }} refugios acá</h3>
-            <ul class="flex flex-col gap-1 max-h-40 overflow-y-auto">
-              <li v-for="s in active.items" :key="s.id">
-                <button
-                  class="w-full text-left text-xs text-dark hover:text-olive px-2 py-1.5 rounded-md hover:bg-cream transition-colors truncate"
-                  @click="goToShelter(s.id)"
-                >
-                  {{ s.name }}
-                </button>
-              </li>
-            </ul>
-          </template>
-        </div>
-      </div>
-    </div>
-
-    <p v-if="shelters.length === 0" class="text-sm text-dark/60 text-center mt-4">
-      No hay refugios aprobados para mostrar en el mapa.
-    </p>
-    <p v-else-if="validShelters.length === 0" class="text-sm text-dark/60 text-center mt-4">
-      Los refugios aún no tienen ubicación georreferenciada.
-    </p>
+          </li>
+        </ul>
+      </template>
+    </aside>
   </div>
 </template>
