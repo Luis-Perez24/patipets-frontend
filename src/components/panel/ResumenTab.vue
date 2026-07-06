@@ -33,7 +33,7 @@ const recentActivity = computed(() => {
       color: 'bg-amber-50 text-amber-700',
     })),
   ]
-  return items.sort((a, b) => b.id - a.id).slice(0, 5)
+  return items.sort((a, b) => parseInt(b.id.slice(1)) - parseInt(a.id.slice(1))).slice(0, 5)
 })
 </script>
 

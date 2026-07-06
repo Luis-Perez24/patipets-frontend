@@ -1,7 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { GetShelterByIdUseCase } from '@/application/use-cases/shelter/GetShelterByIdUseCase'
 import { GetAnimalsByShelterUseCase } from '@/application/use-cases/shelter/GetAnimalsByShelterUseCase'
 import { GetAdoptionsByShelterUseCase } from '@/application/use-cases/adoption/GetAdoptionsByShelterUseCase'
 import { GetVolunteerOpportunitiesByShelterUseCase } from '@/application/use-cases/volunteer/GetVolunteerOpportunitiesByShelterUseCase'
@@ -18,7 +17,6 @@ import ApadrinamientosTab from '@/components/panel/ApadrinamientosTab.vue'
 const route = useRoute()
 const router = useRouter()
 const { shelter: shelterRepo, animal: animalRepo, adoption: adoptionRepo, volunteer: volunteerRepo } = useRepositories()
-const getShelterById = new GetShelterByIdUseCase(shelterRepo)
 const getAnimalsByShelter = new GetAnimalsByShelterUseCase(animalRepo)
 const getAdoptionsByShelter = new GetAdoptionsByShelterUseCase(adoptionRepo)
 const getOpportunitiesByShelter = new GetVolunteerOpportunitiesByShelterUseCase(volunteerRepo)
@@ -46,7 +44,7 @@ async function loadData() {
   error.value = ''
   try {
     const shelterId = route.params.shelterId
-    shelter.value = await getShelterById.execute(shelterId)
+    shelter.value = await shelterRepo.getByIdForOwner(shelterId)
     animals.value = await getAnimalsByShelter.execute(shelterId)
     applications.value = await getAdoptionsByShelter.execute(shelterId)
     opportunities.value = await getOpportunitiesByShelter.execute(shelterId)

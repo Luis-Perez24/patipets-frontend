@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { CreateAnimalUseCase } from '@/application/use-cases/shelter/CreateAnimalUseCase'
 import { UpdateAnimalUseCase } from '@/application/use-cases/shelter/UpdateAnimalUseCase'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
@@ -49,9 +49,23 @@ watch(() => props.show, (v) => {
   }
 })
 
+let objectUrls = []
+
+function revokeObjectUrls() {
+  objectUrls.forEach(u => URL.revokeObjectURL(u))
+  objectUrls = []
+}
+
 const photoPreviews = computed(() => (local.value.photos || []).map(
-  p => typeof p === 'string' ? p : URL.createObjectURL(p)
+  p => {
+    if (typeof p === 'string') return p
+    const url = URL.createObjectURL(p)
+    objectUrls.push(url)
+    return url
+  }
 ))
+
+onBeforeUnmount(revokeObjectUrls)
 
 function handleImageUploaded(file) {
   error.value = ''
@@ -75,7 +89,11 @@ async function handleSubmit() {
   try {
     const data = {
       ...local.value,
-      age: Number(local.value.age) || 0,
+      age: (() => {
+        const n = Number(local.value.age)
+        if (local.value.age !== '' && (isNaN(n) || n < 0)) throw new Error('La edad debe ser un número válido mayor o igual a 0')
+        return n || 0
+      })(),
       shelterName: props.shelterName,
       shelterId: props.shelterId,
       location: props.location,

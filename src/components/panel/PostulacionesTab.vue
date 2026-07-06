@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { UpdateAdoptionStatusUseCase } from '@/application/use-cases/adoption/UpdateAdoptionStatusUseCase'
 import { getAdoptionStatusClass } from '@/utils/statusStyles'
 import { useRepositories } from '@/composables/useRepositories'
@@ -12,6 +12,8 @@ const emit = defineEmits(['refresh'])
 const { adoption: repo } = useRepositories()
 const updateStatusUseCase = new UpdateAdoptionStatusUseCase(repo)
 const error = ref('')
+
+onMounted(() => { error.value = '' })
 
 async function handleApprove(app) {
   error.value = ''

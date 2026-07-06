@@ -23,6 +23,11 @@ export class ShelterRepository extends IShelterRepository {
     return new Shelter(mapShelterFromBackend(data))
   }
 
+  async getByIdForOwner(id) {
+    const data = await httpClient.get(`/refugios/${id}`)
+    return new Shelter(mapShelterFromBackend(data))
+  }
+
   async getHistorial(id) {
     const data = await httpClient.get(`/public/refugios/${id}/historial`)
     return new ShelterHistorial(mapShelterHistorialFromBackend(data))

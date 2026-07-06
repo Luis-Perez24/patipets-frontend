@@ -7,6 +7,10 @@ export class IShelterRepository {
     throw new Error('IShelterRepository: getById() not implemented')
   }
 
+  async getByIdForOwner(_id) {
+    throw new Error('IShelterRepository: getByIdForOwner() not implemented')
+  }
+
   async getHistorial(_id) {
     throw new Error('IShelterRepository: getHistorial() not implemented')
   }

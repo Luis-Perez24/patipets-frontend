@@ -1,6 +1,9 @@
 <script setup>
 import { ref, computed } from 'vue'
 import FormularioConvocatoria from '@/components/panel/FormularioConvocatoria.vue'
+import ConfirmModal from '@/components/ui/ConfirmModal.vue'
+import { DeleteAlertUseCase } from '@/application/use-cases/alert/DeleteAlertUseCase'
+import { useRepositories } from '@/composables/useRepositories'
 
 const props = defineProps({
   opportunities: { type: Array, required: true },
@@ -10,13 +13,47 @@ const props = defineProps({
 })
 const emit = defineEmits(['refresh'])
 
+const { alert: repo } = useRepositories()
+const deleteUseCase = new DeleteAlertUseCase(repo)
+
 const showForm = ref(false)
 const filterStatus = ref('')
+const showConfirm = ref(false)
+const targetId = ref(null)
+const processing = ref(false)
+const error = ref('')
 
 const filteredOpportunities = computed(() => {
   if (!filterStatus.value) return props.opportunities
   return props.opportunities.filter(o => o.status === filterStatus.value)
 })
+
+function confirmDelete(id) {
+  targetId.value = id
+  showConfirm.value = true
+}
+
+function closeConfirm() {
+  showConfirm.value = false
+  targetId.value = null
+  error.value = ''
+}
+
+async function handleDelete() {
+  if (!targetId.value) return
+  processing.value = true
+  error.value = ''
+  try {
+    await deleteUseCase.execute(targetId.value)
+    showConfirm.value = false
+    targetId.value = null
+    emit('refresh')
+  } catch (e) {
+    error.value = e.message || 'Error al eliminar la convocatoria.'
+  } finally {
+    processing.value = false
+  }
+}
 
 const HELP_ICONS = {
   paseos: 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6',
@@ -91,6 +128,13 @@ const HELP_LABELS = {
         >
           {{ opp.statusLabel }}
         </span>
+
+        <button
+          class="shrink-0 bg-red-50 text-red-700 text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-red-100 transition-colors"
+          @click="confirmDelete(opp.id)"
+        >
+          Eliminar
+        </button>
       </div>
     </div>
 
@@ -102,5 +146,18 @@ const HELP_LABELS = {
       @close="showForm = false"
       @saved="showForm = false; emit('refresh')"
     />
+
+    <ConfirmModal
+      :show="showConfirm"
+      title="Eliminar convocatoria"
+      message="¿Eliminar esta convocatoria permanentemente? Los voluntarios inscritos también serán removidos."
+      confirm-text="Eliminar"
+      :danger="true"
+      :loading="processing"
+      @confirm="handleDelete"
+      @cancel="closeConfirm"
+    />
+
+    <p v-if="error && !showConfirm" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">{{ error }}</p>
   </div>
 </template>

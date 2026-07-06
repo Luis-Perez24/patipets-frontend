@@ -2,7 +2,6 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
-import { GetShelterByIdUseCase } from '@/application/use-cases/shelter/GetShelterByIdUseCase'
 import { UpdateShelterUseCase } from '@/application/use-cases/shelter/UpdateShelterUseCase'
 import { useRepositories } from '@/composables/useRepositories'
 import { getRegiones, getComunasByRegion } from '@/utils/comunas'
@@ -10,7 +9,6 @@ import { getRegiones, getComunasByRegion } from '@/utils/comunas'
 const route = useRoute()
 const router = useRouter()
 const { shelter: repo } = useRepositories()
-const getUseCase = new GetShelterByIdUseCase(repo)
 const updateUseCase = new UpdateShelterUseCase(repo)
 
 const shelterId = computed(() => route.params.shelterId)
@@ -38,7 +36,7 @@ const comunas = computed(() => getComunasByRegion(region.value))
 
 onMounted(async () => {
   try {
-    const refugio = await getUseCase.execute(shelterId.value)
+    const refugio = await repo.getByIdForOwner(shelterId.value)
     if (!refugio) {
       error.value = 'No se pudo cargar la información del refugio.'
       return
