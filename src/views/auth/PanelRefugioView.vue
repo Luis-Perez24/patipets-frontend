@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { GetAnimalsByShelterUseCase } from '@/application/use-cases/shelter/GetAnimalsByShelterUseCase'
 import { GetAdoptionsByShelterUseCase } from '@/application/use-cases/adoption/GetAdoptionsByShelterUseCase'
 import { GetVolunteerOpportunitiesByShelterUseCase } from '@/application/use-cases/volunteer/GetVolunteerOpportunitiesByShelterUseCase'
+import { GetAlertsByShelterUseCase } from '@/application/use-cases/alert/GetAlertsByShelterUseCase'
 import { useRepositories } from '@/composables/useRepositories'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import ResumenTab from '@/components/panel/ResumenTab.vue'
@@ -16,15 +17,17 @@ import ApadrinamientosTab from '@/components/panel/ApadrinamientosTab.vue'
 
 const route = useRoute()
 const router = useRouter()
-const { shelter: shelterRepo, animal: animalRepo, adoption: adoptionRepo, volunteer: volunteerRepo } = useRepositories()
+const { shelter: shelterRepo, animal: animalRepo, adoption: adoptionRepo, volunteer: volunteerRepo, alert: alertRepo } = useRepositories()
 const getAnimalsByShelter = new GetAnimalsByShelterUseCase(animalRepo)
 const getAdoptionsByShelter = new GetAdoptionsByShelterUseCase(adoptionRepo)
 const getOpportunitiesByShelter = new GetVolunteerOpportunitiesByShelterUseCase(volunteerRepo)
+const getAlertsByShelter = new GetAlertsByShelterUseCase(alertRepo)
 
 const shelter = ref(null)
 const animals = ref([])
 const applications = ref([])
 const opportunities = ref([])
+const alerts = ref([])
 const activeTab = ref('resumen')
 const loading = ref(true)
 const error = ref('')
@@ -44,10 +47,18 @@ async function loadData() {
   error.value = ''
   try {
     const shelterId = route.params.shelterId
-    shelter.value = await shelterRepo.getByIdForOwner(shelterId)
-    animals.value = await getAnimalsByShelter.execute(shelterId)
-    applications.value = await getAdoptionsByShelter.execute(shelterId)
-    opportunities.value = await getOpportunitiesByShelter.execute(shelterId)
+    const [shelterData, animalsData, applicationsData, opportunitiesData, alertsData] = await Promise.all([
+      shelterRepo.getByIdForOwner(shelterId),
+      getAnimalsByShelter.execute(shelterId),
+      getAdoptionsByShelter.execute(shelterId),
+      getOpportunitiesByShelter.execute(shelterId),
+      getAlertsByShelter.execute(shelterId),
+    ])
+    shelter.value = shelterData
+    animals.value = animalsData
+    applications.value = applicationsData
+    opportunities.value = opportunitiesData
+    alerts.value = alertsData
   } catch (e) {
     error.value = e.message || 'Error al cargar datos del refugio.'
   } finally {
@@ -85,6 +96,40 @@ function onTabClick(tabKey) {
       <div class="max-w-4xl mx-auto pt-24 px-4 text-center">
         <h1 class="text-2xl font-bold text-heading">Refugio no encontrado</h1>
         <p class="text-dark/60 mt-2">Verifica que la URL sea correcta.</p>
+      </div>
+    </template>
+
+    <template v-else-if="shelter.status === 'PENDIENTE'">
+      <div class="max-w-2xl mx-auto pt-24 px-4 text-center">
+        <div class="bg-white rounded-xl border border-muted p-8">
+          <div class="w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-7 h-7 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h1 class="text-2xl font-bold text-heading">Solicitud en revisión</h1>
+          <p class="text-dark/60 mt-2">Tu solicitud de registro está siendo revisada por un administrador. Te avisaremos cuando sea aprobada.</p>
+          <router-link to="/perfil" class="inline-block mt-6 text-sm font-semibold text-olive hover:underline">
+            Volver a mi perfil
+          </router-link>
+        </div>
+      </div>
+    </template>
+
+    <template v-else-if="shelter.status === 'RECHAZADO'">
+      <div class="max-w-2xl mx-auto pt-24 px-4 text-center">
+        <div class="bg-white rounded-xl border border-muted p-8">
+          <div class="w-14 h-14 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-7 h-7 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+            </svg>
+          </div>
+          <h1 class="text-2xl font-bold text-heading">Solicitud rechazada</h1>
+          <p class="text-dark/60 mt-2">Tu solicitud de registro fue rechazada. Para más información, contacta al equipo de PatiPets.</p>
+          <router-link to="/perfil" class="inline-block mt-6 text-sm font-semibold text-olive hover:underline">
+            Volver a mi perfil
+          </router-link>
+        </div>
       </div>
     </template>
 
@@ -176,6 +221,7 @@ function onTabClick(tabKey) {
         />
         <AlertasTab
           v-if="activeTab === 'alertas'"
+          :alerts="alerts"
           :shelter-id="shelter.id"
           :shelter-name="shelter.name"
           @refresh="loadData"

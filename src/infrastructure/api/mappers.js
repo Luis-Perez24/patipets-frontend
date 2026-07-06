@@ -132,6 +132,7 @@ export function mapShelterFromBackend(raw) {
     capacity: raw.capacidad ?? 0,
     animalCount: raw.cantidadAnimales ?? raw.animalCount ?? raw.capacidad ?? 0,
     foundedYear: raw.anioFundacion ?? raw.foundedYear ?? (raw.fecha_creacion ? new Date(raw.fecha_creacion).getFullYear().toString() : ''),
+    status: (raw.estado ?? 'PENDIENTE').toUpperCase(),
   }
 }
 

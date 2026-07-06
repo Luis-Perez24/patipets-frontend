@@ -3,6 +3,7 @@ export class Shelter {
     id, name, description = '', location = '', region = '',
     address = '', comuna = '', phone = '', email = '',
     photo = null, capacity = 0, animalCount = 0, foundedYear = '',
+    status = 'PENDIENTE',
   }) {
     this.id = id
     this.name = name
@@ -17,9 +18,14 @@ export class Shelter {
     this.capacity = capacity
     this.animalCount = animalCount
     this.foundedYear = foundedYear
+    this.status = status
   }
 
   get initial() {
     return this.name[0].toUpperCase()
+  }
+
+  get isApproved() {
+    return this.status === 'APROBADO'
   }
 }

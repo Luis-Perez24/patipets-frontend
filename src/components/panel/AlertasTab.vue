@@ -1,14 +1,13 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, watch } from 'vue'
 import { CreateAlertUseCase } from '@/application/use-cases/alert/CreateAlertUseCase'
-import { GetAlertsByShelterUseCase } from '@/application/use-cases/alert/GetAlertsByShelterUseCase'
 import { ResolveAlertUseCase } from '@/application/use-cases/alert/ResolveAlertUseCase'
 import { DeleteAlertUseCase } from '@/application/use-cases/alert/DeleteAlertUseCase'
 import { useRepositories } from '@/composables/useRepositories'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
-import AppSpinner from '@/components/ui/AppSpinner.vue'
 
 const props = defineProps({
+  alerts: { type: Array, required: true },
   shelterId: { type: String, required: true },
   shelterName: { type: String, default: '' },
 })
@@ -17,12 +16,9 @@ const emit = defineEmits(['refresh'])
 
 const { alert: repo } = useRepositories()
 const createUseCase = new CreateAlertUseCase(repo)
-const getByShelterUseCase = new GetAlertsByShelterUseCase(repo)
 const resolveUseCase = new ResolveAlertUseCase(repo)
 const deleteUseCase = new DeleteAlertUseCase(repo)
 
-const alerts = ref([])
-const loading = ref(true)
 const processing = ref(null)
 const error = ref('')
 const showDeleteConfirm = ref(false)
@@ -37,16 +33,14 @@ const form = ref({
   urgencyLevel: 'MEDIO',
 })
 
-async function loadAlerts() {
-  loading.value = true
-  error.value = ''
-  try {
-    alerts.value = await getByShelterUseCase.execute(props.shelterId)
-  } catch (e) {
-    error.value = e.message || 'Error al cargar alertas.'
-  } finally {
-    loading.value = false
-  }
+function resetForm() {
+  form.value = { title: '', description: '', urgencyLevel: 'MEDIO' }
+  formError.value = ''
+}
+
+function toggleForm() {
+  showForm.value = !showForm.value
+  if (showForm.value) resetForm()
 }
 
 async function handleSubmit() {
@@ -62,9 +56,8 @@ async function handleSubmit() {
       shelterId: props.shelterId,
       shelterName: props.shelterName,
     })
-    form.value = { title: '', description: '', urgencyLevel: 'MEDIO' }
+    resetForm()
     showForm.value = false
-    await loadAlerts()
     emit('refresh')
   } catch (e) {
     formError.value = e.message
@@ -79,7 +72,6 @@ async function handleResolve(alert) {
   error.value = ''
   try {
     await resolveUseCase.execute(alert.id)
-    await loadAlerts()
     emit('refresh')
   } catch (e) {
     error.value = e.message || 'Error al resolver alerta.'
@@ -101,7 +93,6 @@ async function handleDelete() {
   try {
     await deleteUseCase.execute(alertToDelete.value.id)
     alertToDelete.value = null
-    await loadAlerts()
     emit('refresh')
   } catch (e) {
     error.value = e.message || 'Error al eliminar alerta.'
@@ -115,8 +106,6 @@ const URGENCY_STYLES = {
   MEDIO: 'bg-amber-100 text-amber-700',
   URGENTE: 'bg-red-100 text-red-700',
 }
-
-onMounted(loadAlerts)
 </script>
 
 <template>
@@ -125,7 +114,7 @@ onMounted(loadAlerts)
       <h2 class="text-xl font-bold text-heading">Alertas del Refugio</h2>
       <button
         class="bg-olive text-white text-sm font-semibold px-4 py-2 rounded-md hover:opacity-90 transition-opacity"
-        @click="showForm = !showForm"
+        @click="toggleForm"
       >
         {{ showForm ? 'Cancelar' : 'Nueva Alerta' }}
       </button>
@@ -174,16 +163,11 @@ onMounted(loadAlerts)
         :disabled="submitting"
         class="bg-olive text-white text-sm font-semibold px-4 py-2 rounded-md hover:opacity-90 transition-opacity disabled:opacity-50 self-start"
       >
-        <span v-if="submitting" class="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-1.5 align-middle" />
-        Publicar Alerta
+        {{ submitting ? 'Publicando...' : 'Publicar Alerta' }}
       </button>
     </form>
 
-    <div v-if="loading" class="flex items-center justify-center py-12">
-      <AppSpinner size="lg" />
-    </div>
-
-    <div v-else-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">
+    <div v-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">
       {{ error }}
     </div>
 
@@ -219,13 +203,13 @@ onMounted(loadAlerts)
             >
               {{ processing === alert.id ? 'Resolviendo...' : 'Resolver' }}
             </button>
-                <button
-                  :disabled="processing === alert.id"
-                  class="bg-red-100 text-red-700 text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-red-200 transition-colors disabled:opacity-50"
-                  @click="confirmDelete(alert)"
-                >
-                  Eliminar
-                </button>
+            <button
+              :disabled="processing === alert.id"
+              class="bg-red-100 text-red-700 text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-red-200 transition-colors disabled:opacity-50"
+              @click="confirmDelete(alert)"
+            >
+              Eliminar
+            </button>
           </div>
         </div>
       </div>

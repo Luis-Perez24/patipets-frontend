@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -29,8 +29,21 @@ const error = ref('')
 const submitting = ref(false)
 const fotoPreview = ref(null)
 const fotoFile = ref(null)
+const hasPendingRequest = ref(false)
+const checkingStatus = ref(true)
 
 const comunas = computed(() => getComunasByRegion(form.value.region))
+
+onMounted(async () => {
+  try {
+    const requests = await repo.getMyRequests()
+    hasPendingRequest.value = Array.isArray(requests) && requests.some(r => r.status === 'pendiente' || r.estado === 'pendiente' || r.estado === 'PENDIENTE')
+  } catch (e) {
+    hasPendingRequest.value = false
+  } finally {
+    checkingStatus.value = false
+  }
+})
 
 function onFotoSelected(e) {
   const file = e.target.files?.[0]
@@ -44,6 +57,7 @@ function onFotoSelected(e) {
 }
 
 async function onSubmit() {
+  if (hasPendingRequest.value) return
   error.value = ''
   submitting.value = true
   try {
@@ -96,7 +110,15 @@ async function onSubmit() {
           {{ error }}
         </div>
 
-        <form @submit.prevent="onSubmit" class="space-y-5">
+        <div v-if="hasPendingRequest" class="bg-amber-50 text-amber-800 text-sm rounded-md p-4 mb-6 border border-amber-200">
+          <p class="font-semibold">Ya tienes una solicitud de refugio en revisión.</p>
+          <p class="mt-1 text-amber-700">No puedes enviar una nueva solicitud hasta que la anterior sea aprobada o rechazada. Revisa el estado en tu perfil.</p>
+          <router-link to="/perfil" class="inline-block mt-3 text-sm font-semibold text-amber-900 hover:underline">
+            Ir a mi perfil
+          </router-link>
+        </div>
+
+        <form v-else-if="!checkingStatus" @submit.prevent="onSubmit" class="space-y-5">
           <div>
             <label class="block text-sm font-semibold text-heading mb-1">Foto del refugio</label>
             <div class="flex items-center gap-4">

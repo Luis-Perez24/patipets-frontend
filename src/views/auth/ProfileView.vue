@@ -57,8 +57,8 @@ async function onActivate(roleKey) {
   activationError.value = ''
   try {
     await auth.activarRol(roleKey)
-    if (profile.value) {
-      profile.value.roles = [roleKey]
+    if (profile.value && auth.user?.roles) {
+      profile.value.roles = [...auth.user.roles]
     }
   } catch (e) {
     activationError.value = e.message || 'Error al activar rol.'
