@@ -25,9 +25,9 @@ const message = ref('')
 
 const HELP_TYPES = [
   { key: 'paseos', label: 'Paseos', desc: 'Sacar a pasear a los animales' },
-  { key: 'limpieza', label: 'Limpieza', desc: 'Ayudar con la limpieza y mantención' },
-  { key: 'transporte', label: 'Transporte', desc: 'Trasladar animales o insumos' },
-  { key: 'atencion', label: 'Atención', desc: 'Apoyar en jornadas y eventos' },
+  { key: 'limpiezas', label: 'Limpieza', desc: 'Ayudar con la limpieza y mantención' },
+  { key: 'transportes', label: 'Transporte', desc: 'Trasladar animales o insumos' },
+  { key: 'atenciones', label: 'Atención', desc: 'Apoyar en jornadas y eventos' },
   { key: 'otros', label: 'Otros', desc: 'Otro tipo de ayuda' },
 ]
 
