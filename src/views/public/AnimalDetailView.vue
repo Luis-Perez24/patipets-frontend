@@ -71,6 +71,8 @@ async function loadAnimal() {
         animal.value.shelterName = shelter.name
         animal.value.location = shelter.location
         animal.value.shelterAddress = shelter.address
+        animal.value.shelterRegion = shelter.region
+        animal.value.shelterComuna = shelter.comuna
         animal.value.shelterPhone = shelter.phone
         animal.value.shelterEmail = shelter.email
       } catch {
