@@ -202,7 +202,7 @@ onMounted(load)
     <div class="flex items-center justify-between flex-wrap gap-3">
       <div>
         <h2 class="text-xl font-bold text-heading">Inscripciones a convocatorias</h2>
-        <p class="text-sm text-dark/50 mt-0.5">Voluntarios inscritos en las alertas de tu refugio</p>
+        <p class="text-sm text-dark/50 mt-0.5">Voluntarios inscritos en las convocatorias de tu refugio</p>
       </div>
       <div class="flex gap-2">
         <button
