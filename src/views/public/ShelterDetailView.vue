@@ -3,6 +3,7 @@ import { ref, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { GetShelterByIdUseCase } from '@/application/use-cases/shelter/GetShelterByIdUseCase'
 import { GetAnimalsByShelterUseCase } from '@/application/use-cases/shelter/GetAnimalsByShelterUseCase'
+import { GetAlertsByShelterUseCase } from '@/application/use-cases/alert/GetAlertsByShelterUseCase'
 import { useRepositories } from '@/composables/useRepositories'
 import { STATUS_LABELS } from '@/utils/statusStyles'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
@@ -10,12 +11,14 @@ import { getAnimalImage } from '@/utils/images'
 
 const route = useRoute()
 const router = useRouter()
-const { shelter: shelterRepo, animal: animalRepo } = useRepositories()
+const { shelter: shelterRepo, animal: animalRepo, alert: alertRepo } = useRepositories()
 const getShelterById = new GetShelterByIdUseCase(shelterRepo)
 const getAnimalsByShelter = new GetAnimalsByShelterUseCase(animalRepo)
+const getAlertsByShelter = new GetAlertsByShelterUseCase(alertRepo)
 
 const shelter = ref(null)
 const animals = ref([])
+const alerts = ref([])
 const loading = ref(true)
 const error = ref('')
 
@@ -26,12 +29,18 @@ async function loadData() {
     shelter.value = await getShelterById.execute(route.params.id)
     if (shelter.value) {
       animals.value = await getAnimalsByShelter.execute(route.params.id)
+      alerts.value = await getAlertsByShelter.execute(route.params.id)
     }
   } catch (e) {
     error.value = e.message || 'Error al cargar datos del refugio.'
   } finally {
     loading.value = false
   }
+}
+
+function urgencyClass(level) {
+  const map = { BAJO: 'bg-blue-100 text-blue-700', MEDIO: 'bg-amber-100 text-amber-700', URGENTE: 'bg-red-100 text-red-700' }
+  return map[level] || 'bg-gray-100 text-gray-700'
 }
 
 onMounted(loadData)
@@ -110,6 +119,35 @@ watch(() => route.params.id, loadData)
       </div>
 
       <div class="max-w-6xl mx-auto px-4 md:px-8 py-8">
+        <div v-if="alerts.length > 0" class="mb-10">
+          <h2 class="text-2xl font-bold text-heading mb-6">Alertas del refugio</h2>
+          <div class="flex flex-col gap-3">
+            <div
+              v-for="alert in alerts"
+              :key="'al-' + alert.id"
+              class="bg-white rounded-xl border border-muted border-l-4 p-5"
+              :class="{
+                'border-l-red-400': alert.urgencyLevel === 'URGENTE',
+                'border-l-amber-400': alert.urgencyLevel === 'MEDIO',
+                'border-l-blue-400': alert.urgencyLevel === 'BAJO',
+              }"
+            >
+              <div class="flex items-start justify-between gap-4">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="font-bold text-heading">{{ alert.title }}</h3>
+                    <span :class="urgencyClass(alert.urgencyLevel)" class="text-xs font-semibold px-2 py-0.5 rounded-full">
+                      {{ alert.urgencyLabel }}
+                    </span>
+                  </div>
+                  <p v-if="alert.description" class="text-sm text-dark/70 mt-1.5">{{ alert.description }}</p>
+                  <p class="text-xs text-dark/40 mt-2">{{ alert.formattedDate }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <h2 class="text-2xl font-bold text-heading mb-6">
           Animales en {{ shelter.name }} ({{ animals.length }})
         </h2>
