@@ -1,19 +1,28 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
+import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import { getShelterRequestStatusClass } from '@/utils/statusStyles'
 import { GetMyShelterRequestsUseCase } from '@/application/use-cases/shelter/GetMyShelterRequestsUseCase'
+import { CancelShelterRequestUseCase } from '@/application/use-cases/shelter/CancelShelterRequestUseCase'
 import { useRepositories } from '@/composables/useRepositories'
 
 const { shelter: repo } = useRepositories()
 const useCase = new GetMyShelterRequestsUseCase(repo)
+const cancelUseCase = new CancelShelterRequestUseCase(repo)
 
 const requests = ref([])
 const loading = ref(true)
 const error = ref('')
 const selectedRequest = ref(null)
+const showCancel = ref(false)
+const cancelId = ref(null)
+const cancelMotivo = ref('')
+const processing = ref(false)
 
-onMounted(async () => {
+async function load() {
+  loading.value = true
+  error.value = ''
   try {
     requests.value = await useCase.execute()
   } catch (e) {
@@ -21,7 +30,9 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
-})
+}
+
+onMounted(load)
 
 const ITEMS_PER_PAGE = 8
 const showAll = ref(false)
@@ -36,11 +47,45 @@ function openDetail(req) {
 function closeDetail() {
   selectedRequest.value = null
 }
+
+function openCancel(id) {
+  cancelId.value = id
+  cancelMotivo.value = ''
+  showCancel.value = true
+}
+
+function closeCancel() {
+  showCancel.value = false
+  cancelId.value = null
+  cancelMotivo.value = ''
+  error.value = ''
+}
+
+async function handleCancel() {
+  if (!cancelId.value) return
+  processing.value = true
+  error.value = ''
+  try {
+    await cancelUseCase.execute(cancelId.value, cancelMotivo.value.trim() || null)
+    showCancel.value = false
+    cancelId.value = null
+    cancelMotivo.value = ''
+    closeDetail()
+    await load()
+  } catch (e) {
+    error.value = e.message || 'Error al cancelar la solicitud.'
+  } finally {
+    processing.value = false
+  }
+}
 </script>
 
 <template>
   <div>
-    <h3 class="text-xl font-bold text-heading mb-5">Mis Solicitudes de Refugio</h3>
+    <div class="flex items-center justify-between mb-5">
+      <h3 class="text-xl font-bold text-heading">Mis Solicitudes de Refugio</h3>
+      <button class="text-sm text-olive font-medium hover:underline" @click="load">Actualizar</button>
+    </div>
 
     <div v-if="loading" class="flex items-center justify-center py-8">
       <AppSpinner size="sm" />
@@ -68,7 +113,7 @@ function closeDetail() {
             :alt="req.nombre"
             class="w-full h-full object-cover"
           >
-          <span v-else class="text-olive font-bold text-sm">{{ req.nombre[0] }}</span>
+          <span v-else class="text-olive font-bold text-sm">{{ req.nombre?.[0]?.toUpperCase() || '?' }}</span>
         </div>
 
         <div class="flex-1 min-w-0">
@@ -96,7 +141,7 @@ function closeDetail() {
         class="text-sm font-semibold text-olive hover:opacity-80 transition-opacity"
         @click="showAll = true"
       >
-        Ver m&aacute;s ({{ requests.length - ITEMS_PER_PAGE }} restantes)
+        Ver más ({{ requests.length - ITEMS_PER_PAGE }} restantes)
       </button>
       <button
         v-else
@@ -131,7 +176,7 @@ function closeDetail() {
               :alt="selectedRequest.nombre"
               class="w-full h-full object-cover"
             >
-            <span v-else class="text-olive font-bold text-lg">{{ selectedRequest.nombre[0] }}</span>
+            <span v-else class="text-olive font-bold text-lg">{{ selectedRequest.nombre?.[0]?.toUpperCase() || '?' }}</span>
           </div>
           <div>
             <h3 class="text-lg font-bold text-heading">{{ selectedRequest.nombre }}</h3>
@@ -191,10 +236,41 @@ function closeDetail() {
           </div>
         </div>
 
-        <div class="mt-6 pt-4 border-t border-muted">
-          <p class="text-xs text-dark/40">Solicitud enviada el {{ selectedRequest.formattedDate }}</p>
+        <div class="mt-6 pt-4 border-t border-muted flex flex-wrap items-center gap-3">
+          <p class="text-xs text-dark/40 flex-1">Solicitud enviada el {{ selectedRequest.formattedDate }}</p>
+          <button
+            v-if="selectedRequest.status === 'pendiente' || (selectedRequest.status || '').toLowerCase() === 'pendiente'"
+            class="bg-red-50 text-red-700 text-sm font-semibold px-4 py-2 rounded-md hover:bg-red-100 transition-colors"
+            @click.stop="openCancel(selectedRequest.id)"
+          >
+            Cancelar solicitud
+          </button>
         </div>
       </div>
     </div>
+
+    <ConfirmModal
+      :show="showCancel"
+      title="Cancelar solicitud de refugio"
+      message="¿Cancelar tu solicitud de refugio? Esta acción no se puede deshacer y tendrás que crear una nueva si cambias de opinión."
+      confirm-text="Sí, cancelar"
+      cancel-text="Volver"
+      :danger="true"
+      :loading="processing"
+      :error="error"
+      @confirm="handleCancel"
+      @cancel="closeCancel"
+    >
+      <div>
+        <label class="text-xs font-semibold text-dark">Motivo (opcional)</label>
+        <textarea
+          v-model="cancelMotivo"
+          rows="3"
+          maxlength="500"
+          class="mt-1.5 w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow resize-none"
+          placeholder="Indica el motivo de la cancelación"
+        />
+      </div>
+    </ConfirmModal>
   </div>
 </template>

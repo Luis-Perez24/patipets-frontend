@@ -11,6 +11,7 @@ import { STATUS_LABELS } from '@/utils/statusStyles'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import { getAnimalImage } from '@/utils/images'
 import HistorialRefugio from '@/components/shelter/HistorialRefugio.vue'
+import ShelterMapMini from '@/components/shelter/ShelterMapMini.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -96,7 +97,14 @@ watch(() => route.params.id, loadData)
 
     <template v-else>
       <div class="bg-white border-b border-muted">
-        <div class="max-w-6xl mx-auto px-4 md:px-8 py-8">
+      <div class="max-w-6xl mx-auto px-4 md:px-8 py-8">
+        <ShelterMapMini
+          v-if="shelter.latitud != null && shelter.longitud != null"
+          :lat="shelter.latitud"
+          :lng="shelter.longitud"
+          :label="shelter.name"
+          class="mb-8"
+        />
           <button
             class="text-sm text-olive font-medium hover:underline mb-4 inline-flex items-center gap-1"
             @click="router.push('/refugios')"

@@ -19,6 +19,7 @@ const activeTab = ref('lista')
 const search = ref('')
 const filterRegion = ref('')
 const filterComuna = ref('')
+const filterHasAnimals = ref(false)
 const sortBy = ref('name_asc')
 
 const regiones = getRegiones()
@@ -40,6 +41,9 @@ const filteredShelters = computed(() => {
   if (filterComuna.value) {
     result = result.filter(s => s.comuna === filterComuna.value)
   }
+  if (filterHasAnimals.value) {
+    result = result.filter(s => (s.animalCount || 0) > 0)
+  }
   const sorted = [...result]
   if (sortBy.value === 'name_asc') {
     sorted.sort((a, b) => (a.name || '').localeCompare(b.name || ''))
@@ -47,6 +51,8 @@ const filteredShelters = computed(() => {
     sorted.sort((a, b) => (b.name || '').localeCompare(a.name || ''))
   } else if (sortBy.value === 'region_asc') {
     sorted.sort((a, b) => (a.region || '').localeCompare(b.region || ''))
+  } else if (sortBy.value === 'animals_desc') {
+    sorted.sort((a, b) => (b.animalCount || 0) - (a.animalCount || 0))
   }
   return sorted
 })
@@ -55,6 +61,7 @@ function clearFilters() {
   search.value = ''
   filterRegion.value = ''
   filterComuna.value = ''
+  filterHasAnimals.value = false
   sortBy.value = 'name_asc'
 }
 
@@ -113,6 +120,10 @@ onMounted(async () => {
           <option value="">Todas las comunas</option>
           <option v-for="c in comunas" :key="c" :value="c">{{ c }}</option>
         </select>
+        <label class="inline-flex items-center gap-2 text-sm text-heading px-3 py-2 border border-muted rounded-md bg-white cursor-pointer">
+          <input v-model="filterHasAnimals" type="checkbox" class="accent-olive">
+          Con animales
+        </label>
         <select
           v-model="sortBy"
           class="rounded-md border border-muted bg-white px-3 py-2 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none"
@@ -120,9 +131,10 @@ onMounted(async () => {
           <option value="name_asc">Nombre A-Z</option>
           <option value="name_desc">Nombre Z-A</option>
           <option value="region_asc">Por región</option>
+          <option value="animals_desc">Más animales primero</option>
         </select>
         <button
-          v-if="search || filterRegion || filterComuna"
+          v-if="search || filterRegion || filterComuna || filterHasAnimals"
           class="text-sm text-olive font-medium px-3 hover:underline"
           @click="clearFilters"
         >

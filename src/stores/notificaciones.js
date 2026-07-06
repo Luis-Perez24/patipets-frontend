@@ -3,12 +3,14 @@ import { defineStore } from 'pinia'
 import { GetNotificacionesUseCase } from '@/application/use-cases/notificacion/GetNotificacionesUseCase'
 import { GetUnreadNotificacionesCountUseCase } from '@/application/use-cases/notificacion/GetUnreadNotificacionesCountUseCase'
 import { MarkNotificacionAsReadUseCase } from '@/application/use-cases/notificacion/MarkNotificacionAsReadUseCase'
+import { MarkAllNotificacionesAsReadUseCase } from '@/application/use-cases/notificacion/MarkAllNotificacionesAsReadUseCase'
 import { useRepositories } from '@/composables/useRepositories'
 
 const { notificacion: notificacionRepo } = useRepositories()
 const getNotificacionesUseCase = new GetNotificacionesUseCase(notificacionRepo)
 const getUnreadCountUseCase = new GetUnreadNotificacionesCountUseCase(notificacionRepo)
 const markAsReadUseCase = new MarkNotificacionAsReadUseCase(notificacionRepo)
+const markAllAsReadUseCase = new MarkAllNotificacionesAsReadUseCase(notificacionRepo)
 
 export const useNotificacionesStore = defineStore('notificaciones', () => {
   const items = ref([])
@@ -43,5 +45,11 @@ export const useNotificacionesStore = defineStore('notificaciones', () => {
     if (unreadCount.value > 0) unreadCount.value -= 1
   }
 
-  return { items, unreadCount, loading, error, fetchNotificaciones, fetchUnreadCount, markAsRead }
+  async function markAllAsRead() {
+    await markAllAsReadUseCase.execute()
+    items.value = items.value.map(n => ({ ...n, leida: true }))
+    unreadCount.value = 0
+  }
+
+  return { items, unreadCount, loading, error, fetchNotificaciones, fetchUnreadCount, markAsRead, markAllAsRead }
 })

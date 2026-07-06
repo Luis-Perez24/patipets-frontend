@@ -185,6 +185,13 @@ const HELP_LABELS = {
         </span>
 
         <button
+          class="shrink-0 text-xs font-semibold text-olive hover:underline px-2"
+          @click="$router.push(`/panel-refugio/${shelterId}?tab=inscripciones&convocatoria=${opp.id}`)"
+        >
+          Ver inscritos
+        </button>
+
+        <button
           class="shrink-0 bg-red-50 text-red-700 text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-red-100 transition-colors"
           @click="confirmDelete(opp.id)"
         >

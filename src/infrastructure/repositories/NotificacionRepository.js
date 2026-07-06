@@ -19,4 +19,9 @@ export class NotificacionRepository extends INotificacionRepository {
     const result = await httpClient.put(`/notificaciones/${id}/leer`)
     return new Notificacion(mapNotificacionFromBackend(result))
   }
+
+  async markAllAsRead() {
+    await httpClient.put('/notificaciones/leer-todas')
+    return true
+  }
 }

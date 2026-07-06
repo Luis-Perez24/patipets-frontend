@@ -42,6 +42,14 @@ async function handleMarcarLeida(notificacion) {
   }
 }
 
+async function handleMarcarTodasLeidas() {
+  try {
+    await notificaciones.markAllAsRead()
+  } catch {
+    // ignorar
+  }
+}
+
 function handleClickNotificacion(n) {
   if (!n.leida) handleMarcarLeida(n)
   if (n.tipo === 'CAMBIO_ESTADO_SOLICITUD') {
@@ -51,6 +59,10 @@ function handleClickNotificacion(n) {
     router.push('/perfil?tab=shelter')
   } else if (n.tipo === 'ALERTA_URGENTE') {
     router.push('/voluntariado')
+  } else if (n.tipo === 'INSCRIPCION_VOLUNTARIADO_CANCELADA' || n.tipo === 'INSCRIPCION_VOLUNTARIADO_ACEPTADA' || n.tipo === 'INSCRIPCION_VOLUNTARIADO_RECHAZADA') {
+    router.push('/perfil?tab=volunteer')
+  } else if (n.tipo === 'APADRINAMIENTO_CANCELADO_POR_REFUGIO' || n.tipo === 'APADRINAMIENTO_CANCELADO_POR_PADRINO') {
+    router.push('/perfil?tab=sponsorship')
   }
   showNotif.value = false
 }
@@ -165,7 +177,18 @@ function closeMenu() {
               <div v-else-if="notificaciones.items.length === 0" class="p-4 text-center">
                 <p class="text-sm text-dark/60">No tienes notificaciones aún.</p>
               </div>
-              <ul v-else class="max-h-96 overflow-y-auto divide-y divide-muted">
+              <template v-else>
+                <div class="flex items-center justify-between px-3 py-2 border-b border-muted bg-cream/30">
+                  <span class="text-xs text-dark/60">{{ notificaciones.unreadCount }} sin leer</span>
+                  <button
+                    v-if="notificaciones.unreadCount > 0"
+                    class="text-xs text-olive font-semibold hover:underline"
+                    @click="handleMarcarTodasLeidas"
+                  >
+                    Marcar todas como leídas
+                  </button>
+                </div>
+                <ul class="max-h-96 overflow-y-auto divide-y divide-muted">
                 <li
                   v-for="n in notificaciones.items"
                   :key="n.id"
@@ -181,6 +204,7 @@ function closeMenu() {
                   <p class="text-[11px] text-dark/40">{{ n.formattedDate }}</p>
                 </li>
               </ul>
+              </template>
             </div>
           </transition>
         </div>

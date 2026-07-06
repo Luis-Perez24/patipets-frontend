@@ -26,4 +26,16 @@ export class IVolunteerRepository {
   async getInscripcionesByShelter(_shelterId) {
     throw new Error('IVolunteerRepository: getInscripcionesByShelter() not implemented')
   }
+
+  async accept(_id) {
+    throw new Error('IVolunteerRepository: accept() not implemented')
+  }
+
+  async reject(_id, _motivo) {
+    throw new Error('IVolunteerRepository: reject() not implemented')
+  }
+
+  async cancelByVolunteer(_id, _motivo) {
+    throw new Error('IVolunteerRepository: cancelByVolunteer() not implemented')
+  }
 }

@@ -7,6 +7,7 @@ defineProps({
   cancelText: { type: String, default: 'Cancelar' },
   danger: { type: Boolean, default: false },
   loading: { type: Boolean, default: false },
+  error: { type: String, default: '' },
 })
 
 const emit = defineEmits(['confirm', 'cancel'])
@@ -22,12 +23,15 @@ const emit = defineEmits(['confirm', 'cancel'])
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
       @click.self="emit('cancel')"
     >
-      <div class="bg-white rounded-xl w-full max-w-sm shadow-xl p-6 flex flex-col gap-4">
+      <div class="bg-white rounded-xl w-full max-w-md shadow-xl p-6 flex flex-col gap-4">
         <h3 id="confirm-modal-title" class="text-lg font-bold text-heading">{{ title }}</h3>
         <p class="text-sm text-dark/70">{{ message }}</p>
+        <slot />
+        <p v-if="error" class="text-xs text-red-600">{{ error }}</p>
         <div class="flex gap-3 justify-end pt-2">
           <button
-            class="px-4 py-2 rounded-md text-sm font-medium text-dark bg-muted hover:bg-muted-hover"
+            class="px-4 py-2 rounded-md text-sm font-medium text-dark bg-muted hover:bg-muted-hover disabled:opacity-50"
+            :disabled="loading"
             @click="emit('cancel')"
           >
             {{ cancelText }}

@@ -62,11 +62,46 @@ async function handleConfirmarEntrega(app) {
     error.value = e.message || 'Error al confirmar la entrega.'
   }
 }
+
+function exportCsv() {
+  const headers = ['Animal', 'Adoptante', 'Estado', 'Fecha', 'Email', 'Teléfono', 'Vivienda', 'Actividad', 'Niños', 'Otras mascotas']
+  const rows = props.applications.map(app => [
+    app.animalName || '',
+    app.userName || '',
+    app.statusLabel,
+    app.formattedDate,
+    app.email || '',
+    app.phone || '',
+    app.housingType || '',
+    app.nivelActividad || '',
+    app.hasChildren ? 'Sí' : 'No',
+    app.hasOtherPets ? 'Sí' : 'No',
+  ])
+  const csv = [headers, ...rows]
+    .map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(','))
+    .join('\n')
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `postulaciones-${new Date().toISOString().split('T')[0]}.csv`
+  a.click()
+  URL.revokeObjectURL(url)
+}
 </script>
 
 <template>
   <div class="flex flex-col gap-6">
-    <h2 class="text-xl font-bold text-heading">Postulaciones ({{ applications.length }})</h2>
+    <div class="flex items-center justify-between flex-wrap gap-3">
+      <h2 class="text-xl font-bold text-heading">Postulaciones ({{ applications.length }})</h2>
+      <button
+        v-if="applications.length > 0"
+        class="text-sm text-olive font-medium hover:underline"
+        @click="exportCsv"
+      >
+        Exportar CSV
+      </button>
+    </div>
 
     <div v-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">
       {{ error }}

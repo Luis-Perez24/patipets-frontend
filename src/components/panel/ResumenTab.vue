@@ -5,13 +5,19 @@ const props = defineProps({
   shelter: { type: Object, required: true },
   animals: { type: Array, required: true },
   applications: { type: Array, default: () => [] },
+  alerts: { type: Array, default: () => [] },
 })
 
 const stats = computed(() => {
   const available = props.animals.filter(a => a.status === 'disponible').length
   const pending = props.applications.filter(a => a.status === 'pendiente').length
   const completed = props.applications.filter(a => a.status === 'completada' || a.status === 'aprobada').length
-  return { available, pending, completed }
+  const total = props.applications.length
+  const conversionRate = total > 0 ? Math.round((completed / total) * 100) : 0
+  const activeAlerts = props.alerts.filter(a => a.status === 'activa' || a.status === 'active').length
+  const resolvedAlerts = props.alerts.filter(a => a.status === 'resuelta' || a.status === 'resolved').length
+  const alertResolutionRate = props.alerts.length > 0 ? Math.round((resolvedAlerts / props.alerts.length) * 100) : 0
+  return { available, pending, completed, total, conversionRate, activeAlerts, resolvedAlerts, alertResolutionRate }
 })
 
 const recentActivity = computed(() => {
@@ -34,6 +40,15 @@ const recentActivity = computed(() => {
       icon: '📋',
       color: 'bg-amber-50 text-amber-700',
     })),
+    ...props.alerts.filter(a => a.status === 'resuelta' || a.status === 'resolved').map(a => ({
+      type: 'alert',
+      id: 'l' + a.id,
+      date: a.updatedAt || a.createdAt || null,
+      text: `Alerta resuelta: ${a.title}`,
+      meta: '',
+      icon: '✅',
+      color: 'bg-green-50 text-green-700',
+    })),
   ]
   return items
     .sort((a, b) => {
@@ -42,6 +57,14 @@ const recentActivity = computed(() => {
       return db - da
     })
     .slice(0, 5)
+})
+
+const uniqueSponsors = computed(() => {
+  const ids = new Set()
+  for (const p of props.applications || []) {
+    if (p.userId) ids.add(p.userId)
+  }
+  return ids.size
 })
 </script>
 
@@ -56,26 +79,18 @@ const recentActivity = computed(() => {
             <div>
               <p class="text-sm text-dark/60 font-medium">Total de animales</p>
               <p class="text-3xl font-bold text-heading mt-2">{{ animals.length }}</p>
+              <p class="text-xs text-dark/50 mt-1">{{ stats.available }} disponibles</p>
             </div>
             <div class="text-3xl opacity-30 group-hover:opacity-50 transition-opacity">🐾</div>
-          </div>
-        </div>
-
-        <div class="group bg-white rounded-xl border border-muted/50 p-6 hover:border-green-300/50 hover:shadow-sm transition-all">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-sm text-dark/60 font-medium">Disponibles</p>
-              <p class="text-3xl font-bold text-green-600 mt-2">{{ stats.available }}</p>
-            </div>
-            <div class="text-3xl opacity-30 group-hover:opacity-50 transition-opacity">✨</div>
           </div>
         </div>
 
         <div class="group bg-white rounded-xl border border-muted/50 p-6 hover:border-amber-300/50 hover:shadow-sm transition-all">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-sm text-dark/60 font-medium">Postulaciones pendientes</p>
+              <p class="text-sm text-dark/60 font-medium">Postulaciones</p>
               <p class="text-3xl font-bold text-amber-600 mt-2">{{ stats.pending }}</p>
+              <p class="text-xs text-dark/50 mt-1">de {{ stats.total }} totales</p>
             </div>
             <div class="text-3xl opacity-30 group-hover:opacity-50 transition-opacity">📋</div>
           </div>
@@ -84,10 +99,22 @@ const recentActivity = computed(() => {
         <div class="group bg-white rounded-xl border border-muted/50 p-6 hover:border-blue-300/50 hover:shadow-sm transition-all">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-sm text-dark/60 font-medium">Adopciones completadas</p>
-              <p class="text-3xl font-bold text-blue-600 mt-2">{{ stats.completed }}</p>
+              <p class="text-sm text-dark/60 font-medium">Tasa de conversión</p>
+              <p class="text-3xl font-bold text-blue-600 mt-2">{{ stats.conversionRate }}%</p>
+              <p class="text-xs text-dark/50 mt-1">{{ stats.completed }} completadas</p>
             </div>
             <div class="text-3xl opacity-30 group-hover:opacity-50 transition-opacity">💚</div>
+          </div>
+        </div>
+
+        <div class="group bg-white rounded-xl border border-muted/50 p-6 hover:border-green-300/50 hover:shadow-sm transition-all">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-dark/60 font-medium">Alertas activas</p>
+              <p class="text-3xl font-bold text-green-600 mt-2">{{ stats.activeAlerts }}</p>
+              <p class="text-xs text-dark/50 mt-1">{{ stats.alertResolutionRate }}% resueltas</p>
+            </div>
+            <div class="text-3xl opacity-30 group-hover:opacity-50 transition-opacity">📣</div>
           </div>
         </div>
       </div>
@@ -114,7 +141,7 @@ const recentActivity = computed(() => {
           </div>
           <div class="flex-1 min-w-0">
             <p class="text-sm font-medium text-heading">{{ item.text }}</p>
-            <p class="text-xs text-dark/60 mt-0.5">{{ item.meta }}</p>
+            <p v-if="item.meta" class="text-xs text-dark/60 mt-0.5">{{ item.meta }}</p>
           </div>
         </div>
       </div>

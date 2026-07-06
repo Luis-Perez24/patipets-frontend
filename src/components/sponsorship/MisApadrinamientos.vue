@@ -1,8 +1,10 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { GetMySponsorshipsUseCase } from '@/application/use-cases/sponsorship/GetMySponsorshipsUseCase'
+import { CancelApadrinamientoByPadrinoUseCase } from '@/application/use-cases/sponsorship/CancelApadrinamientoByPadrinoUseCase'
 import { getSponsorshipStatusClass } from '@/utils/statusStyles'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
+import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import { useRepositories } from '@/composables/useRepositories'
 
 const props = defineProps({
@@ -11,12 +13,19 @@ const props = defineProps({
 
 const { sponsorship: repo } = useRepositories()
 const useCase = new GetMySponsorshipsUseCase(repo)
+const cancelUseCase = new CancelApadrinamientoByPadrinoUseCase(repo)
 
 const sponsorships = ref([])
 const loading = ref(true)
 const error = ref('')
+const showConfirm = ref(false)
+const targetId = ref(null)
+const motivo = ref('')
+const processing = ref(false)
 
-onMounted(async () => {
+async function load() {
+  loading.value = true
+  error.value = ''
   try {
     sponsorships.value = await useCase.execute(props.userId)
   } catch (e) {
@@ -24,7 +33,39 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
-})
+}
+
+function openCancel(id) {
+  targetId.value = id
+  motivo.value = ''
+  showConfirm.value = true
+}
+
+function closeCancel() {
+  showConfirm.value = false
+  targetId.value = null
+  motivo.value = ''
+  error.value = ''
+}
+
+async function handleCancel() {
+  if (!targetId.value) return
+  processing.value = true
+  error.value = ''
+  try {
+    await cancelUseCase.execute(targetId.value, motivo.value.trim() || null)
+    showConfirm.value = false
+    targetId.value = null
+    motivo.value = ''
+    await load()
+  } catch (e) {
+    error.value = e.message || 'Error al cancelar el apadrinamiento.'
+  } finally {
+    processing.value = false
+  }
+}
+
+onMounted(load)
 
 const ITEMS_PER_PAGE = 8
 const showAll = ref(false)
@@ -41,7 +82,15 @@ const STATUS_STYLES = {
 
 <template>
   <div>
-    <h3 class="text-lg font-bold text-heading mb-4">Mis Apadrinamientos</h3>
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold text-heading">Mis Apadrinamientos</h3>
+      <button
+        class="text-sm text-olive font-medium hover:underline"
+        @click="load"
+      >
+        Actualizar
+      </button>
+    </div>
 
     <div v-if="loading" class="flex items-center justify-center py-8">
       <AppSpinner size="md" />
@@ -65,7 +114,7 @@ const STATUS_STYLES = {
         class="bg-white rounded-xl border border-muted p-4 flex items-center gap-4"
       >
         <div class="w-10 h-10 rounded-full bg-olive/20 flex items-center justify-center shrink-0">
-          <span class="text-olive font-bold text-sm">{{ s.animalName[0] }}</span>
+          <span class="text-olive font-bold text-sm">{{ s.animalName?.[0] || '?' }}</span>
         </div>
 
         <div class="flex-1 min-w-0">
@@ -81,6 +130,14 @@ const STATUS_STYLES = {
         >
           {{ s.statusLabel }}
         </span>
+
+        <button
+          v-if="s.status === 'activo'"
+          class="shrink-0 bg-red-50 text-red-700 text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-red-100 transition-colors"
+          @click="openCancel(s.id)"
+        >
+          Cancelar
+        </button>
       </div>
 
       <div
@@ -92,7 +149,7 @@ const STATUS_STYLES = {
           class="text-sm font-semibold text-olive hover:opacity-80 transition-opacity"
           @click="showAll = true"
         >
-          Ver m&aacute;s ({{ sponsorships.length - ITEMS_PER_PAGE }} restantes)
+          Ver más ({{ sponsorships.length - ITEMS_PER_PAGE }} restantes)
         </button>
         <button
           v-else
@@ -103,5 +160,28 @@ const STATUS_STYLES = {
         </button>
       </div>
     </div>
+
+    <ConfirmModal
+      :show="showConfirm"
+      title="Cancelar apadrinamiento"
+      message="¿Cancelar tu apadrinamiento? El refugio será notificado."
+      confirm-text="Cancelar apadrinamiento"
+      :danger="true"
+      :loading="processing"
+      :error="error"
+      @confirm="handleCancel"
+      @cancel="closeCancel"
+    >
+      <div>
+        <label class="text-xs font-semibold text-dark">Motivo (opcional)</label>
+        <textarea
+          v-model="motivo"
+          rows="3"
+          maxlength="500"
+          class="mt-1.5 w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow resize-none"
+          placeholder="Indica el motivo de la cancelación"
+        />
+      </div>
+    </ConfirmModal>
   </div>
 </template>

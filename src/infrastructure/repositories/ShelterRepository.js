@@ -50,6 +50,8 @@ export class ShelterRepository extends IShelterRepository {
       capacidad: Number(data.capacidad) || 0,
       email: data.email,
       numeroContacto: data.numeroContacto,
+      latitud: data.latitud ?? null,
+      longitud: data.longitud ?? null,
     }
     formData.append('datos', new Blob([JSON.stringify(json)], { type: 'application/json' }))
     if (data.archivo) {
@@ -63,6 +65,12 @@ export class ShelterRepository extends IShelterRepository {
     const data = await httpClient.get('/refugios/mis-solicitudes')
     const list = Array.isArray(data) ? data : []
     return list.map(item => new ShelterRequest(mapShelterRequestFromBackend(item)))
+  }
+
+  async cancelRequest(id, motivo) {
+    const url = `/refugios/solicitudes/${id}${motivo ? `?motivo=${encodeURIComponent(motivo)}` : ''}`
+    await httpClient.delete(url)
+    return true
   }
 
   async getPendingRequests() {

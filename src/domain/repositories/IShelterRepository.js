@@ -23,6 +23,10 @@ export class IShelterRepository {
     throw new Error('IShelterRepository: getMyRequests() not implemented')
   }
 
+  async cancelRequest(_id, _motivo) {
+    throw new Error('IShelterRepository: cancelRequest() not implemented')
+  }
+
   async getPendingRequests() {
     throw new Error('IShelterRepository: getPendingRequests() not implemented')
   }

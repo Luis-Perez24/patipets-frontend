@@ -29,4 +29,9 @@ export class SponsorshipRepository extends ISponsorshipRepository {
     const result = await httpClient.put(`/apadrinamientos/${id}/cancelar-refugio`, { motivo: motivo || '' })
     return new Sponsorship(mapApadrinamientoToSponsorship(result))
   }
+
+  async cancelByPadrino(id, motivo) {
+    const result = await httpClient.put(`/apadrinamientos/${id}/cancelar-padrino`, { motivo: motivo || '' })
+    return new Sponsorship(mapApadrinamientoToSponsorship(result))
+  }
 }

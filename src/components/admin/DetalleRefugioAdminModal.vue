@@ -1,12 +1,56 @@
 <script setup>
+import { ref } from 'vue'
+import { ReviewShelterRequestUseCase } from '@/application/use-cases/shelter/ReviewShelterRequestUseCase'
+import { useRepositories } from '@/composables/useRepositories'
+
 const props = defineProps({
   refugio: { type: Object, default: null },
   show: { type: Boolean, default: false },
 })
-const emit = defineEmits(['close'])
+const emit = defineEmits(['close', 'reviewed'])
+
+const { shelter: repo } = useRepositories()
+const reviewUseCase = new ReviewShelterRequestUseCase(repo)
+
+const processing = ref(false)
+const error = ref('')
 
 function handleClose() {
+  if (processing.value) return
+  error.value = ''
   emit('close')
+}
+
+async function handleApprove() {
+  if (!props.refugio?.id || processing.value) return
+  if (!confirm(`¿Aprobar el refugio "${props.refugio.name}"? Esta acción promueve al usuario a rol REFUGIO y no se puede deshacer.`)) return
+  processing.value = true
+  error.value = ''
+  try {
+    await reviewUseCase.approve(props.refugio.id)
+    emit('reviewed', { id: props.refugio.id, status: 'APROBADO' })
+    handleClose()
+  } catch (e) {
+    error.value = e.message || 'Error al aprobar el refugio.'
+  } finally {
+    processing.value = false
+  }
+}
+
+async function handleReject() {
+  if (!props.refugio?.id || processing.value) return
+  if (!confirm(`¿Rechazar el refugio "${props.refugio.name}"? El solicitante será notificado.`)) return
+  processing.value = true
+  error.value = ''
+  try {
+    await reviewUseCase.reject(props.refugio.id)
+    emit('reviewed', { id: props.refugio.id, status: 'RECHAZADO' })
+    handleClose()
+  } catch (e) {
+    error.value = e.message || 'Error al rechazar el refugio.'
+  } finally {
+    processing.value = false
+  }
 }
 
 function formatDate(dateStr) {
@@ -111,13 +155,32 @@ function formatDate(dateStr) {
           </div>
         </div>
 
-        <div class="flex justify-end px-6 py-4 border-t border-muted bg-muted/20 rounded-b-xl">
-          <button
-            class="px-4 py-2 rounded-lg text-sm font-medium text-dark bg-white border border-muted hover:bg-muted transition-colors"
-            @click="handleClose"
-          >
-            Cerrar
-          </button>
+        <div class="flex justify-between items-center px-6 py-4 border-t border-muted bg-muted/20 rounded-b-xl gap-2">
+          <p v-if="error" class="text-xs text-red-600 flex-1">{{ error }}</p>
+          <div class="flex gap-2 shrink-0">
+            <button
+              v-if="refugio.status === 'PENDIENTE'"
+              class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-700 transition-colors disabled:opacity-50"
+              :disabled="processing"
+              @click="handleReject"
+            >
+              Rechazar
+            </button>
+            <button
+              v-if="refugio.status === 'PENDIENTE'"
+              class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-green-600 hover:bg-green-700 transition-colors disabled:opacity-50"
+              :disabled="processing"
+              @click="handleApprove"
+            >
+              {{ processing ? 'Procesando...' : 'Aprobar' }}
+            </button>
+            <button
+              class="px-4 py-2 rounded-lg text-sm font-medium text-dark bg-white border border-muted hover:bg-muted transition-colors"
+              @click="handleClose"
+            >
+              Cerrar
+            </button>
+          </div>
         </div>
       </div>
     </div>

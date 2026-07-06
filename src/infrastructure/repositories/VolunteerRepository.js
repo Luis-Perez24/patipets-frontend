@@ -55,4 +55,19 @@ export class VolunteerRepository extends IVolunteerRepository {
     const result = await httpClient.put(`/alertas/respuestas/${inscriptionId}/cancelar`, { motivo: motivo || '' })
     return new VolunteerApplication(mapRespuestaToVolunteerApplication(result))
   }
+
+  async accept(inscriptionId) {
+    const result = await httpClient.put(`/alertas/respuestas/${inscriptionId}/aceptar`, {})
+    return new VolunteerApplication(mapRespuestaToVolunteerApplication(result))
+  }
+
+  async reject(inscriptionId, motivo) {
+    const result = await httpClient.put(`/alertas/respuestas/${inscriptionId}/rechazar`, { motivo: motivo || '' })
+    return new VolunteerApplication(mapRespuestaToVolunteerApplication(result))
+  }
+
+  async cancelByVolunteer(inscriptionId, motivo) {
+    const result = await httpClient.put(`/alertas/respuestas/${inscriptionId}/cancelar-voluntario`, { motivo: motivo || '' })
+    return new VolunteerApplication(mapRespuestaToVolunteerApplication(result))
+  }
 }

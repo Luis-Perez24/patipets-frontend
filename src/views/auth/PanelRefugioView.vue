@@ -14,6 +14,7 @@ import ConvocatoriasTab from '@/components/panel/ConvocatoriasTab.vue'
 import AlertasTab from '@/components/panel/AlertasTab.vue'
 import InscripcionesTab from '@/components/panel/InscripcionesTab.vue'
 import ApadrinamientosTab from '@/components/panel/ApadrinamientosTab.vue'
+import ShelterOnboardingModal from '@/components/panel/ShelterOnboardingModal.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -187,6 +188,7 @@ function onTabClick(tabKey) {
           :shelter="shelter"
           :animals="animals"
           :applications="applications"
+          :alerts="alerts"
         />
         <AnimalesTab
           v-if="activeTab === 'animales'"
@@ -227,6 +229,8 @@ function onTabClick(tabKey) {
           @refresh="loadData"
         />
       </div>
+
+      <ShelterOnboardingModal />
     </template>
   </div>
 </template>

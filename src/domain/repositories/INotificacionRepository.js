@@ -10,4 +10,8 @@ export class INotificacionRepository {
   async markAsRead(_id) {
     throw new Error('INotificacionRepository: markAsRead() not implemented')
   }
+
+  async markAllAsRead() {
+    throw new Error('INotificacionRepository: markAllAsRead() not implemented')
+  }
 }

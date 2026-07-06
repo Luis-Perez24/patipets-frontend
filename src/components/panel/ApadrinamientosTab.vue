@@ -93,6 +93,29 @@ function handleCancelModal() {
   motivo.value = ''
 }
 
+function exportCsv() {
+  const headers = ['Padrino', 'Email', 'Animal', 'Tipo de apoyo', 'Compromiso', 'Estado', 'Fecha']
+  const rows = filtered.value.map(ap => [
+    ap.userName || '',
+    ap.userEmail || '',
+    ap.animalName || '',
+    SUPPORT_LABELS[ap.supportType] || ap.supportType || '',
+    (ap.commitment || '').replace(/"/g, '""'),
+    ap.statusLabel,
+    ap.formattedDate,
+  ])
+  const csv = [headers, ...rows]
+    .map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(','))
+    .join('\n')
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `apadrinamientos-${new Date().toISOString().split('T')[0]}.csv`
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
 onMounted(load)
 </script>
 
@@ -103,12 +126,21 @@ onMounted(load)
         <h2 class="text-xl font-bold text-heading">Apadrinamientos</h2>
         <p class="text-sm text-dark/50 mt-0.5">Personas que apadrinan a tus animales</p>
       </div>
-      <button
-        class="text-sm text-olive font-medium hover:underline"
-        @click="load"
-      >
-        Actualizar
-      </button>
+      <div class="flex gap-3">
+        <button
+          class="text-sm text-olive font-medium hover:underline"
+          @click="load"
+        >
+          Actualizar
+        </button>
+        <button
+          v-if="filtered.length > 0"
+          class="text-sm text-olive font-medium hover:underline"
+          @click="exportCsv"
+        >
+          Exportar CSV
+        </button>
+      </div>
     </div>
 
     <div class="flex gap-2 border-b border-muted/30 -mx-1 px-1 overflow-x-auto">

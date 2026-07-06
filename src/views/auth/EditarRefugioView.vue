@@ -5,6 +5,7 @@ import AppSpinner from '@/components/ui/AppSpinner.vue'
 import { UpdateShelterUseCase } from '@/application/use-cases/shelter/UpdateShelterUseCase'
 import { useRepositories } from '@/composables/useRepositories'
 import { getRegiones, getComunasByRegion } from '@/utils/comunas'
+import ShelterMapMini from '@/components/shelter/ShelterMapMini.vue'
 
 const MAX_FOTO_MB = 5
 
@@ -32,6 +33,8 @@ const comuna = ref('')
 const capacidad = ref('')
 const email = ref('')
 const numeroContacto = ref('')
+const latitud = ref(null)
+const longitud = ref(null)
 const fotoPreview = ref(null)
 const fotoFile = ref(null)
 const currentFotoUrl = ref(null)
@@ -102,6 +105,8 @@ onMounted(async () => {
     capacidad.value = refugio.capacity || ''
     email.value = refugio.email || ''
     numeroContacto.value = refugio.phone || ''
+    latitud.value = refugio.latitud ?? null
+    longitud.value = refugio.longitud ?? null
     fotoPreview.value = refugio.photo || null
     currentFotoUrl.value = refugio.photo || null
   } catch (e) {
@@ -160,6 +165,8 @@ async function handleSubmit() {
       capacidad: Number(capacidad.value),
       email: email.value.trim(),
       numeroContacto: numeroContacto.value.trim(),
+      latitud: latitud.value,
+      longitud: longitud.value,
       archivo: fotoFile.value,
     })
     isDirty.value = false
@@ -350,6 +357,42 @@ onBeforeRouteLeave((to, from, next) => {
                 @blur="markTouched('numeroContacto')"
               />
               <p v-if="errors.numeroContacto" class="text-xs text-red-600 mt-1">{{ errors.numeroContacto }}</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-dark">Ubicación en el mapa (opcional)</label>
+            <p class="text-xs text-dark/50 mt-1 mb-2">Si cambias la dirección manualmente, actualiza las coordenadas arrastrando el pin o ingresa latitud/longitud.</p>
+            <ShelterMapMini
+              :lat="latitud"
+              :lng="longitud"
+              label="Mi refugio"
+            />
+            <div class="grid grid-cols-2 gap-3 mt-3">
+              <div>
+                <label class="text-xs font-medium text-dark">Latitud</label>
+                <input
+                  v-model.number="latitud"
+                  type="number"
+                  step="0.000001"
+                  min="-90"
+                  max="90"
+                  placeholder="-90 a 90"
+                  class="mt-1 w-full rounded-md border border-muted bg-white px-3 py-2 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive"
+                />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-dark">Longitud</label>
+                <input
+                  v-model.number="longitud"
+                  type="number"
+                  step="0.000001"
+                  min="-180"
+                  max="180"
+                  placeholder="-180 a 180"
+                  class="mt-1 w-full rounded-md border border-muted bg-white px-3 py-2 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive"
+                />
+              </div>
             </div>
           </div>
 
