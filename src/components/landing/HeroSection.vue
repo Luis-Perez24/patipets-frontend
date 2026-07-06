@@ -44,8 +44,9 @@ const auth = useAuthStore()
         </div>
 
         <div class="flex-1 w-full max-w-lg">
-          <div class="bg-olive/10 rounded-3xl h-72 md:h-96 flex items-center justify-center">
-            <span class="text-olive/40 text-lg font-semibold">Imagen hero</span>
+          <div class="bg-olive/10 rounded-3xl h-72 md:h-96 flex items-center justify-center overflow-hidden shadow-2xl relative">
+            <div class="absolute inset-0 bg-gradient-to-t from-olive/30 to-transparent z-10 pointer-events-none"></div>
+            <img src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Mascota feliz" class="w-full h-full object-cover z-0 hover:scale-105 transition-transform duration-700" />
           </div>
         </div>
       </div>
