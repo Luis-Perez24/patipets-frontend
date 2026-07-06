@@ -48,8 +48,8 @@ async function onSubmit() {
   submitting.value = true
   try {
     await useCase.execute({
-      userId: auth.user?.id || '1',
-      userName: auth.user?.name || '',
+      userId: auth.user.id,
+      userName: auth.user.name || '',
       nombre: form.value.nombre,
       descripcion: form.value.descripcion,
       direccion: form.value.direccion,

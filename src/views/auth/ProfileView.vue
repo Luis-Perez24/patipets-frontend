@@ -173,10 +173,10 @@ function onRequestShelter() {
             <MyApplications />
           </div>
           <div v-else-if="activeTab === 'sponsorship'">
-            <MisApadrinamientos :user-id="auth.user?.id || '1'" />
+            <MisApadrinamientos :user-id="auth.user.id" />
           </div>
           <div v-else-if="activeTab === 'volunteer'">
-            <MisVoluntariados :user-id="auth.user?.id || '1'" />
+            <MisVoluntariados :user-id="auth.user.id" />
           </div>
           <div v-else-if="activeTab === 'activity'">
             <ActivityTimeline :activities="activities" />

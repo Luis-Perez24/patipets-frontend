@@ -10,6 +10,7 @@ const emit = defineEmits(['activate', 'request-shelter'])
 const router = useRouter()
 
 const currentRole = computed(() => props.activeRoles?.[0] || 'CIUDADANO')
+const hasRefugio = computed(() => props.activeRoles?.includes('REFUGIO') || false)
 
 const ROLES = [
   {
@@ -64,7 +65,7 @@ function goToPanel() {
   panelError.value = ''
   if (props.shelterId) {
     router.push(`/panel-refugio/${props.shelterId}`)
-  } else if (currentRole.value === 'REFUGIO') {
+  } else if (hasRefugio.value) {
     panelError.value = 'No se pudo cargar la información del refugio. Recarga la página.'
   } else {
     emit('request-shelter')
@@ -116,17 +117,17 @@ function goToPanel() {
           </div>
           <div class="flex-1 flex flex-col gap-2">
             <h4 class="text-base font-bold text-heading">
-              {{ currentRole === 'REFUGIO' ? 'Administra tu Refugio' : 'Registrar un Refugio' }}
+              {{ hasRefugio ? 'Administra tu Refugio' : 'Registrar un Refugio' }}
             </h4>
             <p class="text-sm text-dark">
-              {{ currentRole === 'REFUGIO'
+              {{ hasRefugio
                 ? 'Tienes un refugio aprobado. Accede al panel para gestionar animales, postulaciones y más.'
                 : '¿Eres administrador de un refugio? Solicita una cuenta oficial para gestionar tu santuario en PatiPets.' }}
             </p>
             <p v-if="panelError" class="text-xs text-red-600">{{ panelError }}</p>
           </div>
           <button
-            v-if="currentRole === 'REFUGIO'"
+            v-if="hasRefugio"
             @click="goToPanel"
             class="bg-olive text-white rounded-md px-6 py-3 text-sm font-medium shadow-sm hover:opacity-90 transition-opacity shrink-0"
           >

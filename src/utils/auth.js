@@ -44,3 +44,12 @@ export function requireShelterOwner(shelterIdParam) {
     return next('/perfil')
   }
 }
+
+export function requireNoRefugio(to, from, next) {
+  const auth = useAuthStore()
+  if (auth.user?.roles?.includes('REFUGIO')) {
+    const id = auth.user.shelterId
+    return next(id ? `/panel-refugio/${id}` : '/perfil')
+  }
+  next()
+}

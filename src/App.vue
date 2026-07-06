@@ -14,6 +14,6 @@ onMounted(() => auth.ensureSession())
   <div class="flex flex-col min-h-screen">
     <AppNav />
     <router-view class="flex-1" />
-    <AppFooter v-if="!route.path.startsWith('/panel-admin')" />
+    <AppFooter v-if="!route.path.startsWith('/panel-admin') && !route.path.startsWith('/panel-refugio')" />
   </div>
 </template>

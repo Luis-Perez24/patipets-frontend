@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { requireAuth, requireAdmin, requireRole, requireShelterOwner } from '@/utils/auth'
+import { requireAuth, requireAdmin, requireRole, requireShelterOwner, requireNoRefugio } from '@/utils/auth'
 import { useAuthStore } from '@/stores/auth'
 
 const router = createRouter({
@@ -27,7 +27,7 @@ const router = createRouter({
     { path: '/voluntariado', name: 'voluntariado', component: () => import('@/views/auth/VoluntariadoView.vue'), beforeEnter: [requireAuth('/voluntariado'), requireRole('VOLUNTARIO')] },
     { path: '/voluntariado/inscribirse/:id', name: 'inscribir-voluntariado', component: () => import('@/views/auth/InscribirVoluntariadoView.vue'), beforeEnter: [requireAuth(to => `/voluntariado/inscribirse/${to.params.id}`), requireRole('VOLUNTARIO')] },
     { path: '/voluntariado-exitoso', name: 'voluntariado-exitoso', component: () => import('@/views/auth/VoluntariadoExitosaView.vue'), beforeEnter: [requireAuth(), requireRole('VOLUNTARIO')] },
-    { path: '/solicitar-refugio', name: 'solicitar-refugio', component: () => import('@/views/auth/SolicitarRefugioView.vue'), beforeEnter: requireAuth('/solicitar-refugio') },
+    { path: '/solicitar-refugio', name: 'solicitar-refugio', component: () => import('@/views/auth/SolicitarRefugioView.vue'), beforeEnter: [requireAuth('/solicitar-refugio'), requireNoRefugio] },
     { path: '/panel-admin', name: 'panel-admin', component: () => import('@/views/auth/PanelAdminView.vue'), beforeEnter: [requireAuth('/panel-admin'), requireAdmin] },
     { path: '/solicitud-enviada', name: 'solicitud-enviada', component: () => import('@/views/auth/SolicitudEnviadaView.vue'), beforeEnter: requireAuth() },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/views/public/NotFoundView.vue') },
