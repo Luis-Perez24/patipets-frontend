@@ -8,15 +8,15 @@ defineProps({
 })
 
 const stats = computed(() => {
-  const available = animals.value.filter(a => a.status === 'disponible').length
-  const pending = applications.value.filter(a => a.status === 'pendiente').length
-  const adopted = applications.value.filter(a => a.status === 'aprobada').length
+  const available = props.animals.filter(a => a.status === 'disponible').length
+  const pending = props.applications.filter(a => a.status === 'pendiente').length
+  const adopted = props.applications.filter(a => a.status === 'aprobada').length
   return { available, pending, adopted }
 })
 
 const recentActivity = computed(() => {
   const items = [
-    ...animals.value.map(a => ({
+    ...props.animals.map(a => ({
       type: 'animal',
       id: 'a' + a.id,
       text: `Nuevo animal registrado: ${a.name}`,
@@ -24,7 +24,7 @@ const recentActivity = computed(() => {
       icon: '🐾',
       color: 'bg-olive/10 text-olive',
     })),
-    ...applications.value.map(p => ({
+    ...props.applications.map(p => ({
       type: 'application',
       id: 'p' + p.id,
       text: `Postulación para ${p.animalName}`,

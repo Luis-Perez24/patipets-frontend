@@ -435,9 +435,9 @@ export function mapAlertaToVolunteerOpportunity(raw) {
 export function mapVolunteerOpportunityToAlerta(data) {
   const HELP_TYPE_MAP = {
     'paseos': 'PASEOS',
-    'limpieza': 'LIMPIEZA',
-    'transporte': 'TRANSPORTE',
-    'atencion': 'ATENCION',
+    'limpieza': 'LIMPIEZAS',
+    'transporte': 'TRANSPORTES',
+    'atencion': 'ATENCIONES',
     'otros': 'OTROS',
   }
   return {

@@ -230,7 +230,6 @@ onMounted(loadAlerts)
         </div>
       </div>
     </div>
-    </div>
 
     <ConfirmModal
       :show="showDeleteConfirm"
@@ -242,4 +241,5 @@ onMounted(loadAlerts)
       @confirm="handleDelete"
       @cancel="showDeleteConfirm = false; alertToDelete = null"
     />
-  </template>
+  </div>
+</template>
