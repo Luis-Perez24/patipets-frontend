@@ -10,6 +10,6 @@ export class GetInscripcionesByShelterUseCase {
 
   async execute(shelterId) {
     if (!shelterId) throw new Error('ID de refugio es obligatorio.')
-    return this.repo.getByShelterId(shelterId)
+    return this.repo.getInscripcionesByShelter(shelterId)
   }
 }

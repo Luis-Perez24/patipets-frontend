@@ -22,4 +22,8 @@ export class IVolunteerRepository {
   async getByShelterId(_shelterId) {
     throw new Error('IVolunteerRepository: getByShelterId() not implemented')
   }
+
+  async getInscripcionesByShelter(_shelterId) {
+    throw new Error('IVolunteerRepository: getInscripcionesByShelter() not implemented')
+  }
 }

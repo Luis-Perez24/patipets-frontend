@@ -45,7 +45,7 @@ export class VolunteerRepository extends IVolunteerRepository {
     return list.map(item => new VolunteerApplication(mapRespuestaToVolunteerApplication(item)))
   }
 
-  async getByShelterId(shelterId) {
+  async getInscripcionesByShelter(shelterId) {
     const raw = await httpClient.get(`/alertas/refugio/${shelterId}/todas-respuestas`)
     const list = Array.isArray(raw) ? raw : []
     return list.map(item => new VolunteerApplication(mapRespuestaToVolunteerApplication(item)))
