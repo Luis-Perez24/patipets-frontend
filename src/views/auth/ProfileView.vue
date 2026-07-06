@@ -35,6 +35,9 @@ onMounted(async () => {
     if (route.query.tab && tabs.find(t => t.key === route.query.tab)) {
       activeTab.value = route.query.tab
     }
+    if (route.query.rolRequerido) {
+      showRoleBanner.value = true
+    }
   } catch (e) {
     error.value = e.message || 'Error al cargar perfil.'
   } finally {
@@ -52,6 +55,7 @@ const tabs = [
 ]
 
 const activationError = ref('')
+const showRoleBanner = ref(false)
 
 async function onActivate(roleKey) {
   activationError.value = ''
@@ -141,6 +145,23 @@ function onRequestShelter() {
             </router-link>
 
             <p v-if="activationError" class="text-red-600 text-xs">{{ activationError }}</p>
+
+            <div
+              v-if="showRoleBanner && route.query.rolRequerido"
+              class="bg-olive/10 border border-olive/20 rounded-lg px-4 py-2.5 flex items-start gap-3"
+            >
+              <p class="text-sm text-olive/80 flex-1">
+                {{ route.query.rolRequerido === 'CIUDADANO'
+                  ? 'Para adoptar necesitas tener activo el rol Ciudadano. Actívalo o cambia a él abajo para continuar con tu solicitud de adopción.'
+                  : 'Para apadrinar necesitas tener activo el rol Padrino. Actívalo abajo para continuar.'
+                }}
+              </p>
+              <button @click="showRoleBanner = false" class="text-olive/60 hover:text-olive/80 shrink-0">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
 
             <RoleActivationCards
               :active-roles="profile.roles"

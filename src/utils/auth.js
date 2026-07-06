@@ -21,7 +21,7 @@ export function requireRole(...roles) {
   return async (to, from, next) => {
     const auth = useAuthStore()
     await auth.restoreSession()
-    if (!auth.user?.roles?.some(r => roles.includes(r))) return next('/perfil')
+    if (!auth.user?.roles?.some(r => roles.includes(r))) return next({ path: '/perfil', query: { rolRequerido: roles[0], motivo: to.name } })
     next()
   }
 }
