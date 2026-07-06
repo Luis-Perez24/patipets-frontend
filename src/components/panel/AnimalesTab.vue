@@ -155,7 +155,7 @@ function handleSaved() {
         :key="animal.id"
         class="relative group"
       >
-        <AnimalCard :animal="animal" />
+        <AnimalCard :animal="animal" :hide-location="true" />
         <div class="absolute top-2 left-2 flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
           <button
             class="bg-white rounded-full p-1.5 shadow-md hover:bg-olive hover:text-white transition-colors text-dark"
