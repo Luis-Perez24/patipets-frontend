@@ -44,4 +44,15 @@ export class VolunteerRepository extends IVolunteerRepository {
     const list = Array.isArray(raw) ? raw : []
     return list.map(item => new VolunteerApplication(mapRespuestaToVolunteerApplication(item)))
   }
+
+  async getByShelterId(shelterId) {
+    const raw = await httpClient.get(`/alertas/refugio/${shelterId}/todas-respuestas`)
+    const list = Array.isArray(raw) ? raw : []
+    return list.map(item => new VolunteerApplication(mapRespuestaToVolunteerApplication(item)))
+  }
+
+  async cancel(inscriptionId, motivo) {
+    const result = await httpClient.put(`/alertas/respuestas/${inscriptionId}/cancelar`, { motivo: motivo || '' })
+    return new VolunteerApplication(mapRespuestaToVolunteerApplication(result))
+  }
 }
