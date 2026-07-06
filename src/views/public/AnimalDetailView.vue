@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { GetAnimalDetailUseCase } from '@/application/use-cases/catalog/GetAnimalDetailUseCase'
 import { GetCatalogUseCase } from '@/application/use-cases/catalog/GetCatalogUseCase'
@@ -24,6 +24,37 @@ const suggestions = ref([])
 const loading = ref(true)
 const error = ref('')
 const currentPhoto = ref(null)
+const currentPhotoIndex = computed(() => {
+  if (!currentPhoto.value || !animal.value?.photos) return -1
+  return animal.value.photos.indexOf(currentPhoto.value)
+})
+
+function nextPhoto() {
+  if (!animal.value?.photos) return
+  const idx = currentPhotoIndex.value
+  if (idx < animal.value.photos.length - 1) {
+    currentPhoto.value = animal.value.photos[idx + 1]
+  }
+}
+
+function prevPhoto() {
+  if (!animal.value?.photos) return
+  const idx = currentPhotoIndex.value
+  if (idx > 0) {
+    currentPhoto.value = animal.value.photos[idx - 1]
+  }
+}
+
+function closeModal() {
+  currentPhoto.value = null
+}
+
+function onKeyDown(e) {
+  if (!currentPhoto.value) return
+  if (e.key === 'Escape') closeModal()
+  if (e.key === 'ArrowRight') nextPhoto()
+  if (e.key === 'ArrowLeft') prevPhoto()
+}
 
 async function loadAnimal() {
   loading.value = true
@@ -57,7 +88,13 @@ async function loadAnimal() {
   }
 }
 
-onMounted(loadAnimal)
+onMounted(() => {
+  document.addEventListener('keydown', onKeyDown)
+  loadAnimal()
+})
+onUnmounted(() => {
+  document.removeEventListener('keydown', onKeyDown)
+})
 watch(() => route.params.id, loadAnimal)
 
 function onAdoptar() {
@@ -96,7 +133,7 @@ function onApadrinar(animal) {
             :key="idx"
             :src="photo"
             :alt="`${animal.name} ${idx + 1}`"
-            class="w-24 h-24 rounded-lg object-cover border border-muted shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
+            class="w-24 h-24 rounded-lg object-cover border border-muted shrink-0 cursor-pointer hover:scale-105 hover:shadow-lg transition-all duration-200"
             @click="currentPhoto = photo"
           />
         </div>
@@ -116,6 +153,48 @@ function onApadrinar(animal) {
           <SuggestedAnimals :animals="suggestions" />
         </div>
       </template>
+    </div>
+
+    <div
+      v-if="currentPhoto"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
+      @click="closeModal"
+    >
+      <button
+        class="absolute top-4 right-4 text-white/80 hover:text-white transition-colors z-10"
+        @click.stop="closeModal"
+      >
+        <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <button
+        v-if="currentPhotoIndex > 0"
+        class="absolute left-4 text-white/80 hover:text-white transition-colors z-10"
+        @click.stop="prevPhoto"
+      >
+        <svg class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <img
+        :src="currentPhoto"
+        alt="Foto del animal"
+        class="max-w-2xl max-h-[80vh] w-full h-full object-contain p-4"
+        @click.stop
+      />
+
+      <button
+        v-if="currentPhotoIndex < (animal?.photos?.length ?? 0) - 1"
+        class="absolute right-4 text-white/80 hover:text-white transition-colors z-10"
+        @click.stop="nextPhoto"
+      >
+        <svg class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
     </div>
   </main>
 </template>
