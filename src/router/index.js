@@ -21,6 +21,7 @@ const router = createRouter({
     { path: '/perfil/editar', name: 'editar-perfil', component: () => import('@/views/auth/EditarPerfilView.vue'), beforeEnter: requireAuth('/perfil/editar') },
     { path: '/adoptar/:id', name: 'adoptar', component: () => import('@/views/auth/AdoptarView.vue'), beforeEnter: [requireAuth(to => `/adoptar/${to.params.id}`), requireRole('CIUDADANO')] },
     { path: '/panel-refugio/:shelterId', name: 'panel-refugio', component: () => import('@/views/auth/PanelRefugioView.vue'), beforeEnter: [requireAuth(to => `/panel-refugio/${to.params.shelterId}`), requireRole('REFUGIO'), requireShelterOwner('shelterId')] },
+    { path: '/panel-refugio/:shelterId/editar', name: 'editar-refugio', component: () => import('@/views/auth/EditarRefugioView.vue'), beforeEnter: [requireAuth(to => `/panel-refugio/${to.params.shelterId}/editar`), requireRole('REFUGIO'), requireShelterOwner('shelterId')] },
     { path: '/adopcion-exitosa', name: 'adopcion-exitosa', component: () => import('@/views/auth/AdopcionExitosaView.vue'), beforeEnter: [requireAuth(), requireRole('CIUDADANO')] },
     { path: '/apadrinar/:id', name: 'apadrinar', component: () => import('@/views/auth/ApadrinarView.vue'), beforeEnter: [requireAuth(to => `/apadrinar/${to.params.id}`), requireRole('PADRINO')] },
     { path: '/apadrinamiento-exitoso', name: 'apadrinamiento-exitoso', component: () => import('@/views/auth/ApadrinamientoExitosaView.vue'), beforeEnter: [requireAuth(), requireRole('PADRINO')] },

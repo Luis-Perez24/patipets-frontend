@@ -34,6 +34,26 @@ export class ShelterRepository extends IShelterRepository {
     return new ShelterRequest(mapShelterRequestFromBackend(result))
   }
 
+  async update(id, data) {
+    const formData = new FormData()
+    const json = {
+      nombre: data.nombre,
+      descripcion: data.descripcion || '',
+      direccion: data.direccion,
+      region: data.region,
+      comuna: data.comuna,
+      capacidad: Number(data.capacidad) || 0,
+      email: data.email,
+      numeroContacto: data.numeroContacto,
+    }
+    formData.append('datos', new Blob([JSON.stringify(json)], { type: 'application/json' }))
+    if (data.archivo) {
+      formData.append('archivo', data.archivo)
+    }
+    const result = await httpClient.requestFormData('PUT', `/refugios/${id}`, formData)
+    return new Shelter(mapShelterFromBackend(result))
+  }
+
   async getMyRequests() {
     const data = await httpClient.get('/refugios/mis-solicitudes')
     const list = Array.isArray(data) ? data : []
