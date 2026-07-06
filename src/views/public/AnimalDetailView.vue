@@ -24,6 +24,7 @@ const suggestions = ref([])
 const loading = ref(true)
 const error = ref('')
 const currentPhoto = ref(null)
+const slideDir = ref('next')
 const currentPhotoIndex = computed(() => {
   if (!currentPhoto.value || !animal.value?.photos) return -1
   return animal.value.photos.indexOf(currentPhoto.value)
@@ -33,6 +34,7 @@ function nextPhoto() {
   if (!animal.value?.photos) return
   const idx = currentPhotoIndex.value
   if (idx < animal.value.photos.length - 1) {
+    slideDir.value = 'next'
     currentPhoto.value = animal.value.photos[idx + 1]
   }
 }
@@ -41,8 +43,14 @@ function prevPhoto() {
   if (!animal.value?.photos) return
   const idx = currentPhotoIndex.value
   if (idx > 0) {
+    slideDir.value = 'prev'
     currentPhoto.value = animal.value.photos[idx - 1]
   }
+}
+
+function openPhoto(photo) {
+  slideDir.value = 'next'
+  currentPhoto.value = photo
 }
 
 function closeModal() {
@@ -130,14 +138,21 @@ function onApadrinar(animal) {
           v-if="animal.photos?.length > 1"
           class="mt-4 flex gap-2 overflow-x-auto pb-2"
         >
-          <img
+          <button
             v-for="(photo, idx) in animal.photos"
             :key="idx"
-            :src="photo"
-            :alt="`${animal.name} ${idx + 1}`"
-            class="w-24 h-24 rounded-lg object-cover border border-muted shrink-0 cursor-pointer hover:scale-105 hover:shadow-lg transition-all duration-200"
-            @click="currentPhoto = photo"
-          />
+            type="button"
+            :aria-label="`Ver foto ${idx + 1} de ${animal.name}`"
+            class="shrink-0 rounded-lg overflow-hidden border-2 transition-all duration-200 hover:scale-105 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive/40"
+            :class="photo === currentPhoto ? 'border-olive ring-2 ring-olive/40' : 'border-muted'"
+            @click="openPhoto(photo)"
+          >
+            <img
+              :src="photo"
+              :alt="`${animal.name} ${idx + 1}`"
+              class="w-24 h-24 object-cover"
+            />
+          </button>
         </div>
 
         <div class="mt-10 grid lg:grid-cols-3 gap-8">
@@ -157,46 +172,92 @@ function onApadrinar(animal) {
       </template>
     </div>
 
-    <div
-      v-if="currentPhoto"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
-      @click="closeModal"
-    >
-      <button
-        class="absolute top-4 right-4 text-white/80 hover:text-white transition-colors z-10"
-        @click.stop="closeModal"
+    <Transition name="lightbox-backdrop" appear>
+      <div
+        v-if="currentPhoto"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
+        @click="closeModal"
       >
-        <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-      </button>
+        <button
+          class="absolute top-4 right-4 text-white/80 hover:text-white transition-colors z-10"
+          @click.stop="closeModal"
+        >
+          <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
 
-      <button
-        v-if="currentPhotoIndex > 0"
-        class="absolute left-4 text-white/80 hover:text-white transition-colors z-10"
-        @click.stop="prevPhoto"
-      >
-        <svg class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-        </svg>
-      </button>
+        <button
+          v-if="currentPhotoIndex > 0"
+          class="absolute left-4 text-white/80 hover:text-white transition-colors z-10"
+          @click.stop="prevPhoto"
+        >
+          <svg class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
 
-      <img
-        :src="currentPhoto"
-        alt="Foto del animal"
-        class="max-w-2xl max-h-[80vh] w-full h-full object-contain p-4"
-        @click.stop
-      />
+        <Transition :name="slideDir === 'next' ? 'lightbox-slide-left' : 'lightbox-slide-right'" mode="out-in">
+          <img
+            :key="currentPhoto"
+            :src="currentPhoto"
+            alt="Foto del animal"
+            class="max-w-2xl max-h-[80vh] w-full h-full object-contain p-4"
+            @click.stop
+          />
+        </Transition>
 
-      <button
-        v-if="currentPhotoIndex < (animal?.photos?.length ?? 0) - 1"
-        class="absolute right-4 text-white/80 hover:text-white transition-colors z-10"
-        @click.stop="nextPhoto"
-      >
-        <svg class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-        </svg>
-      </button>
-    </div>
+        <span
+          v-if="animal?.photos?.length > 1"
+          class="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/80 text-sm font-medium bg-black/30 px-3 py-1 rounded-full"
+        >
+          {{ currentPhotoIndex + 1 }} / {{ animal.photos.length }}
+        </span>
+
+        <button
+          v-if="currentPhotoIndex < (animal?.photos?.length ?? 0) - 1"
+          class="absolute right-4 text-white/80 hover:text-white transition-colors z-10"
+          @click.stop="nextPhoto"
+        >
+          <svg class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </Transition>
   </main>
 </template>
+
+<style scoped>
+.lightbox-backdrop-enter-active,
+.lightbox-backdrop-leave-active {
+  transition: opacity 0.2s ease;
+}
+.lightbox-backdrop-enter-from,
+.lightbox-backdrop-leave-to {
+  opacity: 0;
+}
+
+.lightbox-slide-left-enter-active,
+.lightbox-slide-left-leave-active,
+.lightbox-slide-right-enter-active,
+.lightbox-slide-right-leave-active {
+  transition: all 0.25s ease;
+}
+.lightbox-slide-left-enter-from {
+  opacity: 0;
+  transform: translateX(24px);
+}
+.lightbox-slide-left-leave-to {
+  opacity: 0;
+  transform: translateX(-24px);
+}
+.lightbox-slide-right-enter-from {
+  opacity: 0;
+  transform: translateX(-24px);
+}
+.lightbox-slide-right-leave-to {
+  opacity: 0;
+  transform: translateX(24px);
+}
+</style>

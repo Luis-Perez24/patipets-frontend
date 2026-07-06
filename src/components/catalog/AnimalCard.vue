@@ -13,7 +13,7 @@ defineProps({
 <template>
   <router-link
     :to="`/animal/${animal.id}`"
-    class="group bg-white rounded-2xl shadow-sm border border-muted overflow-hidden flex flex-col hover:-translate-y-1 hover:shadow-lg transition-all duration-300"
+    class="group bg-white rounded-2xl shadow-card border border-muted overflow-hidden flex flex-col hover:-translate-y-1 hover:shadow-card-hover transition-all duration-300 ease-brand"
   >
     <div class="h-44 bg-olive/10 flex items-center justify-center relative overflow-hidden">
       <img

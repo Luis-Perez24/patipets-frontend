@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { useScrollReveal } from '@/composables/useScrollReveal'
 
 const props = defineProps({
   animal: { type: Object, required: true },
@@ -10,10 +11,16 @@ const shelterFullAddress = computed(() => {
     .filter(Boolean)
     .join(', ')
 })
+
+const { target, visible } = useScrollReveal()
 </script>
 
 <template>
-  <div class="bg-card-bg rounded-xl p-6 flex flex-col gap-4">
+  <div
+    ref="target"
+    class="bg-card-bg rounded-xl p-6 flex flex-col gap-4 transition-all duration-700 ease-brand"
+    :class="visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'"
+  >
     <div class="flex items-center gap-3">
       <div class="w-12 h-12 rounded-full bg-olive/20 flex items-center justify-center">
         <span class="text-olive font-bold text-lg">{{ animal.shelterName[0] }}</span>
