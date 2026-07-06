@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { DeleteAnimalUseCase } from '@/application/use-cases/shelter/DeleteAnimalUseCase'
 import AnimalCard from '@/components/catalog/AnimalCard.vue'
 import FormularioAnimal from '@/components/panel/FormularioAnimal.vue'
@@ -23,6 +23,25 @@ const error = ref('')
 const showDeleteConfirm = ref(false)
 const animalToDelete = ref(null)
 
+const searchQuery = ref('')
+const filterSpecies = ref('')
+const filterStatus = ref('')
+
+const filteredAnimals = computed(() => {
+  let list = props.animals
+  if (searchQuery.value.trim()) {
+    const q = searchQuery.value.toLowerCase().trim()
+    list = list.filter(a => a.name?.toLowerCase().includes(q))
+  }
+  if (filterSpecies.value) {
+    list = list.filter(a => a.species === filterSpecies.value)
+  }
+  if (filterStatus.value) {
+    list = list.filter(a => a.status === filterStatus.value)
+  }
+  return list
+})
+
 function openCreate() {
   editingAnimal.value = null
   showForm.value = true
@@ -45,6 +64,7 @@ async function handleDelete() {
   animalToDelete.value = null
   try {
     await deleteUseCase.execute(props.shelterId, animal.id)
+    error.value = ''
     emit('refresh')
   } catch (e) {
     error.value = e.message || 'Error al eliminar animal.'
@@ -77,13 +97,45 @@ function handleSaved() {
       </button>
     </div>
 
-    <div v-if="animals.length === 0" class="bg-white rounded-xl border border-muted p-8 text-center">
-      <p class="text-dark/60">No hay animales registrados en este refugio.</p>
+    <div class="flex flex-col sm:flex-row gap-3">
+      <div class="relative flex-1">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-dark/40" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input
+          v-model="searchQuery"
+          type="text"
+          placeholder="Buscar por nombre…"
+          class="w-full rounded-md border border-muted bg-white pl-9 pr-4 py-2 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+        />
+      </div>
+      <select
+        v-model="filterSpecies"
+        class="rounded-md border border-muted bg-white px-3 py-2 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none"
+      >
+        <option value="">Todas las especies</option>
+        <option value="Perro">Perros</option>
+        <option value="Gato">Gatos</option>
+        <option value="Otro">Otros</option>
+      </select>
+      <select
+        v-model="filterStatus"
+        class="rounded-md border border-muted bg-white px-3 py-2 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none"
+      >
+        <option value="">Todos los estados</option>
+        <option value="disponible">Disponibles</option>
+        <option value="en proceso">En proceso</option>
+        <option value="adoptado">Adoptados</option>
+      </select>
+    </div>
+
+    <div v-if="filteredAnimals.length === 0" class="bg-white rounded-xl border border-muted p-8 text-center">
+      <p class="text-dark/60">No se encontraron animales con los filtros actuales.</p>
     </div>
 
     <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
       <div
-        v-for="animal in animals"
+        v-for="animal in filteredAnimals"
         :key="animal.id"
         class="relative group"
       >

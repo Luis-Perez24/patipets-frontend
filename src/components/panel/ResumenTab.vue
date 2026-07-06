@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 
-defineProps({
+const props = defineProps({
   shelter: { type: Object, required: true },
   animals: { type: Array, required: true },
   applications: { type: Array, default: () => [] },

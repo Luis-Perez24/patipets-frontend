@@ -63,7 +63,7 @@ async function handleConfirmarEntrega(app) {
         class="bg-white rounded-xl border border-muted p-4 flex items-center gap-4"
       >
         <div class="w-10 h-10 rounded-full bg-olive/20 flex items-center justify-center shrink-0">
-          <span class="text-olive font-bold text-sm">{{ app.animalName[0] }}</span>
+          <span class="text-olive font-bold text-sm">{{ app.animalName?.[0] ?? '?' }}</span>
         </div>
 
         <div class="flex-1 min-w-0">

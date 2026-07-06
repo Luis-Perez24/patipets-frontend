@@ -33,11 +33,17 @@ const SUPPORT_TYPES = [
 ]
 
 onMounted(async () => {
+  const animalId = route.params.id
+  if (!animalId) {
+    error.value = 'ID de animal no especificado.'
+    loading.value = false
+    return
+  }
   try {
-    animal.value = await detailUseCase.execute(route.params.id)
+    animal.value = await detailUseCase.execute(animalId)
     if (!animal.value) error.value = 'Animal no encontrado.'
   } catch {
-    error.value = 'Error al cargar la información.'
+    error.value = 'Error al cargar la información del animal.'
   } finally {
     loading.value = false
   }

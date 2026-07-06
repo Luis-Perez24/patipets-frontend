@@ -1,8 +1,8 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import FormularioConvocatoria from '@/components/panel/FormularioConvocatoria.vue'
 
-defineProps({
+const props = defineProps({
   opportunities: { type: Array, required: true },
   shelterName: { type: String, default: '' },
   shelterId: { type: String, default: '' },
@@ -11,6 +11,12 @@ defineProps({
 const emit = defineEmits(['refresh'])
 
 const showForm = ref(false)
+const filterStatus = ref('')
+
+const filteredOpportunities = computed(() => {
+  if (!filterStatus.value) return props.opportunities
+  return props.opportunities.filter(o => o.status === filterStatus.value)
+})
 
 const HELP_ICONS = {
   paseos: 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6',
@@ -40,13 +46,29 @@ const HELP_LABELS = {
       </button>
     </div>
 
-    <div v-if="opportunities.length === 0" class="bg-white rounded-xl border border-muted p-8 text-center">
-      <p class="text-dark/60">No hay convocatorias publicadas.</p>
+    <div class="flex gap-2">
+      <button
+        v-for="opt in [ { value: '', label: 'Todas' }, { value: 'abierta', label: 'Abiertas' }, { value: 'cerrada', label: 'Cerradas' } ]"
+        :key="opt.value"
+        :class="[
+          'px-3 py-1.5 text-xs font-semibold rounded-md transition-colors',
+          filterStatus === opt.value
+            ? 'bg-olive text-white'
+            : 'bg-muted text-dark/60 hover:text-dark'
+        ]"
+        @click="filterStatus = opt.value"
+      >
+        {{ opt.label }}
+      </button>
+    </div>
+
+    <div v-if="filteredOpportunities.length === 0" class="bg-white rounded-xl border border-muted p-8 text-center">
+      <p class="text-dark/60">No hay convocatorias con el filtro seleccionado.</p>
     </div>
 
     <div v-else class="flex flex-col gap-3">
       <div
-        v-for="opp in opportunities"
+        v-for="opp in filteredOpportunities"
         :key="opp.id"
         class="bg-white rounded-xl border border-muted p-4 flex items-center gap-4"
       >
@@ -63,7 +85,10 @@ const HELP_LABELS = {
           </p>
         </div>
 
-        <span class="bg-olive/10 text-olive text-xs font-medium px-2.5 py-1 rounded-full shrink-0">
+        <span
+          :class="opp.status === 'abierta' ? 'bg-green-100 text-green-700' : 'bg-muted text-dark/50'"
+          class="text-xs font-medium px-2.5 py-1 rounded-full shrink-0"
+        >
           {{ opp.statusLabel }}
         </span>
       </div>

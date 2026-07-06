@@ -421,7 +421,7 @@ export function mapAlertaToVolunteerOpportunity(raw) {
     id: String(raw.id ?? ''),
     shelterId: String(raw.refugioId ?? ''),
     shelterName: raw.refugioNombre || '',
-    shelterLocation: '',
+    shelterLocation: raw.refugioUbicacion ?? '',
     title: raw.titulo ?? '',
     description: raw.descripcion ?? '',
     helpType: raw.tipoAyuda ? raw.tipoAyuda.toLowerCase() : '',

@@ -292,8 +292,17 @@ function handleCancel() {
             </div>
           </div>
 
+          <div v-if="success" class="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start gap-3">
+            <svg class="w-5 h-5 text-green-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div>
+              <p class="font-semibold text-green-800 text-sm">Refugio actualizado correctamente</p>
+              <p class="text-green-700 text-xs mt-0.5">Redirigiendo al panel…</p>
+            </div>
+          </div>
+
           <p v-if="error" class="text-red-600 text-sm">{{ error }}</p>
-          <p v-if="success" class="text-green-600 text-sm">Refugio actualizado correctamente. Redirigiendo…</p>
 
           <div class="flex gap-3 justify-end pt-2">
             <button
