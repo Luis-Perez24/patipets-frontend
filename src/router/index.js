@@ -12,6 +12,7 @@ const router = createRouter({
     { path: '/login', name: 'login', component: () => import('@/views/auth/LoginView.vue') },
     { path: '/registro', name: 'registro', component: () => import('@/views/auth/RegistroView.vue') },
     { path: '/recuperar', name: 'recuperar', component: () => import('@/views/auth/RecuperarView.vue') },
+    { path: '/restablecer', name: 'restablecer', component: () => import('@/views/auth/RestablecerPasswordView.vue') },
     { path: '/privacidad', name: 'privacidad', component: () => import('@/views/public/PrivacidadView.vue') },
     { path: '/terminos', name: 'terminos', component: () => import('@/views/public/TerminosView.vue') },
     { path: '/refugio/:id', name: 'shelter-detail', component: () => import('@/views/public/ShelterDetailView.vue') },
