@@ -30,10 +30,17 @@ export function requireShelterOwner(shelterIdParam) {
   return async (to, from, next) => {
     const auth = useAuthStore()
     await auth.restoreSession()
-    const shelterId = to.params[shelterIdParam]
-    if (!auth.user?.shelterId || auth.user.shelterId !== shelterId) {
-      return next('/perfil')
+    const shelterIdInUrl = to.params[shelterIdParam]
+    const userShelterId = auth.user?.shelterId
+
+    if (userShelterId && shelterIdInUrl === userShelterId) {
+      return next()
     }
-    next()
+
+    if (userShelterId && shelterIdInUrl !== userShelterId) {
+      return next(`/panel-refugio/${userShelterId}`)
+    }
+
+    return next('/perfil')
   }
 }

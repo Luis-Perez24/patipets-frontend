@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificacionesStore } from '@/stores/notificaciones'
@@ -13,6 +13,12 @@ const router = useRouter()
 const isMenuOpen = ref(false)
 const showNotif = ref(false)
 let pollHandle = null
+
+const isRefugio = computed(() => auth.user?.roles?.includes('REFUGIO'))
+const panelRefugioUrl = computed(() => {
+  const id = auth.user?.shelterId
+  return id ? `/panel-refugio/${id}` : '/perfil'
+})
 
 function handleLogout() {
   auth.logout()
@@ -185,8 +191,8 @@ function closeMenu() {
           Admin
         </router-link>
         <router-link
-          v-if="auth.user?.roles?.includes('REFUGIO') && auth.user?.shelterId"
-          :to="`/panel-refugio/${auth.user.shelterId}`"
+          v-if="isRefugio"
+          :to="panelRefugioUrl"
           class="text-sm font-semibold text-olive hover:underline"
         >
           Mi Refugio
@@ -310,8 +316,8 @@ function closeMenu() {
               Panel Admin
             </router-link>
             <router-link
-              v-if="auth.user?.roles?.includes('REFUGIO') && auth.user?.shelterId"
-              :to="`/panel-refugio/${auth.user.shelterId}`"
+              v-if="isRefugio"
+              :to="panelRefugioUrl"
               class="font-jakarta text-olive text-lg font-semibold py-2 block"
               @click="closeMenu"
             >

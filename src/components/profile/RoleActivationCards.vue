@@ -37,6 +37,7 @@ const ROLES = [
 const ROLE_LABELS = { VOLUNTARIO: 'Voluntario', PADRINO: 'Padrino', REFUGIO: 'Refugio' }
 
 const pendingRole = ref(null)
+const panelError = ref('')
 
 function handleClick(roleKey) {
   if (currentRole.value === roleKey) {
@@ -60,8 +61,11 @@ function cancelSwitch() {
 }
 
 function goToPanel() {
+  panelError.value = ''
   if (props.shelterId) {
     router.push(`/panel-refugio/${props.shelterId}`)
+  } else if (currentRole.value === 'REFUGIO') {
+    panelError.value = 'No se pudo cargar la información del refugio. Recarga la página.'
   } else {
     emit('request-shelter')
   }
@@ -119,6 +123,7 @@ function goToPanel() {
                 ? 'Tienes un refugio aprobado. Accede al panel para gestionar animales, postulaciones y más.'
                 : '¿Eres administrador de un refugio? Solicita una cuenta oficial para gestionar tu santuario en PatiPets.' }}
             </p>
+            <p v-if="panelError" class="text-xs text-red-600">{{ panelError }}</p>
           </div>
           <button
             v-if="currentRole === 'REFUGIO'"
