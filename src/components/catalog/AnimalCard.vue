@@ -13,13 +13,13 @@ defineProps({
 <template>
   <router-link
     :to="`/animal/${animal.id}`"
-    class="bg-white rounded-2xl shadow-sm border border-muted overflow-hidden flex flex-col hover:shadow-md transition-shadow"
+    class="group bg-white rounded-2xl shadow-sm border border-muted overflow-hidden flex flex-col hover:-translate-y-1 hover:shadow-lg transition-all duration-300"
   >
     <div class="h-44 bg-olive/10 flex items-center justify-center relative overflow-hidden">
       <img
         :src="getAnimalImage(animal)"
         :alt="animal.name"
-        class="w-full h-full object-cover"
+        class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
       />
       <span
         :class="getAnimalStatusClass(animal.status)"
