@@ -92,37 +92,48 @@ onMounted(load)
     </div>
 
     <template v-else>
-      <div class="flex flex-col gap-3">
-        <div
-          v-for="sol in solicitudes"
-          :key="'a-' + sol.id"
-          class="bg-white rounded-xl border border-muted border-l-2 border-l-sky-400 p-5 hover:shadow-sm transition-shadow"
-        >
-          <div class="flex items-start gap-4">
-            <div class="w-11 h-11 rounded-full bg-sky-100 flex items-center justify-center shrink-0 overflow-hidden">
-              <img v-if="sol.animalFoto" :src="sol.animalFoto" :alt="sol.animalName" class="w-full h-full object-cover" />
-              <span v-else class="text-sky-600 font-bold text-base">{{ sol.animalName?.[0] || '?' }}</span>
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <h4 class="font-semibold text-heading">{{ sol.animalName || 'Animal #' + sol.animalId }}</h4>
+      <div class="bg-white rounded-xl border border-muted overflow-hidden">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-muted/50 text-left text-xs font-bold text-dark/60 uppercase tracking-wider">
+              <th scope="col" class="px-4 py-3">Animal</th>
+              <th scope="col" class="px-4 py-3">Solicitante</th>
+              <th scope="col" class="px-4 py-3">Refugio</th>
+              <th scope="col" class="px-4 py-3">Contacto</th>
+              <th scope="col" class="px-4 py-3">Fecha Solicitud</th>
+              <th scope="col" class="px-4 py-3">Estado</th>
+              <th scope="col" class="px-4 py-3 text-right">Acción</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-muted">
+            <tr v-for="sol in solicitudes" :key="'a-' + sol.id" class="hover:bg-muted/30 transition-colors">
+              <td class="px-4 py-3 font-medium text-heading">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-full bg-sky-100 flex items-center justify-center shrink-0 overflow-hidden">
+                    <img v-if="sol.animalFoto" :src="sol.animalFoto" :alt="sol.animalName" class="w-full h-full object-cover" />
+                    <span v-else class="text-sky-600 font-bold text-xs">{{ sol.animalName?.[0] || '?' }}</span>
+                  </div>
+                  <span class="max-w-[120px] truncate" :title="sol.animalName || 'Animal #' + sol.animalId">{{ sol.animalName || 'Animal #' + sol.animalId }}</span>
+                </div>
+              </td>
+              <td class="px-4 py-3 text-dark/70 max-w-[120px] truncate" :title="sol.nombreCompleto">{{ sol.nombreCompleto }}</td>
+              <td class="px-4 py-3 text-dark/70 max-w-[120px] truncate" :title="sol.refugioName">{{ sol.refugioName }}</td>
+              <td class="px-4 py-3 text-dark/70">{{ sol.numeroContacto }}</td>
+              <td class="px-4 py-3 text-dark/50 text-xs">{{ formatDate(sol.fechaCreacion) }}</td>
+              <td class="px-4 py-3">
                 <span class="bg-amber-100 text-amber-800 text-xs font-semibold px-2 py-0.5 rounded-full">{{ sol.estado }}</span>
-              </div>
-              <div class="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-xs text-dark/60">
-                <span>{{ sol.nombreCompleto }}</span>
-                <span>{{ sol.refugioName }}</span>
-                <span>{{ sol.numeroContacto }}</span>
-              </div>
-              <p class="text-xs text-dark/40 mt-1">{{ formatDate(sol.fechaCreacion) }}</p>
-            </div>
-            <button
-              class="bg-sky-50 text-sky-700 text-xs font-semibold px-4 py-1.5 rounded-md hover:bg-sky-100 transition-colors shrink-0 mt-1"
-              @click="openDetail(sol)"
-            >
-              Ver detalles
-            </button>
-          </div>
-        </div>
+              </td>
+              <td class="px-4 py-3 text-right">
+                <button
+                  class="bg-sky-50 text-sky-700 text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-sky-100 transition-colors"
+                  @click="openDetail(sol)"
+                >
+                  Ver detalles
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </template>
 
