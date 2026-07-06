@@ -81,8 +81,14 @@ onMounted(loadData)
         <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-6">
           <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div class="flex items-center gap-4">
-              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-olive to-olive/80 flex items-center justify-center text-white text-2xl font-bold shrink-0 shadow-sm">
-                {{ shelter.initial }}
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-olive to-olive/80 flex items-center justify-center text-white text-2xl font-bold shrink-0 shadow-sm overflow-hidden">
+                <img
+                  v-if="shelter.photo"
+                  :src="shelter.photo"
+                  :alt="shelter.name"
+                  class="w-full h-full object-cover"
+                />
+                <span v-else>{{ shelter.initial }}</span>
               </div>
               <div class="min-w-0">
                 <h1 class="text-3xl font-bold text-heading">{{ shelter.name }}</h1>

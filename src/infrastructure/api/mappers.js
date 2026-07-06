@@ -123,10 +123,13 @@ export function mapShelterFromBackend(raw) {
     location: raw.direccion ?? '',
     region: raw.region ?? '',
     address: raw.direccion ?? '',
+    comuna: raw.comuna ?? '',
     phone: raw.telefono ?? raw.numero_contacto ?? '',
     email: raw.email ?? '',
     latitud: raw.latitud ?? null,
     longitud: raw.longitud ?? null,
+    photo: raw.foto ?? null,
+    capacity: raw.capacidad ?? 0,
     animalCount: raw.cantidadAnimales ?? raw.animalCount ?? raw.capacidad ?? 0,
     foundedYear: raw.anioFundacion ?? raw.foundedYear ?? (raw.fecha_creacion ? new Date(raw.fecha_creacion).getFullYear().toString() : ''),
   }

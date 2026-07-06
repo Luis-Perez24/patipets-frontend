@@ -96,13 +96,19 @@ watch(() => route.params.id, loadData)
           </button>
 
           <div class="flex items-center gap-6">
-            <div class="w-20 h-20 rounded-full bg-olive flex items-center justify-center text-white text-3xl font-bold shrink-0">
-              {{ shelter.name[0] }}
+            <div class="w-20 h-20 rounded-full bg-olive flex items-center justify-center text-white text-3xl font-bold shrink-0 overflow-hidden">
+              <img
+                v-if="shelter.photo"
+                :src="shelter.photo"
+                :alt="shelter.name"
+                class="w-full h-full object-cover"
+              />
+              <span v-else>{{ shelter.name[0] }}</span>
             </div>
             <div>
               <h1 class="text-3xl font-extrabold text-heading">{{ shelter.name }}</h1>
               <p class="text-dark/60 mt-1">{{ shelter.address }}</p>
-              <p class="text-dark/60">{{ shelter.location }}, {{ shelter.region }}</p>
+              <p class="text-dark/60">{{ shelter.location }}{{ shelter.comuna ? ', ' + shelter.comuna : '' }}, {{ shelter.region }}</p>
             </div>
           </div>
 

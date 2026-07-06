@@ -14,10 +14,16 @@ function goToDetail() {
 
 <template>
   <div class="bg-white rounded-2xl shadow-sm border border-muted overflow-hidden flex flex-col hover:shadow-md transition-shadow">
-    <div class="h-36 bg-gradient-to-br from-olive/20 to-olive/5 flex items-center justify-center relative">
-      <span class="text-olive/30 text-6xl font-bold">{{ shelter.initial }}</span>
-      <div class="absolute top-3 right-3 bg-olive text-white text-xs font-semibold px-2.5 py-1 rounded-full">
-        {{ shelter.animalCount }} {{ shelter.animalCount === 1 ? 'animal' : 'animales' }}
+    <div class="h-36 bg-gradient-to-br from-olive/20 to-olive/5 flex items-center justify-center relative overflow-hidden">
+      <img
+        v-if="shelter.photo"
+        :src="shelter.photo"
+        :alt="shelter.name"
+        class="w-full h-full object-cover"
+      />
+      <span v-else class="text-olive/30 text-6xl font-bold">{{ shelter.initial }}</span>
+      <div class="absolute top-3 right-3 bg-olive/90 text-white text-xs font-semibold px-2.5 py-1 rounded-full backdrop-blur-sm">
+        Cap. {{ shelter.capacity }}
       </div>
     </div>
 
