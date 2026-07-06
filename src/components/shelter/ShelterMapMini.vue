@@ -62,15 +62,13 @@ const showFallback = ref(!hasCoords.value)
   <div class="bg-white rounded-xl border border-muted p-4">
     <div class="flex items-center justify-between mb-3">
       <h3 class="text-sm font-semibold text-heading">Ubicación</h3>
-      <a
+      <router-link
         v-if="hasCoords"
-        :href="`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=15/${lat}/${lng}`"
-        target="_blank"
-        rel="noopener"
+        :to="{ path: '/refugios', query: { tab: 'mapa' } }"
         class="text-xs text-olive font-medium hover:underline"
       >
         Ver en mapa completo
-      </a>
+      </router-link>
     </div>
 
     <div v-if="hasCoords" class="relative w-full bg-olive/5 rounded-lg overflow-hidden" style="aspect-ratio: 15 / 8">
