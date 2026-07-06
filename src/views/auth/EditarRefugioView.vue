@@ -33,6 +33,7 @@ const comuna = ref('')
 const capacidad = ref('')
 const email = ref('')
 const numeroContacto = ref('')
+const manualCoords = ref(false)
 const latitud = ref(null)
 const longitud = ref(null)
 const fotoPreview = ref(null)
@@ -74,8 +75,20 @@ const isDirty = computed(() => {
     String(capacidad.value) !== String(initial.value.capacidad || '') ||
     email.value !== (initial.value.email || '') ||
     numeroContacto.value !== (initial.value.phone || '') ||
-    !!fotoFile.value
+    !!fotoFile.value ||
+    (manualCoords.value && (latitud.value !== (initial.value.latitud ?? null) || longitud.value !== (initial.value.longitud ?? null)))
 })
+
+const previewLat = computed(() => manualCoords.value ? latitud.value : (initial.value.latitud ?? null))
+const previewLng = computed(() => manualCoords.value ? longitud.value : (initial.value.longitud ?? null))
+
+function toggleManualCoords() {
+  if (!manualCoords.value) {
+    latitud.value = initial.value.latitud ?? null
+    longitud.value = initial.value.longitud ?? null
+  }
+  manualCoords.value = !manualCoords.value
+}
 const hasSaved = ref(false)
 
 const isValid = computed(() => {
@@ -165,8 +178,8 @@ async function handleSubmit() {
       capacidad: Number(capacidad.value),
       email: email.value.trim(),
       numeroContacto: numeroContacto.value.trim(),
-      latitud: latitud.value,
-      longitud: longitud.value,
+      latitud: manualCoords.value ? latitud.value : null,
+      longitud: manualCoords.value ? longitud.value : null,
       archivo: fotoFile.value,
     })
     isDirty.value = false
@@ -361,14 +374,23 @@ onBeforeRouteLeave((to, from, next) => {
           </div>
 
           <div>
-            <label class="text-xs font-semibold text-dark">Ubicación en el mapa (opcional)</label>
-            <p class="text-xs text-dark/50 mt-1 mb-2">Si cambias la dirección manualmente, actualiza las coordenadas arrastrando el pin o ingresa latitud/longitud.</p>
+            <label class="text-xs font-semibold text-dark">Ubicación en el mapa</label>
+            <p class="text-xs text-dark/50 mt-1 mb-2">
+              Si cambias la dirección, región o comuna, la ubicación se recalcula automáticamente al guardar.
+            </p>
             <ShelterMapMini
-              :lat="latitud"
-              :lng="longitud"
+              :lat="previewLat"
+              :lng="previewLng"
               label="Mi refugio"
             />
-            <div class="grid grid-cols-2 gap-3 mt-3">
+            <button
+              type="button"
+              class="text-xs text-olive font-medium hover:underline mt-2"
+              @click="toggleManualCoords"
+            >
+              {{ manualCoords ? 'Usar ubicación automática por comuna' : 'Ajustar coordenadas manualmente (avanzado)' }}
+            </button>
+            <div v-if="manualCoords" class="grid grid-cols-2 gap-3 mt-3">
               <div>
                 <label class="text-xs font-medium text-dark">Latitud</label>
                 <input
