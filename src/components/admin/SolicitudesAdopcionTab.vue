@@ -125,7 +125,7 @@ onMounted(load)
               </td>
               <td class="px-4 py-3 text-right">
                 <button
-                  class="bg-sky-50 text-sky-700 text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-sky-100 transition-colors"
+                  class="text-dark/70 hover:bg-dark/5 hover:text-dark text-xs font-semibold px-3 py-1.5 rounded-md transition-colors border border-transparent hover:border-dark/10"
                   @click="openDetail(sol)"
                 >
                   Ver detalles

@@ -88,7 +88,7 @@ const TABS = [
 <template>
   <div class="min-h-screen bg-cream/30 font-jakarta">
     <div class="flex">
-      <aside class="w-64 shrink-0 sticky top-0 h-screen bg-white/80 backdrop-blur-xl border-r border-olive/10 shadow-sm hidden lg:flex flex-col transition-all duration-300">
+      <aside class="w-64 shrink-0 sticky top-0 h-screen bg-white border-r border-olive/10 shadow-sm hidden lg:flex flex-col">
         <div class="p-6 border-b border-olive/10">
           <div class="flex items-center gap-4">
             <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-olive to-olive/80 flex items-center justify-center text-white text-base font-extrabold shadow-md">
@@ -128,7 +128,7 @@ const TABS = [
       </aside>
 
       <main class="flex-1 min-w-0 bg-cream/30">
-        <div class="bg-white/60 backdrop-blur-lg border-b border-olive/10 shadow-sm sticky top-0 z-10">
+        <div class="bg-white border-b border-olive/10 shadow-sm sticky top-0 z-10">
           <div class="max-w-6xl mx-auto px-6 lg:px-10 py-5 flex items-center justify-between">
             <div>
               <h1 class="text-2xl font-extrabold text-olive tracking-tight">Administración</h1>
@@ -138,23 +138,14 @@ const TABS = [
         </div>
 
         <div class="max-w-6xl mx-auto px-6 lg:px-10 py-8">
-          <transition mode="out-in"
-            enter-active-class="transition-all duration-300 ease-out"
-            enter-from-class="opacity-0 translate-y-4"
-            enter-to-class="opacity-100 translate-y-0"
-            leave-active-class="transition-all duration-200 ease-in"
-            leave-from-class="opacity-100 translate-y-0"
-            leave-to-class="opacity-0 -translate-y-4"
-          >
-            <div :key="activeTab">
-              <DashboardTab v-if="activeTab === 'dashboard'" />
-              <SolicitudesPendientesTab v-if="activeTab === 'solicitudes'" />
-              <SolicitudesAdopcionTab v-if="activeTab === 'adopciones'" />
-              <AnimalesAdminTab v-if="activeTab === 'animales'" />
-              <RefugiosAdminTab v-if="activeTab === 'refugios'" />
-              <UsuariosTab v-if="activeTab === 'usuarios'" />
-            </div>
-          </transition>
+          <KeepAlive>
+            <DashboardTab v-if="activeTab === 'dashboard'" key="dashboard" />
+            <SolicitudesPendientesTab v-else-if="activeTab === 'solicitudes'" key="solicitudes" />
+            <SolicitudesAdopcionTab v-else-if="activeTab === 'adopciones'" key="adopciones" />
+            <AnimalesAdminTab v-else-if="activeTab === 'animales'" key="animales" />
+            <RefugiosAdminTab v-else-if="activeTab === 'refugios'" key="refugios" />
+            <UsuariosTab v-else-if="activeTab === 'usuarios'" key="usuarios" />
+          </KeepAlive>
         </div>
       </main>
     </div>

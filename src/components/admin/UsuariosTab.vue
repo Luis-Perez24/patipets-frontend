@@ -51,7 +51,6 @@ async function loadUsers() {
   try {
     const filters = { page: page.value, size }
     if (search.value.trim()) {
-      filters.size = 1000
       filters.page = 0
     }
     if (roleFilter.value) filters.rol = roleFilter.value
@@ -251,15 +250,15 @@ onMounted(loadUsers)
             <td class="px-4 py-3 text-right">
               <div class="flex items-center justify-end gap-1.5">
                 <button
-                  class="bg-indigo-50 text-indigo-700 text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-indigo-100 transition-colors"
+                  class="text-dark/70 hover:bg-dark/5 hover:text-dark text-xs font-semibold px-3 py-1.5 rounded-md transition-colors border border-transparent hover:border-dark/10"
                   @click="openDetail(user.id)"
                 >
                   Ver detalle
                 </button>
                 <button
                   :disabled="processing === user.id"
-                  :class="user.blocked ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'bg-red-100 text-red-700 hover:bg-red-200'"
-                  class="text-xs font-semibold px-3 py-1.5 rounded-md transition-colors disabled:opacity-50"
+                  :class="user.blocked ? 'text-green-700 hover:bg-green-50 hover:border-green-200' : 'text-red-700 hover:bg-red-50 hover:border-red-200'"
+                  class="text-xs font-semibold px-3 py-1.5 rounded-md transition-colors border border-transparent disabled:opacity-50"
                   @click.stop="confirmToggleBlock(user)"
                 >
                   {{ user.blocked ? 'Desbloquear' : 'Bloquear' }}
