@@ -15,7 +15,7 @@ const route = useRoute()
 
       <h1 class="text-2xl font-bold text-heading">Postulación enviada</h1>
       <p class="text-dark/70 mt-3 leading-relaxed">
-        Te has inscrito en <strong>{{ route.query.title || 'la convocatoria' }}</strong>.
+        Te has inscrito en <strong>{{ route.query.title || 'la alerta' }}</strong>.
         El refugio se comunicará contigo para coordinar los detalles.
       </p>
 
@@ -30,7 +30,7 @@ const route = useRoute()
           to="/voluntariado"
           class="w-full border border-muted text-dark font-medium text-sm rounded-md py-3 hover:bg-muted transition-colors"
         >
-          Ver más convocatorias
+          Ver más alertas
         </router-link>
       </div>
     </div>

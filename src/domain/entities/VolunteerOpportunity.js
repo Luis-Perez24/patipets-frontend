@@ -3,6 +3,7 @@ export class VolunteerOpportunity {
     id, shelterId, shelterName, shelterLocation,
     title, description, helpType, date, requiredProfile,
     status = 'abierta', createdAt,
+    urgencyLevel = 'MEDIO',
   }) {
     this.id = id
     this.shelterId = shelterId
@@ -15,6 +16,7 @@ export class VolunteerOpportunity {
     this.requiredProfile = requiredProfile
     this.status = status
     this.createdAt = createdAt || new Date().toISOString()
+    this.urgencyLevel = urgencyLevel
   }
 
   get formattedDate() {
@@ -28,7 +30,13 @@ export class VolunteerOpportunity {
   }
 
   get helpTypeLabel() {
+    if (!this.helpType) return ''
     const labels = { paseos: 'Paseos', limpieza: 'Limpieza', transporte: 'Transporte', atencion: 'Atención', otros: 'Otros' }
     return labels[this.helpType] || this.helpType
+  }
+
+  get urgencyLabel() {
+    const labels = { BAJO: 'Bajo', MEDIO: 'Medio', URGENTE: 'Urgente' }
+    return labels[this.urgencyLevel] || this.urgencyLevel
   }
 }

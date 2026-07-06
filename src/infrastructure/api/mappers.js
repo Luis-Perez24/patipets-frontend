@@ -399,19 +399,19 @@ export function mapSolicitudFromBackend(raw) {
   }
 }
 
-export function mapAlertaToVolunteerOpportunity(raw, shelterLookup) {
-  const shelter = shelterLookup?.[raw.refugioId] || {}
+export function mapAlertaToVolunteerOpportunity(raw) {
   return {
     id: String(raw.id ?? ''),
     shelterId: String(raw.refugioId ?? ''),
-    shelterName: raw.refugioNombre || shelter.name || '',
-    shelterLocation: shelter.location || '',
+    shelterName: raw.refugioNombre || '',
+    shelterLocation: '',
     title: raw.titulo ?? '',
     description: raw.descripcion ?? '',
     helpType: raw.tipoAyuda ? raw.tipoAyuda.toLowerCase() : '',
     date: raw.fecha ?? '',
     requiredProfile: raw.perfilRequerido ?? '',
     status: raw.activa !== false ? 'abierta' : 'cerrada',
+    urgencyLevel: raw.nivelUrgencia ?? 'MEDIO',
     createdAt: raw.createdAt ?? new Date().toISOString(),
   }
 }
@@ -454,7 +454,7 @@ export function mapRespuestaToVolunteerApplication(raw) {
 
 export function mapApplicationToRespuesta(data) {
   return {
-    tipoAyuda: (data.helpType || 'OTRO').toUpperCase(),
+    tipoAyuda: (data.helpType || 'OTROS').toUpperCase(),
     mensaje: data.message || '',
     disponibilidad: data.availability || '',
   }

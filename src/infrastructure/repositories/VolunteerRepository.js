@@ -9,17 +9,11 @@ import {
   mapApplicationToRespuesta,
 } from '@/infrastructure/api/mappers'
 
-function isVolunteerAlerta(item) {
-  return item.tipoAyuda != null && item.tipoAyuda !== ''
-}
-
 export class VolunteerRepository extends IVolunteerRepository {
   async getOpportunities() {
     const raw = await httpClient.get('/alertas/activas?page=0&size=50')
     const list = Array.isArray(raw) ? raw : []
-    return list
-      .filter(isVolunteerAlerta)
-      .map(item => new VolunteerOpportunity(mapAlertaToVolunteerOpportunity(item)))
+    return list.map(item => new VolunteerOpportunity(mapAlertaToVolunteerOpportunity(item)))
   }
 
   async getOpportunityById(id) {
@@ -30,9 +24,7 @@ export class VolunteerRepository extends IVolunteerRepository {
   async getByShelterId(shelterId) {
     const raw = await httpClient.get(`/alertas/refugio/${shelterId}`)
     const list = Array.isArray(raw) ? raw : []
-    return list
-      .filter(isVolunteerAlerta)
-      .map(item => new VolunteerOpportunity(mapAlertaToVolunteerOpportunity(item)))
+    return list.map(item => new VolunteerOpportunity(mapAlertaToVolunteerOpportunity(item)))
   }
 
   async createOpportunity(data) {

@@ -36,7 +36,7 @@ onMounted(async () => {
     const all = await getOppsUseCase.execute()
     opportunity.value = all.find(o => o.id === route.params.id) || null
     if (opportunity.value) {
-      helpType.value = opportunity.value.helpType
+      helpType.value = opportunity.value.helpType || ''
     }
     if (!opportunity.value) error.value = 'Convocatoria no encontrada.'
   } catch {
@@ -74,6 +74,12 @@ async function handleSubmit() {
 function handleCancel() {
   router.push('/voluntariado')
 }
+
+const URGENCY_STYLES = {
+  URGENTE: 'bg-red-100 text-red-700',
+  MEDIO: 'bg-amber-100 text-amber-700',
+  BAJO: 'bg-blue-100 text-blue-700',
+}
 </script>
 
 <template>
@@ -94,7 +100,15 @@ function handleCancel() {
       </div>
 
       <template v-else-if="opportunity">
-        <h1 class="text-2xl font-bold text-heading mb-2">{{ opportunity.title }}</h1>
+        <div class="flex items-start justify-between gap-3 mb-2">
+          <h1 class="text-2xl font-bold text-heading">{{ opportunity.title }}</h1>
+          <span
+            class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full"
+            :class="URGENCY_STYLES[opportunity.urgencyLevel] || 'bg-blue-100 text-blue-700'"
+          >
+            {{ opportunity.urgencyLabel }}
+          </span>
+        </div>
         <p class="text-sm text-dark/60 mb-8">{{ opportunity.shelterName }} · {{ opportunity.formattedDate }}</p>
 
         <div v-if="submitting" class="flex items-center justify-center py-16">

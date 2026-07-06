@@ -17,11 +17,11 @@ export function requireAdmin(to, from, next) {
   next()
 }
 
-export function requireRole(role) {
+export function requireRole(...roles) {
   return async (to, from, next) => {
     const auth = useAuthStore()
     await auth.restoreSession()
-    if (!auth.user?.roles?.includes(role)) return next('/perfil')
+    if (!auth.user?.roles?.some(r => roles.includes(r))) return next('/perfil')
     next()
   }
 }
