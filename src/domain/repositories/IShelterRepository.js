@@ -7,6 +7,10 @@ export class IShelterRepository {
     throw new Error('IShelterRepository: getById() not implemented')
   }
 
+  async getHistorial(_id) {
+    throw new Error('IShelterRepository: getHistorial() not implemented')
+  }
+
   async requestShelter(_data) {
     throw new Error('IShelterRepository: requestShelter() not implemented')
   }
