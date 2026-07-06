@@ -18,4 +18,15 @@ export class SponsorshipRepository extends ISponsorshipRepository {
     const list = Array.isArray(raw) ? raw : []
     return list.map(item => new Sponsorship(mapApadrinamientoToSponsorship(item)))
   }
+
+  async getByShelterId(shelterId) {
+    const raw = await httpClient.get(`/apadrinamientos/refugio/${shelterId}`)
+    const list = Array.isArray(raw) ? raw : []
+    return list.map(item => new Sponsorship(mapApadrinamientoToSponsorship(item)))
+  }
+
+  async cancelByRefugio(id, motivo) {
+    const result = await httpClient.put(`/apadrinamientos/${id}/cancelar-refugio`, { motivo: motivo || '' })
+    return new Sponsorship(mapApadrinamientoToSponsorship(result))
+  }
 }

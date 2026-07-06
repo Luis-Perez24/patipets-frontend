@@ -13,6 +13,7 @@ import PostulacionesTab from '@/components/panel/PostulacionesTab.vue'
 import ConvocatoriasTab from '@/components/panel/ConvocatoriasTab.vue'
 import AlertasTab from '@/components/panel/AlertasTab.vue'
 import InscripcionesTab from '@/components/panel/InscripcionesTab.vue'
+import ApadrinamientosTab from '@/components/panel/ApadrinamientosTab.vue'
 
 const route = useRoute()
 const { shelter: shelterRepo, animal: animalRepo, adoption: adoptionRepo, volunteer: volunteerRepo } = useRepositories()
@@ -35,6 +36,7 @@ const TABS = [
   { key: 'postulaciones', label: 'Postulaciones' },
   { key: 'convocatorias', label: 'Convocatorias' },
   { key: 'inscripciones', label: 'Inscripciones' },
+  { key: 'apadrinamientos', label: 'Apadrinamientos' },
   { key: 'alertas', label: 'Alertas' },
 ]
 
@@ -156,6 +158,11 @@ onMounted(loadData)
         />
         <InscripcionesTab
           v-if="activeTab === 'inscripciones'"
+          :shelter-id="shelter.id"
+          @refresh="loadData"
+        />
+        <ApadrinamientosTab
+          v-if="activeTab === 'apadrinamientos'"
           :shelter-id="shelter.id"
           @refresh="loadData"
         />

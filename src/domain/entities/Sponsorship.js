@@ -1,7 +1,7 @@
 export class Sponsorship {
   constructor({
     id, animalId, animalName, shelterId, shelterName,
-    userId, userName, supportType, commitment,
+    userId, userName, userEmail, supportType, commitment,
     status = 'activo', createdAt,
   }) {
     this.id = id
@@ -11,6 +11,7 @@ export class Sponsorship {
     this.shelterName = shelterName
     this.userId = userId
     this.userName = userName
+    this.userEmail = userEmail || ''
     this.supportType = supportType
     this.commitment = commitment
     this.status = status
