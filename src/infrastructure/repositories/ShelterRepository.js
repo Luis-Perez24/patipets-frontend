@@ -1,11 +1,13 @@
 import { IShelterRepository } from '@/domain/repositories/IShelterRepository'
 import { Shelter } from '@/domain/entities/Shelter'
+import { ShelterHistorial } from '@/domain/entities/ShelterHistorial'
 import { ShelterRequest } from '@/domain/entities/ShelterRequest'
 import { httpClient } from '@/infrastructure/api/httpClient'
 import {
   mapShelterFromBackend,
   mapShelterRequestToBackend,
   mapShelterRequestFromBackend,
+  mapShelterHistorialFromBackend,
   mapDashboardStatsFromBackend,
 } from '@/infrastructure/api/mappers'
 
@@ -19,6 +21,11 @@ export class ShelterRepository extends IShelterRepository {
   async getById(id) {
     const data = await httpClient.get(`/public/refugios/${id}`)
     return new Shelter(mapShelterFromBackend(data))
+  }
+
+  async getHistorial(id) {
+    const data = await httpClient.get(`/public/refugios/${id}/historial`)
+    return new ShelterHistorial(mapShelterHistorialFromBackend(data))
   }
 
   async requestShelter(data) {

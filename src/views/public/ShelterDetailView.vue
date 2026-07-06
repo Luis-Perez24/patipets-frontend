@@ -4,11 +4,13 @@ import { useRoute, useRouter } from 'vue-router'
 import { GetShelterByIdUseCase } from '@/application/use-cases/shelter/GetShelterByIdUseCase'
 import { GetAnimalsByShelterUseCase } from '@/application/use-cases/shelter/GetAnimalsByShelterUseCase'
 import { GetAlertsByShelterUseCase } from '@/application/use-cases/alert/GetAlertsByShelterUseCase'
+import { GetShelterHistorialUseCase } from '@/application/use-cases/shelter/GetShelterHistorialUseCase'
 import { useRepositories } from '@/composables/useRepositories'
 import { useAuthStore } from '@/stores/auth'
 import { STATUS_LABELS } from '@/utils/statusStyles'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import { getAnimalImage } from '@/utils/images'
+import HistorialRefugio from '@/components/shelter/HistorialRefugio.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -21,10 +23,12 @@ const canRespond = computed(() =>
 const getShelterById = new GetShelterByIdUseCase(shelterRepo)
 const getAnimalsByShelter = new GetAnimalsByShelterUseCase(animalRepo)
 const getAlertsByShelter = new GetAlertsByShelterUseCase(alertRepo)
+const getShelterHistorial = new GetShelterHistorialUseCase(shelterRepo)
 
 const shelter = ref(null)
 const animals = ref([])
 const alerts = ref([])
+const historial = ref(null)
 const loading = ref(true)
 const error = ref('')
 
@@ -36,6 +40,11 @@ async function loadData() {
     if (shelter.value) {
       animals.value = await getAnimalsByShelter.execute(route.params.id)
       alerts.value = await getAlertsByShelter.execute(route.params.id)
+      try {
+        historial.value = await getShelterHistorial.execute(route.params.id)
+      } catch {
+        historial.value = null
+      }
     }
   } catch (e) {
     error.value = e.message || 'Error al cargar datos del refugio.'
@@ -202,6 +211,8 @@ watch(() => route.params.id, loadData)
             </div>
           </div>
         </div>
+
+        <HistorialRefugio v-if="historial" :historial="historial" />
       </div>
     </template>
   </main>

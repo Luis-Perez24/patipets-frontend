@@ -201,6 +201,19 @@ export function mapShelterRequestFromBackend(raw) {
   }
 }
 
+export function mapShelterHistorialFromBackend(raw) {
+  const animalesAdoptados = Array.isArray(raw.animalesAdoptados)
+    ? raw.animalesAdoptados.map(mapAnimalFromBackend)
+    : []
+  return {
+    refugioId: String(raw.refugioId ?? ''),
+    refugioNombre: raw.refugioNombre ?? '',
+    totalAnimales: Number(raw.totalAnimales ?? 0),
+    totalAdopciones: Number(raw.totalAdopciones ?? 0),
+    animalesAdoptados,
+  }
+}
+
 const HOUSING_MAP = {
   'Departamento|No': 'DEPARTAMENTO_SIN_TERRAZA',
   'Departamento|Sí': 'DEPARTAMENTO_CON_TERRAZA',
