@@ -121,17 +121,33 @@ onMounted(loadAnimals)
             {{ error }}
           </div>
 
-          <div v-else-if="loading" class="flex items-center justify-center py-20">
-            <AppSpinner size="lg" />
+          <div v-else-if="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div v-for="n in 6" :key="n" class="bg-white rounded-2xl overflow-hidden shadow-sm animate-pulse border border-black/5">
+              <div class="h-48 bg-muted/60 w-full"></div>
+              <div class="p-5 flex flex-col gap-3">
+                <div class="h-6 bg-muted/60 rounded-md w-3/4"></div>
+                <div class="h-4 bg-muted/60 rounded-md w-1/2"></div>
+                <div class="flex gap-2 mt-2">
+                  <div class="h-6 bg-muted/60 rounded-full w-16"></div>
+                  <div class="h-6 bg-muted/60 rounded-full w-20"></div>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div v-else-if="animals.length === 0" class="text-center py-20">
-            <p class="text-lg text-dark/60">No encontramos animales con esos filtros.</p>
+          <div v-else-if="animals.length === 0" class="bg-white rounded-2xl border border-black/5 p-12 text-center flex flex-col items-center justify-center shadow-sm">
+            <div class="w-20 h-20 bg-olive/10 text-olive rounded-full flex items-center justify-center mb-4">
+              <svg class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold text-heading mb-2">No encontramos animales</h3>
+            <p class="text-dark/60 mb-6 max-w-md">Prueba ajustando los filtros de búsqueda o cambiando la región para ver más resultados.</p>
             <button
               @click="clearFilters"
-              class="mt-4 text-sm font-semibold text-olive hover:underline"
+              class="bg-olive hover:bg-olive/90 text-white active:scale-95 text-sm font-semibold px-6 py-2.5 rounded-full transition-all duration-300 shadow-sm hover:shadow-md"
             >
-              Limpiar filtros
+              Limpiar todos los filtros
             </button>
           </div>
 

@@ -40,7 +40,7 @@ function toggleSize(val) {
 
 <template>
   <aside class="w-full lg:w-80 shrink-0">
-    <div class="bg-card-bg rounded-xl p-6 flex flex-col gap-6">
+    <div class="bg-white/70 backdrop-blur-md rounded-2xl border border-white/50 shadow-sm p-6 flex flex-col gap-6">
       <div class="flex items-center justify-between">
         <h2 class="text-xl font-bold text-heading">Filtros</h2>
         <button @click="clearAll" class="text-sm font-medium text-olive hover:underline">Limpiar</button>
@@ -55,10 +55,10 @@ function toggleSize(val) {
             :key="sp"
             @click="local.species = local.species === sp ? '' : sp"
             :class="[
-              'px-4 py-2 rounded-full text-sm font-medium transition-colors',
+              'px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sm active:scale-95',
               local.species === sp
-                ? 'bg-olive text-white'
-                : 'bg-muted text-dark hover:bg-muted-hover',
+                ? 'bg-olive text-white shadow-md'
+                : 'bg-white border border-black/5 text-dark hover:border-olive/30',
             ]"
           >
             {{ sp }}
@@ -144,7 +144,7 @@ function toggleSize(val) {
 
       <button
         @click="apply"
-        class="w-full bg-muted hover:bg-muted-hover text-heading font-semibold py-3 rounded-xl transition-colors"
+        class="w-full bg-olive hover:bg-olive/90 text-white font-semibold py-3 rounded-xl transition-all duration-300 shadow-sm hover:shadow-md active:scale-95 mt-2"
       >
         Aplicar filtros
       </button>
