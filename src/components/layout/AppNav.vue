@@ -49,6 +49,8 @@ function handleClickNotificacion(n) {
   } else if (n.tipo === 'CAMBIO_ESTADO_REFUGIO') {
     auth.restoreSession()
     router.push('/perfil?tab=shelter')
+  } else if (n.tipo === 'ALERTA_URGENTE') {
+    router.push('/voluntariado')
   }
   showNotif.value = false
 }

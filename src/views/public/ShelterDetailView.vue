@@ -1,17 +1,23 @@
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { GetShelterByIdUseCase } from '@/application/use-cases/shelter/GetShelterByIdUseCase'
 import { GetAnimalsByShelterUseCase } from '@/application/use-cases/shelter/GetAnimalsByShelterUseCase'
 import { GetAlertsByShelterUseCase } from '@/application/use-cases/alert/GetAlertsByShelterUseCase'
 import { useRepositories } from '@/composables/useRepositories'
+import { useAuthStore } from '@/stores/auth'
 import { STATUS_LABELS } from '@/utils/statusStyles'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import { getAnimalImage } from '@/utils/images'
 
 const route = useRoute()
 const router = useRouter()
+const auth = useAuthStore()
 const { shelter: shelterRepo, animal: animalRepo, alert: alertRepo } = useRepositories()
+
+const canRespond = computed(() =>
+  auth.isAuthenticated && auth.user?.roles?.some(r => r === 'VOLUNTARIO' || r === 'PADRINO')
+)
 const getShelterById = new GetShelterByIdUseCase(shelterRepo)
 const getAnimalsByShelter = new GetAnimalsByShelterUseCase(animalRepo)
 const getAlertsByShelter = new GetAlertsByShelterUseCase(alertRepo)
@@ -143,6 +149,13 @@ watch(() => route.params.id, loadData)
                   <p v-if="alert.description" class="text-sm text-dark/70 mt-1.5">{{ alert.description }}</p>
                   <p class="text-xs text-dark/40 mt-2">{{ alert.formattedDate }}</p>
                 </div>
+                <button
+                  v-if="canRespond && alert.status === 'activa'"
+                  class="shrink-0 bg-olive text-white text-xs font-medium rounded-md px-3 py-1.5 hover:opacity-90 transition-opacity"
+                  @click.stop="router.push(`/voluntariado/inscribirse/${alert.id}`)"
+                >
+                  Responder
+                </button>
               </div>
             </div>
           </div>
