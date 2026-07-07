@@ -24,12 +24,12 @@ defineProps({
 
       <h2 class="text-xl font-bold text-heading text-center">{{ profile.name }}</h2>
 
-      <div v-if="profile.region || profile.location" class="flex items-center gap-1.5 mt-1">
-        <svg class="w-3.5 h-3.5 text-dark/40 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <div v-if="profile.region || profile.location" class="mt-1 text-center px-4 text-sm text-dark/70 font-medium leading-snug">
+        <svg class="w-3.5 h-3.5 text-dark/40 inline-block -mt-0.5 mr-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
-        <span class="text-sm text-dark/70 text-center font-medium">{{ profile.region ? `${profile.direccion}, ${profile.comuna}, ${profile.region}` : profile.location }}</span>
+        <span>{{ profile.region ? `${profile.direccion}, ${profile.comuna}, ${profile.region}` : profile.location }}</span>
       </div>
     </div>
 
