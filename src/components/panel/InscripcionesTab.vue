@@ -198,84 +198,90 @@ onMounted(load)
 
 <template>
   <div class="flex flex-col gap-6">
-    <div class="flex items-center justify-between flex-wrap gap-3">
-      <div>
-        <h2 class="text-xl font-bold text-heading">Inscripciones a convocatorias</h2>
-        <p class="text-sm text-dark/50 mt-0.5">Voluntarios inscritos en las convocatorias de tu refugio</p>
+    <div class="bg-white rounded-3xl border border-black/5 shadow-sm p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-heading">Inscripciones a convocatorias</h2>
+          <p class="text-sm text-dark/50 mt-1 font-medium">Voluntarios inscritos en las convocatorias de tu refugio.</p>
+        </div>
+        <div class="flex gap-2">
+          <button
+            class="px-4 py-2 bg-cream/30 hover:bg-olive/10 hover:text-olive rounded-xl text-sm font-bold transition-all text-dark/70 border border-black/5"
+            @click="load"
+          >
+            Actualizar
+          </button>
+          <button
+            v-if="filtered.length > 0"
+            class="px-4 py-2 bg-olive/10 text-olive hover:bg-olive hover:text-white rounded-xl text-sm font-bold transition-all flex items-center gap-1.5"
+            @click="exportCsv"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            Exportar CSV
+          </button>
+        </div>
       </div>
-      <div class="flex gap-2">
-        <button
-          class="text-sm text-olive font-medium hover:underline"
-          @click="load"
-        >
-          Actualizar
-        </button>
-        <button
-          v-if="filtered.length > 0"
-          class="text-sm text-olive font-medium hover:underline flex items-center gap-1"
-          @click="exportCsv"
-        >
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+
+      <div class="h-px w-full bg-black/5 my-6"></div>
+
+      <div class="flex flex-col sm:flex-row gap-3 flex-wrap">
+        <div class="relative flex-1 min-w-[200px]">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-dark/40" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
           </svg>
-          Exportar CSV
-        </button>
+          <input
+            v-model="search"
+            type="search"
+            placeholder="Buscar por nombre o convocatoria…"
+            class="w-full rounded-xl border border-black/5 bg-cream/30 pl-10 pr-4 py-3 text-sm font-medium text-heading placeholder:text-dark/40 focus:outline-none focus:ring-2 focus:ring-olive/30 focus:border-olive/30 transition-all"
+          />
+        </div>
+        <div class="flex gap-2 bg-cream/30 p-1.5 rounded-xl border border-black/5 overflow-x-auto hide-scrollbar">
+          <button
+            v-for="tab in [
+              { key: 'activa', label: 'Activas', count: counters.activa },
+              { key: 'aceptada', label: 'Aceptadas', count: counters.aceptada },
+              { key: 'rechazada', label: 'Rechazadas', count: counters.rechazada },
+              { key: 'cancelada', label: 'Canceladas', count: counters.cancelada },
+              { key: 'todas', label: 'Todas', count: counters.total },
+            ]"
+            :key="tab.key"
+            class="px-4 py-2 text-sm font-bold rounded-lg transition-all whitespace-nowrap"
+            :class="filter === tab.key
+              ? 'bg-white text-olive shadow-sm border border-black/5'
+              : 'text-dark/50 hover:text-dark hover:bg-black/5'"
+            @click="filter = tab.key; showAll = false"
+          >
+            {{ tab.label }} <span class="text-xs opacity-60">({{ tab.count }})</span>
+          </button>
+        </div>
       </div>
     </div>
 
-    <div v-if="filterConvocatoria" class="bg-olive/10 border border-olive/20 rounded-lg px-4 py-2.5 flex items-center gap-2 text-sm">
-      <span class="text-dark/70">Filtrando por convocatoria:</span>
-      <span class="font-semibold text-heading">{{ activeConvocatoriaTitle }}</span>
+    <div v-if="filterConvocatoria" class="bg-olive/5 border border-olive/20 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+      <div class="flex items-center gap-2 text-sm">
+        <span class="text-dark/70 font-medium">Filtrando por convocatoria:</span>
+        <span class="font-extrabold text-heading">{{ activeConvocatoriaTitle }}</span>
+      </div>
       <button
-        class="ml-auto text-xs text-olive font-medium hover:underline"
+        class="text-xs text-olive font-bold hover:underline px-3 py-1.5 bg-white rounded-lg shadow-sm"
         @click="clearConvocatoriaFilter"
       >
         Limpiar filtro
       </button>
     </div>
 
-    <div class="flex flex-col sm:flex-row gap-3 flex-wrap">
-      <div class="relative flex-1 min-w-[200px]">
-        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-dark/40" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-        </svg>
-        <input
-          v-model="search"
-          type="search"
-          placeholder="Buscar por nombre o convocatoria…"
-          class="w-full rounded-md border border-muted bg-white pl-9 pr-4 py-2 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
-        />
-      </div>
-      <div class="flex gap-2 flex-wrap">
-        <button
-          v-for="tab in [
-            { key: 'activa', label: 'Activas', count: counters.activa },
-            { key: 'aceptada', label: 'Aceptadas', count: counters.aceptada },
-            { key: 'rechazada', label: 'Rechazadas', count: counters.rechazada },
-            { key: 'cancelada', label: 'Canceladas', count: counters.cancelada },
-            { key: 'todas', label: 'Todas', count: counters.total },
-          ]"
-          :key="tab.key"
-          class="px-3 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap"
-          :class="filter === tab.key
-            ? 'text-olive border-olive'
-            : 'text-dark/60 border-transparent hover:text-dark/80'"
-          @click="filter = tab.key; showAll = false"
-        >
-          {{ tab.label }} <span class="text-xs text-dark/40">({{ tab.count }})</span>
-        </button>
-      </div>
-    </div>
-
-    <details v-if="groupedByConvocatoria.length > 1" class="bg-muted/30 rounded-lg p-3 text-sm">
-      <summary class="cursor-pointer text-olive font-semibold select-none">
+    <details v-if="groupedByConvocatoria.length > 1" class="bg-white rounded-2xl border border-black/5 shadow-sm p-4 text-sm">
+      <summary class="cursor-pointer text-olive font-bold select-none outline-none">
         Ver por convocatoria ({{ groupedByConvocatoria.length }})
       </summary>
-      <div class="mt-3 flex flex-wrap gap-2">
+      <div class="mt-4 flex flex-wrap gap-2 pt-4 border-t border-black/5">
         <button
           v-for="c in groupedByConvocatoria"
           :key="c.id"
-          :class="['px-3 py-1.5 rounded-md text-xs font-semibold transition-colors', filterConvocatoria === String(c.id) ? 'bg-olive text-white' : 'bg-white border border-muted text-dark/70 hover:bg-muted']"
+          :class="['px-3 py-2 rounded-xl text-xs font-bold transition-colors border', filterConvocatoria === String(c.id) ? 'bg-olive border-olive text-white shadow-md' : 'bg-cream/30 border-black/5 text-dark/70 hover:bg-cream']"
           @click="setConvocatoriaFilter(c.id)"
         >
           {{ c.title }} <span class="opacity-70">({{ c.count }})</span>
@@ -283,14 +289,20 @@ onMounted(load)
       </div>
     </details>
 
-    <p v-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">{{ error }}</p>
+    <p v-if="error" class="bg-red-50 text-red-700 rounded-3xl p-6 text-sm border border-red-100 font-medium">{{ error }}</p>
 
     <div v-if="loading" class="flex items-center justify-center py-12">
       <AppSpinner size="lg" />
     </div>
 
-    <div v-else-if="filtered.length === 0" class="bg-white rounded-xl border border-muted p-8 text-center">
-      <p class="text-dark/60">
+    <div v-else-if="filtered.length === 0" class="bg-white rounded-3xl border border-black/5 p-12 text-center shadow-sm">
+      <div class="w-16 h-16 rounded-full bg-olive/5 text-olive flex items-center justify-center mx-auto mb-4">
+        <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.182 15.182a4.5 4.5 0 01-6.364 0M21 12a9 9 0 11-18 0 9 9 0 0118 0zM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75zm-.375 0h.008v.015h-.008V9.75zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75zm-.375 0h.008v.015h-.008V9.75z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-heading">Sin registros</h3>
+      <p class="text-dark/50 text-sm mt-1">
         <template v-if="filter === 'activa'">No hay inscripciones activas.</template>
         <template v-else-if="filter === 'aceptada'">No hay inscripciones aceptadas.</template>
         <template v-else-if="filter === 'rechazada'">No hay inscripciones rechazadas.</template>
@@ -303,53 +315,63 @@ onMounted(load)
       <div
         v-for="ins in visibleItems"
         :key="ins.id"
-        class="bg-white rounded-xl border border-muted p-4"
+        class="bg-white rounded-2xl border border-black/5 p-5 hover:shadow-md transition-shadow relative overflow-hidden group"
       >
-        <div class="flex items-start gap-4">
-          <div class="w-10 h-10 rounded-full bg-olive/15 flex items-center justify-center shrink-0">
-            <span class="text-olive font-bold text-sm">{{ (ins.userName || '?')[0] }}</span>
+        <div class="flex flex-col sm:flex-row sm:items-start gap-5">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-olive/20 to-olive/10 flex items-center justify-center shrink-0 border border-olive/20">
+            <span class="text-olive font-extrabold text-xl">{{ (ins.userName || '?')[0].toUpperCase() }}</span>
           </div>
+          
           <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <p class="font-semibold text-heading">{{ ins.userName || 'Voluntario' }}</p>
+            <div class="flex items-center gap-3 flex-wrap mb-1">
+              <p class="font-extrabold text-heading text-lg">{{ ins.userName || 'Voluntario' }}</p>
               <span
-                :class="STATUS_BADGE[ins.estado] || 'bg-gray-100 text-gray-700'"
-                class="text-xs font-semibold px-2 py-0.5 rounded-full"
+                :class="ins.estado === 'activa' ? 'bg-green-50 text-green-700 ring-green-500/20' : ins.estado === 'aceptada' ? 'bg-blue-50 text-blue-700 ring-blue-500/20' : ins.estado === 'rechazada' ? 'bg-amber-50 text-amber-700 ring-amber-500/20' : 'bg-muted text-dark/50 ring-dark/10'"
+                class="text-xs font-bold px-2.5 py-1 rounded-full ring-1 ring-inset"
               >
                 {{ STATUS_LABEL[ins.estado] || ins.estado }}
               </span>
             </div>
-            <p class="text-xs text-dark/50 mt-0.5">
-              {{ ins.opportunityTitle || 'Convocatoria' }} ·
-              {{ HELP_LABELS[ins.helpType] || ins.helpType }} ·
+            
+            <p class="text-sm text-dark/60 font-medium mt-1">
+              <span class="text-heading font-semibold">{{ ins.opportunityTitle || 'Convocatoria' }}</span>
+              <span class="px-1.5 opacity-40">•</span>
+              {{ HELP_LABELS[ins.helpType] || ins.helpType }}
+              <span class="px-1.5 opacity-40">•</span>
               {{ ins.formattedDate }}
             </p>
-            <p v-if="ins.availability" class="text-sm text-dark/80 mt-1.5">
-              <span class="font-medium text-xs text-dark/50">Disponibilidad:</span> {{ ins.availability }}
-            </p>
-            <p v-if="ins.message" class="text-sm text-dark/70 mt-1.5 italic">
-              "{{ ins.message }}"
-            </p>
-            <p v-if="(ins.estado === 'cancelada' || ins.estado === 'rechazada') && ins.motivoCancelacion" class="text-xs text-dark/50 mt-1.5">
-              <span class="font-medium">Motivo:</span> {{ ins.motivoCancelacion }}
-              <span v-if="ins.fechaCancelacion" class="text-dark/40"> · {{ formatDateTime(ins.fechaCancelacion) }}</span>
+            
+            <div class="mt-3 p-3 bg-cream/20 rounded-xl border border-black/5">
+              <p v-if="ins.availability" class="text-sm text-dark/80 mb-2">
+                <span class="font-bold text-dark/50 text-xs uppercase tracking-wide block mb-1">Disponibilidad</span> 
+                {{ ins.availability }}
+              </p>
+              <p v-if="ins.message" class="text-sm text-dark/70 italic relative pl-4 before:absolute before:left-0 before:top-0 before:bottom-0 before:w-1 before:bg-olive/20 before:rounded-full">
+                "{{ ins.message }}"
+              </p>
+            </div>
+            
+            <p v-if="(ins.estado === 'cancelada' || ins.estado === 'rechazada') && ins.motivoCancelacion" class="text-sm text-red-600/80 mt-3 font-medium bg-red-50 p-3 rounded-xl border border-red-100">
+              <span class="font-bold">Motivo:</span> {{ ins.motivoCancelacion }}
+              <span v-if="ins.fechaCancelacion" class="text-dark/40 block text-xs mt-1">Cancelado el {{ formatDateTime(ins.fechaCancelacion) }}</span>
             </p>
           </div>
-          <div v-if="ins.estado === 'activa'" class="flex flex-col gap-1.5 shrink-0">
+          
+          <div v-if="ins.estado === 'activa'" class="flex flex-row sm:flex-col gap-2 shrink-0 self-end sm:self-start w-full sm:w-auto mt-4 sm:mt-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
             <button
-              class="bg-green-100 text-green-700 text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-green-200 transition-colors"
+              class="flex-1 sm:flex-none text-center bg-green-50 text-green-700 hover:bg-green-500 hover:text-white text-sm font-bold px-4 py-2 rounded-xl transition-all border border-green-100 shadow-sm"
               @click="openModal('accept', ins.id)"
             >
               Aceptar
             </button>
             <button
-              class="bg-amber-100 text-amber-700 text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-amber-200 transition-colors"
+              class="flex-1 sm:flex-none text-center bg-amber-50 text-amber-700 hover:bg-amber-500 hover:text-white text-sm font-bold px-4 py-2 rounded-xl transition-all border border-amber-100 shadow-sm"
               @click="openModal('reject', ins.id)"
             >
               Rechazar
             </button>
             <button
-              class="bg-red-50 text-red-700 text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-red-100 transition-colors"
+              class="flex-1 sm:flex-none text-center bg-red-50 text-red-700 hover:bg-red-500 hover:text-white text-sm font-bold px-4 py-2 rounded-xl transition-all border border-red-100 shadow-sm"
               @click="openModal('cancel', ins.id)"
             >
               Cancelar
@@ -360,18 +382,18 @@ onMounted(load)
 
       <div
         v-if="filtered.length > ITEMS_PER_PAGE"
-        class="text-center mt-2"
+        class="text-center mt-6"
       >
         <button
           v-if="!showAll"
-          class="text-sm font-semibold text-olive hover:opacity-80 transition-opacity"
+          class="text-sm font-bold text-olive hover:text-olive/80 transition-colors px-6 py-2.5 bg-olive/5 rounded-full"
           @click="showAll = true"
         >
           Ver más ({{ filtered.length - ITEMS_PER_PAGE }} restantes)
         </button>
         <button
           v-else
-          class="text-sm font-semibold text-dark/50 hover:text-dark/70 transition-colors"
+          class="text-sm font-bold text-dark/50 hover:text-dark/70 transition-colors px-6 py-2.5 bg-black/5 rounded-full"
           @click="showAll = false"
         >
           Mostrar menos

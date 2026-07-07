@@ -139,7 +139,7 @@ function onTabClick(tabKey) {
         <div class="max-w-6xl mx-auto px-6 lg:px-10">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
             <div class="flex items-center gap-5">
-              <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-olive to-olive/80 flex items-center justify-center text-white text-3xl font-extrabold shrink-0 shadow-lg shadow-olive/20 border border-olive/20 overflow-hidden">
+              <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-olive to-olive/80 flex items-center justify-center text-white text-3xl font-extrabold shrink-0 border border-olive/20 overflow-hidden">
                 <img
                   v-if="shelter.photo"
                   :src="shelter.photo"

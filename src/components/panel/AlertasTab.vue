@@ -138,159 +138,199 @@ const URGENCY_STYLES = {
 
 <template>
   <div class="flex flex-col gap-6">
-    <div class="flex items-center justify-between">
-      <h2 class="text-xl font-bold text-heading">Alertas del Refugio</h2>
-      <button
-        class="bg-olive text-white text-sm font-semibold px-4 py-2 rounded-md hover:opacity-90 transition-opacity"
-        @click="toggleForm"
-      >
-        {{ showForm ? 'Cancelar' : 'Nueva Alerta' }}
-      </button>
+    <div class="bg-white rounded-3xl border border-black/5 shadow-sm p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-heading">Alertas del Refugio ({{ alerts.length }})</h2>
+          <p class="text-sm text-dark/50 mt-1 font-medium">Gestiona las alertas y necesidades de tu refugio.</p>
+        </div>
+        <button
+          class="bg-olive text-white text-sm font-bold px-5 py-3 rounded-xl hover:bg-olive/90 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-olive/20 transition-all flex items-center justify-center gap-2"
+          @click="toggleForm"
+        >
+          <svg v-if="!showForm" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+          <svg v-else class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+          {{ showForm ? 'Cancelar' : 'Nueva Alerta' }}
+        </button>
+      </div>
+
+      <div class="h-px w-full bg-black/5 my-6"></div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <div class="flex gap-2 bg-cream/30 p-1.5 rounded-xl border border-black/5">
+          <button
+            v-for="opt in [ { value: '', label: 'Todas' }, { value: 'activa', label: 'Activas' }, { value: 'resuelta', label: 'Resueltas' } ]"
+            :key="opt.value"
+            :class="[
+              'px-4 py-2 text-sm font-bold rounded-lg transition-all',
+              filterStatus === opt.value
+                ? 'bg-white text-olive shadow-sm border border-black/5'
+                : 'text-dark/50 hover:text-dark hover:bg-black/5'
+            ]"
+            @click="filterStatus = opt.value"
+          >
+            {{ opt.label }}
+          </button>
+        </div>
+
+        <div class="relative min-w-[160px]">
+          <select
+            v-model="filterUrgency"
+            class="w-full rounded-xl border border-black/5 bg-cream/30 px-4 py-3 text-sm font-medium text-heading focus:outline-none focus:ring-2 focus:ring-olive/30 focus:border-olive/30 transition-all appearance-none cursor-pointer"
+          >
+            <option value="">Toda urgencia</option>
+            <option value="URGENTE">Urgente</option>
+            <option value="MEDIO">Medio</option>
+            <option value="BAJO">Bajo</option>
+          </select>
+          <svg class="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-dark/40 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+        </div>
+
+        <div class="relative min-w-[180px]">
+          <select
+            v-model="sortBy"
+            class="w-full rounded-xl border border-black/5 bg-cream/30 px-4 py-3 text-sm font-medium text-heading focus:outline-none focus:ring-2 focus:ring-olive/30 focus:border-olive/30 transition-all appearance-none cursor-pointer"
+          >
+            <option value="date_desc">Más recientes primero</option>
+            <option value="date_asc">Más antiguas primero</option>
+            <option value="urgency">Por urgencia</option>
+          </select>
+          <svg class="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-dark/40 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+        </div>
+
+        <div class="relative flex-1 min-w-[180px]">
+          <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-dark/40" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            v-model="search"
+            type="search"
+            placeholder="Buscar por título..."
+            class="w-full rounded-xl border border-black/5 bg-cream/30 pl-10 pr-4 py-3 text-sm font-medium text-heading placeholder:text-dark/40 focus:outline-none focus:ring-2 focus:ring-olive/30 focus:border-olive/30 transition-all"
+          />
+        </div>
+      </div>
     </div>
 
     <form
       v-if="showForm"
-      class="bg-white rounded-xl border border-muted p-5 flex flex-col gap-4"
+      class="bg-white rounded-3xl border border-black/5 shadow-sm p-6 sm:p-8 flex flex-col gap-6"
       @submit.prevent="handleSubmit"
     >
-      <div>
-        <label class="block text-sm font-medium text-heading mb-1">Título *</label>
-        <input
-          v-model="form.title"
-          class="w-full rounded-md border border-border-subtle px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-olive/30"
-          placeholder="Ej: Necesitamos alimento urgente"
-        />
+      <div class="flex items-center gap-4 mb-2">
+        <div class="w-12 h-12 rounded-xl bg-olive/10 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-olive" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-xl font-extrabold text-heading">Crear nueva alerta</h3>
+          <p class="text-sm text-dark/50 font-medium">Notifica a la comunidad sobre emergencias.</p>
+        </div>
       </div>
 
-      <div>
-        <label class="block text-sm font-medium text-heading mb-1">Descripción</label>
-        <textarea
-          v-model="form.description"
-          rows="3"
-          class="w-full rounded-md border border-border-subtle px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-olive/30 resize-none"
-          placeholder="Describe la necesidad..."
-        />
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-bold text-heading mb-1.5">Título *</label>
+          <input
+            v-model="form.title"
+            class="w-full rounded-xl border border-black/10 bg-cream/30 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-olive/30 focus:bg-white transition-all font-medium"
+            placeholder="Ej: Necesitamos alimento urgente"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-heading mb-1.5">Descripción</label>
+          <textarea
+            v-model="form.description"
+            rows="3"
+            class="w-full rounded-xl border border-black/10 bg-cream/30 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-olive/30 focus:bg-white transition-all resize-none font-medium"
+            placeholder="Describe la necesidad detalladamente..."
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-heading mb-1.5">Nivel de urgencia</label>
+          <select
+            v-model="form.urgencyLevel"
+            class="w-full rounded-xl border border-black/10 bg-cream/30 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-olive/30 focus:bg-white transition-all font-medium appearance-none cursor-pointer"
+          >
+            <option value="BAJO">Bajo (Informativo)</option>
+            <option value="MEDIO">Medio (Importante)</option>
+            <option value="URGENTE">Urgente (Emergencia)</option>
+          </select>
+        </div>
       </div>
 
-      <div>
-        <label class="block text-sm font-medium text-heading mb-1">Nivel de urgencia</label>
-        <select
-          v-model="form.urgencyLevel"
-          class="w-full rounded-md border border-border-subtle px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-olive/30"
-        >
-          <option value="BAJO">Bajo</option>
-          <option value="MEDIO">Medio</option>
-          <option value="URGENTE">Urgente</option>
-        </select>
-      </div>
+      <p v-if="formError" class="text-sm font-bold text-red-500">{{ formError }}</p>
 
-      <p v-if="formError" class="text-sm text-red-600">{{ formError }}</p>
-
-      <button
-        type="submit"
-        :disabled="submitting"
-        class="bg-olive text-white text-sm font-semibold px-4 py-2 rounded-md hover:opacity-90 transition-opacity disabled:opacity-50 self-start"
-      >
-        {{ submitting ? 'Publicando...' : 'Publicar Alerta' }}
-      </button>
-    </form>
-
-    <div class="flex flex-col sm:flex-row gap-3 flex-wrap">
-      <div class="flex gap-2 flex-wrap">
+      <div class="flex justify-end pt-4 border-t border-black/5 mt-2">
         <button
-          v-for="opt in [ { value: '', label: 'Todas' }, { value: 'activa', label: 'Activas' }, { value: 'resuelta', label: 'Resueltas' } ]"
-          :key="opt.value"
-          :class="[
-            'px-3 py-1.5 text-xs font-semibold rounded-md transition-colors',
-            filterStatus === opt.value
-              ? 'bg-olive text-white'
-              : 'bg-muted text-dark/60 hover:text-dark'
-          ]"
-          @click="filterStatus = opt.value"
+          type="submit"
+          :disabled="submitting"
+          class="bg-olive text-white text-sm font-bold px-6 py-3 rounded-xl hover:bg-olive/90 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-olive/20 transition-all disabled:opacity-50"
         >
-          {{ opt.label }}
+          {{ submitting ? 'Publicando...' : 'Publicar Alerta' }}
         </button>
       </div>
+    </form>
 
-      <select
-        v-model="filterUrgency"
-        class="text-xs font-semibold rounded-md bg-white border border-muted px-3 py-1.5 text-heading focus:outline-none focus:ring-2 focus:ring-olive/30"
-      >
-        <option value="">Toda urgencia</option>
-        <option value="URGENTE">Urgente</option>
-        <option value="MEDIO">Medio</option>
-        <option value="BAJO">Bajo</option>
-      </select>
-
-      <select
-        v-model="sortBy"
-        class="text-xs font-semibold rounded-md bg-white border border-muted px-3 py-1.5 text-heading focus:outline-none focus:ring-2 focus:ring-olive/30"
-      >
-        <option value="date_desc">Más recientes primero</option>
-        <option value="date_asc">Más antiguas primero</option>
-        <option value="urgency">Por urgencia</option>
-      </select>
-
-      <div class="relative flex-1 min-w-[180px]">
-        <input
-          v-model="search"
-          type="search"
-          placeholder="Buscar por título..."
-          class="w-full text-xs rounded-md bg-white border border-muted pl-9 pr-3 py-1.5 text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/30"
-        />
-        <svg class="w-4 h-4 text-dark/40 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-        </svg>
-      </div>
-    </div>
-
-    <div v-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm">
+    <div v-if="error" class="bg-red-50 text-red-700 rounded-3xl p-6 text-sm border border-red-100 font-medium">
       {{ error }}
     </div>
 
-    <div v-else-if="filteredAlerts.length === 0" class="bg-white rounded-xl border border-muted p-8 text-center">
-      <p class="text-dark/60">
+    <div v-else-if="filteredAlerts.length === 0" class="bg-white rounded-3xl border border-black/5 p-12 text-center shadow-sm">
+      <div class="w-16 h-16 rounded-full bg-olive/5 text-olive flex items-center justify-center mx-auto mb-4">
+        <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-heading">Todo en orden</h3>
+      <p class="text-dark/50 text-sm mt-1">
         <template v-if="alerts.length === 0">No hay alertas registradas para este refugio.</template>
         <template v-else>No hay alertas con el filtro seleccionado.</template>
       </p>
     </div>
 
-    <div v-else class="flex flex-col gap-4">
+    <div v-else class="flex flex-col gap-3">
       <div
         v-for="alert in filteredAlerts"
         :key="alert.id"
-        class="bg-white rounded-xl border border-muted p-5"
+        class="bg-white rounded-2xl border border-black/5 p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4 hover:shadow-md transition-shadow relative overflow-hidden group"
       >
-        <div class="flex items-start gap-4">
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-3 flex-wrap">
-              <h3 class="font-bold text-heading">{{ alert.title }}</h3>
-              <span :class="URGENCY_STYLES[alert.urgencyLevel] || 'bg-gray-100 text-gray-700'" class="text-xs font-semibold px-2.5 py-1 rounded-full">
-                {{ alert.urgencyLabel }}
-              </span>
-              <span class="text-xs text-dark/50">{{ alert.statusLabel }}</span>
-            </div>
-            <p v-if="alert.description" class="text-sm text-dark/70 mt-2">{{ alert.description }}</p>
-            <p class="text-xs text-dark/50 mt-2">{{ alert.formattedDate }}</p>
-          </div>
+        <div :class="[
+          'absolute left-0 top-0 bottom-0 w-1.5 transition-all',
+          alert.urgencyLevel === 'URGENTE' ? 'bg-red-500' : alert.urgencyLevel === 'MEDIO' ? 'bg-amber-500' : 'bg-green-500'
+        ]"></div>
 
-          <div class="flex gap-2 shrink-0">
-            <button
-              v-if="alert.status === 'activa' && !alert.tipoAyuda"
-              :disabled="processing === alert.id"
-              class="bg-green-100 text-green-700 text-sm font-semibold px-3 py-1.5 rounded-md hover:bg-green-200 transition-colors disabled:opacity-50"
-              @click="handleResolve(alert)"
-            >
-              {{ processing === alert.id ? 'Resolviendo...' : 'Resolver' }}
-            </button>
-            <button
-              :disabled="processing === alert.id"
-              class="bg-red-100 text-red-700 text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-red-200 transition-colors disabled:opacity-50"
-              @click="confirmDelete(alert)"
-            >
-              Eliminar
-            </button>
+        <div class="flex-1 min-w-0 pl-2">
+          <div class="flex items-center gap-3 flex-wrap mb-1">
+            <h3 class="font-extrabold text-heading text-lg">{{ alert.title }}</h3>
+            <span :class="alert.urgencyLevel === 'URGENTE' ? 'bg-red-50 text-red-700 ring-red-500/20' : alert.urgencyLevel === 'MEDIO' ? 'bg-amber-50 text-amber-700 ring-amber-500/20' : 'bg-green-50 text-green-700 ring-green-500/20'" class="text-xs font-bold px-2.5 py-1 rounded-full ring-1 ring-inset">
+              {{ alert.urgencyLabel }}
+            </span>
+            <span v-if="alert.status === 'resuelta'" class="text-xs font-bold px-2.5 py-1 rounded-full bg-muted text-dark/50 ring-1 ring-inset ring-black/10">Resuelta</span>
           </div>
+          <p v-if="alert.description" class="text-sm font-medium text-dark/70 mt-2">{{ alert.description }}</p>
+          <p class="text-xs font-bold text-dark/40 mt-3">{{ alert.formattedDate }}</p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+          <button
+            v-if="alert.status === 'activa' && !alert.tipoAyuda"
+            :disabled="processing === alert.id"
+            class="px-4 py-2 bg-cream/30 hover:bg-emerald-50 hover:text-emerald-700 rounded-xl text-sm font-bold transition-all text-dark/70 border border-black/5 disabled:opacity-50"
+            @click="handleResolve(alert)"
+          >
+            {{ processing === alert.id ? 'Resolviendo...' : 'Resolver' }}
+          </button>
+          <button
+            :disabled="processing === alert.id"
+            class="px-4 py-2 bg-red-50 text-red-700 hover:bg-red-500 hover:text-white rounded-xl text-sm font-bold transition-all border border-red-100 hover:border-red-500 shadow-sm disabled:opacity-50"
+            @click="confirmDelete(alert)"
+          >
+            Eliminar
+          </button>
         </div>
       </div>
     </div>

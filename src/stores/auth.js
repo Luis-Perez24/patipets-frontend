@@ -23,12 +23,14 @@ export const useAuthStore = defineStore('auth', () => {
     const domainUser = await loginUseCase.execute(userData.email, userData.password || '')
     user.value = domainUser
     isAuthenticated.value = true
+    hasRestoredSession = true
   }
 
   async function register(userData) {
     const domainUser = await registerUseCase.execute(userData)
     user.value = { ...domainUser, name: userData.name || domainUser.name }
     isAuthenticated.value = true
+    hasRestoredSession = true
   }
 
   async function restoreSession() {
@@ -40,10 +42,17 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   let sessionPromise = null
+  let hasRestoredSession = false
+
   function ensureSession() {
+    if (hasRestoredSession) return Promise.resolve()
+
     if (!sessionPromise) {
-      sessionPromise = restoreSession().finally(() => {
+      sessionPromise = restoreSession().catch(e => {
+        console.warn('ensureSession error:', e)
+      }).finally(() => {
         sessionPromise = null
+        hasRestoredSession = true
       })
     }
     return sessionPromise
@@ -58,6 +67,7 @@ export const useAuthStore = defineStore('auth', () => {
       user.value = null
       isAuthenticated.value = false
       sessionPromise = null
+      hasRestoredSession = false
     }
   }
 
