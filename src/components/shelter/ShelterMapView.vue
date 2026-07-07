@@ -1,8 +1,11 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import chileOutline from '@/assets/chile-outline.json'
-import { projectLonLat, computeBounds } from '@/utils/chileProjection'
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
+import 'leaflet.markercluster/dist/MarkerCluster.css'
+import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
+import 'leaflet.markercluster'
 
 const props = defineProps({
   shelters: { type: Array, required: true },
@@ -10,62 +13,10 @@ const props = defineProps({
 
 const router = useRouter()
 const containerRef = ref(null)
-const svgRef = ref(null)
+let map = null
+let markerCluster = null
 
-const zoom = ref(1)
-const pan = ref({ x: 0, y: 0 })
-const dragging = ref(false)
-const dragStart = ref({ x: 0, y: 0 })
-const panStart = ref({ x: 0, y: 0 })
 const active = ref(null)
-
-const PADDING = 6
-
-const projectedOutline = computed(() =>
-  chileOutline.map((ring) => ring.map(([lon, lat]) => projectLonLat(lon, lat))),
-)
-
-const outlineBounds = computed(() => computeBounds(projectedOutline.value.flat()))
-
-const baseViewBox = computed(() => {
-  const b = outlineBounds.value
-  const x0 = b.minX - PADDING
-  const y0 = b.minY - PADDING
-  const w0 = b.maxX - b.minX + PADDING * 2
-  const h0 = b.maxY - b.minY + PADDING * 2
-  return { x0, y0, w0, h0 }
-})
-
-const currentViewBox = computed(() => {
-  const { x0, y0, w0, h0 } = baseViewBox.value
-  const w = w0 / zoom.value
-  const h = h0 / zoom.value
-  return {
-    x: x0 + pan.value.x,
-    y: y0 + pan.value.y,
-    w,
-    h,
-  }
-})
-
-const viewBoxString = computed(() => {
-  const v = currentViewBox.value
-  return `${v.x} ${v.y} ${v.w} ${v.h}`
-})
-
-function buildPathData() {
-  return projectedOutline.value
-    .map((ring) => {
-      if (ring.length === 0) return ''
-      const [first, ...rest] = ring
-      const moveTo = `M${first.x},${first.y}`
-      const lines = rest.map((p) => `L${p.x},${p.y}`).join('')
-      return `${moveTo}${lines}Z`
-    })
-    .join(' ')
-}
-
-const pathData = computed(() => buildPathData())
 
 const validShelters = computed(() =>
   props.shelters.filter(
@@ -73,126 +24,101 @@ const validShelters = computed(() =>
   ),
 )
 
-const projectedShelters = computed(() =>
-  validShelters.value.map((s) => ({
-    ...s,
-    ...projectLonLat(Number(s.longitud), Number(s.latitud)),
-  })),
-)
+function initMap() {
+  map = L.map(containerRef.value, {
+    center: [-35.6751, -71.5430],
+    zoom: 4,
+    minZoom: 3,
+    scrollWheelZoom: true
+  })
 
-const pixelsPerUnit = computed(() => {
-  const el = containerRef.value
-  if (!el) return 1
-  const width = el.clientWidth || 1
-  return width / currentViewBox.value.w
-})
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    subdomains: 'abcd',
+    maxZoom: 20
+  }).addTo(map)
 
-const CLUSTER_RADIUS_PX = 26
+  markerCluster = L.markerClusterGroup({
+    showCoverageOnHover: false,
+    spiderfyOnMaxZoom: true,
+    maxClusterRadius: 40,
+    iconCreateFunction: function(cluster) {
+      const count = cluster.getChildCount()
+      return L.divIcon({
+        html: `<div style="background-color:#c8622f; color:white; border-radius:50%; width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:bold; border:2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">${count}</div>`,
+        className: 'custom-cluster-icon',
+        iconSize: L.point(32, 32)
+      })
+    }
+  })
+  
+  markerCluster.on('clusterclick', (a) => {
+    const markers = a.layer.getAllChildMarkers()
+    active.value = {
+      isCluster: true,
+      items: markers.map(m => m.shelterData)
+    }
+  })
 
-const clusters = computed(() => {
-  const points = projectedShelters.value
-  const thresholdUnits = CLUSTER_RADIUS_PX / (pixelsPerUnit.value || 1)
-  const groups = []
-  for (const point of points) {
-    let target = null
-    for (const group of groups) {
-      const dx = group.x - point.x
-      const dy = group.y - point.y
-      if (Math.sqrt(dx * dx + dy * dy) <= thresholdUnits) {
-        target = group
-        break
+  map.addLayer(markerCluster)
+}
+
+function getShelterIcon(isActive) {
+  const color = isActive ? '#a84e22' : '#c8622f'
+  const size = isActive ? 24 : 20
+  return L.divIcon({
+    html: `<div style="background-color:${color}; border-radius:50%; width:${size}px; height:${size}px; border:2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3); transition: all 0.2s ease;"></div>`,
+    className: 'custom-marker-icon',
+    iconSize: L.point(size, size)
+  })
+}
+
+function renderMarkers(fit = false) {
+  if (!markerCluster) return
+  markerCluster.clearLayers()
+  
+  if (validShelters.value.length === 0) {
+    if (map && fit) map.setView([-35.6751, -71.5430], 4)
+    return
+  }
+
+  const bounds = L.latLngBounds()
+
+  validShelters.value.forEach(s => {
+    const lat = Number(s.latitud)
+    const lng = Number(s.longitud)
+    const isActive = active.value && active.value.items.length === 1 && active.value.items[0].id === s.id
+    
+    const marker = L.marker([lat, lng], { icon: getShelterIcon(isActive) })
+    marker.shelterData = s
+    
+    marker.on('click', () => {
+      if (active.value && active.value.items.length === 1 && active.value.items[0].id === s.id) {
+        active.value = null
+        renderMarkers(false)
+      } else {
+        active.value = { isCluster: false, items: [s] }
+        renderMarkers(false)
       }
-    }
-    if (target) {
-      target.items.push(point)
-      target.x = target.items.reduce((sum, p) => sum + p.x, 0) / target.items.length
-      target.y = target.items.reduce((sum, p) => sum + p.y, 0) / target.items.length
-    } else {
-      groups.push({ x: point.x, y: point.y, items: [point] })
-    }
+    })
+    
+    markerCluster.addLayer(marker)
+    bounds.extend([lat, lng])
+  })
+
+  if (validShelters.value.length > 0 && fit) {
+    map.fitBounds(bounds, { padding: [50, 50], maxZoom: 12 })
   }
-  return groups
-})
-
-function clampZoom(z) {
-  return Math.min(10, Math.max(1, z))
 }
 
-function screenToUser(clientX, clientY) {
-  const svg = svgRef.value
-  if (!svg) return { x: 0, y: 0 }
-  const pt = svg.createSVGPoint()
-  pt.x = clientX
-  pt.y = clientY
-  const ctm = svg.getScreenCTM()
-  if (!ctm) return { x: 0, y: 0 }
-  const transformed = pt.matrixTransform(ctm.inverse())
-  return { x: transformed.x, y: transformed.y }
-}
-
-function onWheel(e) {
+watch(() => props.shelters, () => {
   active.value = null
-  const before = screenToUser(e.clientX, e.clientY)
-  const factor = e.deltaY < 0 ? 1.2 : 1 / 1.2
-  zoom.value = clampZoom(zoom.value * factor)
-  const after = screenToUser(e.clientX, e.clientY)
-  pan.value = {
-    x: pan.value.x + (before.x - after.x),
-    y: pan.value.y + (before.y - after.y),
-  }
-}
-
-function onPointerDown(e) {
-  dragging.value = true
-  active.value = null
-  dragStart.value = { x: e.clientX, y: e.clientY }
-  panStart.value = { ...pan.value }
-  e.target.setPointerCapture?.(e.pointerId)
-}
-
-function onPointerMove(e) {
-  if (!dragging.value) return
-  const dxScreen = e.clientX - dragStart.value.x
-  const dyScreen = e.clientY - dragStart.value.y
-  const ppu = pixelsPerUnit.value || 1
-  pan.value = {
-    x: panStart.value.x - dxScreen / ppu,
-    y: panStart.value.y - dyScreen / ppu,
-  }
-}
-
-function onPointerUp() {
-  dragging.value = false
-}
-
-function zoomBy(factor) {
-  const el = containerRef.value
-  const cx = el ? el.clientWidth / 2 : 0
-  const cy = el ? el.clientHeight / 2 : 0
-  const rect = el?.getBoundingClientRect()
-  const clientX = (rect?.left ?? 0) + cx
-  const clientY = (rect?.top ?? 0) + cy
-  const before = screenToUser(clientX, clientY)
-  zoom.value = clampZoom(zoom.value * factor)
-  const after = screenToUser(clientX, clientY)
-  pan.value = {
-    x: pan.value.x + (before.x - after.x),
-    y: pan.value.y + (before.y - after.y),
-  }
-}
-
-function resetView() {
-  zoom.value = 1
-  pan.value = { x: 0, y: 0 }
-  active.value = null
-}
-
-function openMarker(group) {
-  active.value = active.value === group ? null : group
-}
+  renderMarkers(true)
+}, { deep: true })
 
 function closePopup() {
   active.value = null
+  renderMarkers(false)
 }
 
 const regionLabel = computed(() => {
@@ -207,125 +133,33 @@ function goToShelter(id) {
 }
 
 onMounted(() => {
-  resetView()
+  initMap()
+  renderMarkers(true)
+})
+
+onUnmounted(() => {
+  if (map) {
+    map.remove()
+    map = null
+  }
 })
 </script>
 
 <template>
   <div class="w-full flex flex-col lg:flex-row gap-4">
-    <div
-      ref="containerRef"
-      class="relative flex-1 min-w-0 h-[420px] lg:h-[520px] rounded-xl border border-muted overflow-hidden bg-gradient-to-b from-cream to-muted/40 select-none"
-    >
-      <svg
-        ref="svgRef"
-        :viewBox="viewBoxString"
-        class="w-full h-full touch-none"
-        :class="dragging ? 'cursor-grabbing' : 'cursor-grab'"
-        @wheel.prevent="onWheel"
-        @pointerdown="onPointerDown"
-        @pointermove="onPointerMove"
-        @pointerup="onPointerUp"
-        @pointerleave="onPointerUp"
-      >
-        <path
-          :d="pathData"
-          fill="url(#chileGradient)"
-          stroke="#7a8450"
-          stroke-width="0.15"
-          stroke-linejoin="round"
-        />
-        <defs>
-          <linearGradient id="chileGradient" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#a8b47a" />
-            <stop offset="100%" stop-color="#7a8450" />
-          </linearGradient>
-        </defs>
-
-        <g v-for="(group, idx) in clusters" :key="idx">
-          <circle
-            :cx="group.x"
-            :cy="group.y"
-            :r="(group.items.length > 1 ? 1.4 : 1.1) / Math.sqrt(zoom)"
-            fill="#3d3416"
-            fill-opacity="0.18"
-            class="pointer-events-none"
-          >
-            <animate
-              attributeName="r"
-              :values="`${(group.items.length > 1 ? 1.4 : 1.1) / Math.sqrt(zoom)};${(group.items.length > 1 ? 2.2 : 1.8) / Math.sqrt(zoom)};${(group.items.length > 1 ? 1.4 : 1.1) / Math.sqrt(zoom)}`"
-              dur="2.4s"
-              repeatCount="indefinite"
-            />
-          </circle>
-          <circle
-            v-if="active === group"
-            :cx="group.x"
-            :cy="group.y"
-            :r="2.1 / Math.sqrt(zoom)"
-            fill="none"
-            stroke="#c8622f"
-            :stroke-width="0.2 / Math.sqrt(zoom)"
-            stroke-opacity="0.6"
-            class="pointer-events-none"
-          />
-          <circle
-            :cx="group.x"
-            :cy="group.y"
-            :r="1.1 / Math.sqrt(zoom)"
-            :fill="active === group ? '#a84e22' : '#c8622f'"
-            stroke="white"
-            :stroke-width="(active === group ? 0.35 : 0.25) / Math.sqrt(zoom)"
-            class="cursor-pointer"
-            @click="openMarker(group)"
-          />
-          <text
-            v-if="group.items.length > 1"
-            :x="group.x"
-            :y="group.y + 0.4 / Math.sqrt(zoom)"
-            text-anchor="middle"
-            :font-size="1.1 / Math.sqrt(zoom)"
-            fill="white"
-            font-weight="700"
-            class="pointer-events-none select-none"
-          >
-            {{ group.items.length }}
-          </text>
-        </g>
-      </svg>
-
-      <div class="absolute right-3 bottom-3 flex flex-col gap-1.5">
-        <button
-          class="w-8 h-8 rounded-md bg-white shadow border border-muted text-heading font-bold hover:bg-cream transition-colors"
-          @click="zoomBy(1.4)"
-        >
-          +
-        </button>
-        <button
-          class="w-8 h-8 rounded-md bg-white shadow border border-muted text-heading font-bold hover:bg-cream transition-colors"
-          @click="zoomBy(1 / 1.4)"
-        >
-          −
-        </button>
-        <button
-          class="w-8 h-8 rounded-md bg-white shadow border border-muted text-heading text-xs hover:bg-cream transition-colors"
-          title="Restablecer vista"
-          @click="resetView"
-        >
-          ⤾
-        </button>
-      </div>
-
-      <p v-if="shelters.length === 0" class="absolute inset-0 flex items-center justify-center text-sm text-dark/60 text-center px-6">
+    <div class="relative flex-1 min-w-0 h-[420px] lg:h-[520px] rounded-xl border border-muted overflow-hidden bg-gradient-to-b from-cream to-muted/40 z-0">
+      <div ref="containerRef" class="w-full h-full"></div>
+      
+      <p v-if="shelters.length === 0" class="absolute inset-0 flex items-center justify-center text-sm text-dark/60 text-center px-6 z-[1000] bg-white/80">
         No hay refugios aprobados para mostrar en el mapa.
       </p>
-      <p v-else-if="validShelters.length === 0" class="absolute inset-0 flex items-center justify-center text-sm text-dark/60 text-center px-6">
+      <p v-else-if="validShelters.length === 0" class="absolute inset-0 flex items-center justify-center text-sm text-dark/60 text-center px-6 z-[1000] bg-white/80">
         Los refugios aún no tienen ubicación georreferenciada.
       </p>
     </div>
 
     <aside
-      class="w-full lg:w-80 shrink-0 h-[420px] lg:h-[520px] rounded-xl border border-muted bg-white overflow-hidden flex flex-col font-jakarta"
+      class="w-full lg:w-80 shrink-0 h-[420px] lg:h-[520px] rounded-xl border border-muted bg-white overflow-hidden flex flex-col font-jakarta z-10 relative"
     >
       <template v-if="!active">
         <div class="flex-1 flex flex-col items-center justify-center text-center px-6 gap-2">
@@ -345,7 +179,7 @@ onMounted(() => {
             <p class="text-xs text-dark/50 truncate">{{ regionLabel }}</p>
           </div>
           <button
-            class="w-7 h-7 shrink-0 rounded-full bg-cream text-heading text-xs flex items-center justify-center hover:bg-muted/60 transition-colors"
+            class="w-7 h-7 shrink-0 rounded-full bg-cream text-heading text-xs flex items-center justify-center hover:bg-muted/60 transition-colors cursor-pointer"
             title="Cerrar"
             @click="closePopup"
           >
@@ -377,7 +211,7 @@ onMounted(() => {
               {{ s.description || 'Este refugio aún no agregó una descripción.' }}
             </p>
             <button
-              class="mt-3 w-full bg-olive text-white text-xs font-semibold py-2 rounded-md hover:opacity-90 transition-opacity"
+              class="mt-3 w-full bg-olive text-white text-xs font-semibold py-2 rounded-md hover:opacity-90 transition-opacity cursor-pointer"
               @click="goToShelter(s.id)"
             >
               Ver refugio
@@ -388,3 +222,10 @@ onMounted(() => {
     </aside>
   </div>
 </template>
+
+<style scoped>
+.leaflet-container {
+  font-family: inherit;
+  z-index: 1;
+}
+</style>

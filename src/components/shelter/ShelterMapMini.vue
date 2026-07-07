@@ -1,5 +1,7 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
 
 const props = defineProps({
   lat: { type: Number, default: null },
@@ -9,49 +11,60 @@ const props = defineProps({
 
 const hasCoords = computed(() => props.lat != null && props.lng != null && !isNaN(props.lat) && !isNaN(props.lng))
 
-const latClamped = computed(() => Math.max(-90, Math.min(90, props.lat ?? 0)))
-const lngClamped = computed(() => Math.max(-180, Math.min(180, props.lng ?? 0)))
+const containerRef = ref(null)
+let map = null
 
-const PROJECTION = {
-  width: 600,
-  height: 320,
-}
+function initMap() {
+  if (!hasCoords.value || !containerRef.value) return
+  
+  const lat = Number(props.lat)
+  const lng = Number(props.lng)
 
-function projectX(lng) {
-  return ((lng + 180) / 360) * PROJECTION.width
-}
+  map = L.map(containerRef.value, {
+    center: [lat, lng],
+    zoom: 14,
+    zoomControl: false,
+    scrollWheelZoom: false,
+    dragging: true,
+  })
 
-function projectY(lat) {
-  const sinLat = Math.sin((lat * Math.PI) / 180)
-  return PROJECTION.height / 2 - ((Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * PROJECTION.width) * (PROJECTION.height / PROJECTION.width)
-}
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+    subdomains: 'abcd',
+    maxZoom: 20
+  }).addTo(map)
 
-const mapPath = computed(() => {
-  const parts = []
-  const segments = 60
-  for (let i = 0; i <= segments; i++) {
-    const t = i / segments
-    const lat = 90 - t * 180
-    const x = projectX(-180)
-    const y = projectY(lat)
-    parts.push(i === 0 ? `M ${x} ${y}` : `L ${x} ${y}`)
+  const icon = L.divIcon({
+    html: `<div style="background-color:#5b6d35; border-radius:50%; width:16px; height:16px; border:2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"></div>`,
+    className: 'custom-mini-icon',
+    iconSize: L.point(16, 16)
+  })
+
+  const marker = L.marker([lat, lng], { icon }).addTo(map)
+  if (props.label) {
+    marker.bindTooltip(props.label, { permanent: true, direction: 'top', offset: [0, -8], className: 'font-semibold text-xs text-heading border-muted' }).openTooltip()
   }
-  for (let i = 0; i <= segments; i++) {
-    const t = i / segments
-    const lat = -90 + t * 180
-    const x = projectX(180)
-    const y = projectY(lat)
-    parts.push(`L ${x} ${y}`)
+}
+
+watch([() => props.lat, () => props.lng], async () => {
+  if (map) {
+    map.remove()
+    map = null
   }
-  parts.push('Z')
-  return parts.join(' ')
+  await nextTick()
+  if (hasCoords.value) {
+    initMap()
+  }
 })
 
-const pin = computed(() => {
-  if (!hasCoords.value) return null
-  return {
-    x: projectX(lngClamped.value),
-    y: projectY(latClamped.value),
+onMounted(() => {
+  initMap()
+})
+
+onUnmounted(() => {
+  if (map) {
+    map.remove()
+    map = null
   }
 })
 </script>
@@ -69,30 +82,20 @@ const pin = computed(() => {
       </router-link>
     </div>
 
-    <div v-if="hasCoords" class="relative w-full bg-olive/5 rounded-lg overflow-hidden" style="aspect-ratio: 15 / 8">
-      <svg viewBox="0 0 600 320" class="w-full h-full" preserveAspectRatio="xMidYMid slice" aria-label="Mapa de ubicación">
-        <defs>
-          <pattern id="mini-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#d4cab8" stroke-width="0.5" opacity="0.4" />
-          </pattern>
-        </defs>
-        <rect width="600" height="320" fill="#f5f1e8" />
-        <rect width="600" height="320" fill="url(#mini-grid)" />
-        <path :d="mapPath" fill="#e8e1c8" stroke="#b5a78e" stroke-width="0.8" />
-        <line x1="0" y1="160" x2="600" y2="160" stroke="#b5a78e" stroke-width="0.5" stroke-dasharray="4 4" />
-        <line x1="300" y1="0" x2="300" y2="320" stroke="#b5a78e" stroke-width="0.5" stroke-dasharray="4 4" />
-        <g v-if="pin">
-          <circle :cx="pin.x" :cy="pin.y" r="18" fill="#5b6d35" fill-opacity="0.15" />
-          <circle :cx="pin.x" :cy="pin.y" r="9" fill="#5b6d35" fill-opacity="0.3" />
-          <circle :cx="pin.x" :cy="pin.y" r="5" fill="#5b6d35" />
-          <text :x="pin.x + 12" :y="pin.y - 8" font-size="11" font-weight="600" fill="#1a2a0a">{{ label }}</text>
-        </g>
-      </svg>
+    <div v-if="hasCoords" class="relative w-full bg-olive/5 rounded-lg overflow-hidden z-0 border border-muted" style="aspect-ratio: 15 / 8">
+      <div ref="containerRef" class="w-full h-full"></div>
     </div>
 
-    <div v-else class="text-center py-8 text-sm text-dark/50">
+    <div v-else class="text-center py-8 text-sm text-dark/50 bg-olive/5 rounded-lg border border-muted" style="aspect-ratio: 15 / 8; display: flex; flex-direction: column; justify-content: center;">
       <p>Este refugio aún no tiene ubicación registrada.</p>
       <p class="text-xs mt-1">Pídele al refugio que actualice su dirección.</p>
     </div>
   </div>
 </template>
+
+<style scoped>
+.leaflet-container {
+  font-family: inherit;
+  z-index: 1;
+}
+</style>
