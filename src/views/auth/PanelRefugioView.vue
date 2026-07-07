@@ -153,11 +153,16 @@ function onTabClick(tabKey) {
     </template>
 
     <template v-else>
-      <div class="bg-gradient-to-b from-olive/10 to-transparent border-b border-black/5 pt-12">
-        <div class="max-w-6xl mx-auto px-6 lg:px-10">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
-            <div class="flex items-center gap-5">
-              <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-olive to-olive/80 flex items-center justify-center text-white text-3xl font-extrabold shrink-0 border border-olive/20 overflow-hidden">
+      <div class="bg-panel-bg relative">
+        <div class="h-40 sm:h-48 bg-gradient-to-r from-olive to-[#4a5a2a] relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
+          <div class="absolute bottom-0 left-10 w-40 h-40 bg-black/10 rounded-full blur-2xl translate-y-1/2 pointer-events-none"></div>
+        </div>
+        
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 relative z-10 -mt-20">
+          <div class="bg-white rounded-3xl shadow-sm border border-black/5 p-6 sm:p-8 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+            <div class="flex flex-col sm:flex-row sm:items-end gap-5 sm:gap-6">
+              <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-gradient-to-br from-olive to-olive/80 flex items-center justify-center text-white text-5xl font-extrabold shrink-0 overflow-hidden ring-4 ring-white shadow-lg">
                 <img
                   v-if="shelter.photo"
                   :src="shelter.photo"
@@ -166,31 +171,36 @@ function onTabClick(tabKey) {
                 />
                 <span v-else>{{ shelter.initial }}</span>
               </div>
-              <div class="min-w-0">
+              <div class="min-w-0 pb-1">
                 <h1 class="text-3xl font-extrabold text-heading tracking-tight truncate">{{ shelter.name }}</h1>
-                <div class="flex items-center gap-2 text-sm text-dark/60 mt-1.5 font-medium">
-                  <svg class="w-4 h-4 text-dark/40" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
-                  <span class="truncate">{{ shelter.location }} • {{ shelter.region }}</span>
+                <div class="flex flex-wrap items-center gap-3 text-sm text-dark/60 mt-2 font-medium">
+                  <div class="flex items-center gap-1.5 bg-cream px-3 py-1.5 rounded-xl border border-black/5">
+                    <svg class="w-4 h-4 text-olive" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
+                    <span class="truncate">{{ shelter.location }} • {{ shelter.region }}</span>
+                  </div>
                 </div>
               </div>
             </div>
-            <router-link
-              :to="`/panel-refugio/${shelter.id}/editar`"
-              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border border-black/5 text-sm font-bold text-dark hover:bg-cream/50 hover:shadow-sm hover:border-black/10 transition-all shrink-0"
-            >
-              <svg class="w-4 h-4 text-dark/50" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
-              </svg>
-              Editar refugio
-            </router-link>
+            
+            <div class="flex shrink-0 w-full md:w-auto mt-2 md:mt-0 pb-1">
+              <router-link
+                :to="`/panel-refugio/${shelter.id}/editar`"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white border border-black/5 text-sm font-bold text-dark hover:bg-cream hover:-translate-y-0.5 transition-all shadow-sm cursor-pointer"
+              >
+                <svg class="w-5 h-5 text-olive" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                </svg>
+                Editar Perfil
+              </router-link>
+            </div>
           </div>
 
-          <nav class="flex gap-2 mt-8 -mb-px overflow-x-auto hide-scrollbar">
+          <nav class="flex gap-2 mt-6 -mb-px overflow-x-auto hide-scrollbar px-2 sm:px-0">
             <button
               v-for="tab in TABS"
               :key="tab.key"
               :class="[
-                'px-5 py-3.5 text-sm font-bold transition-all whitespace-nowrap shrink-0 border-b-2',
+                'px-5 py-3.5 text-sm font-bold transition-all whitespace-nowrap shrink-0 border-b-[3px]',
                 activeTab === tab.key
                   ? 'text-olive border-olive'
                   : 'text-dark/50 border-transparent hover:text-dark/80 hover:border-black/10'
