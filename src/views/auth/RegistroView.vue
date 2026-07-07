@@ -87,7 +87,7 @@ async function handleSubmit() {
     >
       <div
         class="hidden md:block relative h-[918px] bg-cover bg-center"
-        style="background-image: url('https://placehold.co/800x918/e5e2df/444840?text=+');"
+        style="background-image: url('/registro-bg.jpg');"
       >
         <div
           class="absolute inset-0 bg-gradient-to-b from-olive/0 via-olive/0 to-olive/60"

@@ -99,7 +99,7 @@ export function mapAnimalFiltersToBackend(filters = {}) {
   const params = {}
   if (filters.species) params.especie = filters.species
   if (filters.size) params.tamano = filters.size
-  if (filters.location) params.ubicacion = filters.location
+  if (filters.location) params.region = filters.location
   if (filters.shelterName) params.refugio = filters.shelterName
   if (filters.search) params.q = filters.search
   if (filters.ageGroup) {
