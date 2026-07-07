@@ -11,6 +11,7 @@ import AnimalStory from '@/components/catalog/AnimalStory.vue'
 import AnimalHealth from '@/components/catalog/AnimalHealth.vue'
 import ShelterCard from '@/components/catalog/ShelterCard.vue'
 import SuggestedAnimals from '@/components/catalog/SuggestedAnimals.vue'
+import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -110,7 +111,13 @@ onUnmounted(() => {
 })
 watch(() => route.params.id, loadAnimal)
 
+const showNoDisponibleModal = ref(false)
+
 function onAdoptar() {
+  if (animal.value.status?.toLowerCase() === 'en proceso') {
+    showNoDisponibleModal.value = true
+    return
+  }
   router.push(`/adoptar/${animal.value.id}`)
 }
 
@@ -228,6 +235,16 @@ function onApadrinar(animal) {
         </button>
       </div>
     </Transition>
+
+    <ConfirmModal
+      :show="showNoDisponibleModal"
+      title="Animal no disponible"
+      :message="`${animal?.name} ya está en proceso de adopción y no acepta más postulaciones por ahora.`"
+      confirm-text="Entendido"
+      cancel-text="Entendido"
+      @confirm="showNoDisponibleModal = false"
+      @cancel="showNoDisponibleModal = false"
+    />
   </main>
 </template>
 
