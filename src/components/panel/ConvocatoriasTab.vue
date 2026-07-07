@@ -177,21 +177,21 @@ const HELP_LABELS = {
       <p class="text-dark/50 text-sm mt-1">No hay convocatorias con los filtros seleccionados.</p>
     </div>
 
-    <div v-else class="flex flex-col gap-3">
+    <div v-else class="flex flex-col gap-4">
       <div
         v-for="opp in filteredOpportunities"
         :key="opp.id"
-        class="bg-white rounded-2xl border border-black/5 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4 hover:shadow-md transition-shadow"
+        class="bg-white rounded-3xl border border-black/5 border-l-4 border-l-olive/30 p-5 flex flex-col sm:flex-row sm:items-center gap-4 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 shadow-sm"
       >
-        <div class="w-12 h-12 rounded-xl bg-olive/10 flex items-center justify-center shrink-0 border border-olive/20">
-          <svg class="w-6 h-6 text-olive" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-olive/10 to-olive/5 flex items-center justify-center shrink-0 border border-olive/20">
+          <svg class="w-7 h-7 text-olive" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
             <path stroke-linecap="round" stroke-linejoin="round" :d="HELP_ICONS[opp.helpType] || HELP_ICONS.otros" />
           </svg>
         </div>
 
         <div class="flex-1 min-w-0">
           <p class="font-extrabold text-heading truncate text-base">{{ opp.title }}</p>
-          <p class="text-sm font-medium text-dark/50 flex items-center gap-1.5 mt-0.5">
+          <p class="text-sm font-medium text-dark/50 flex items-center gap-1.5 mt-1">
             <span class="truncate">{{ HELP_LABELS[opp.helpType] || opp.helpType }}</span>
             <span class="px-1.5 opacity-30">•</span>
             <span class="truncate">{{ opp.formattedDate }}</span>
@@ -205,15 +205,15 @@ const HELP_LABELS = {
           {{ opp.statusLabel }}
         </span>
 
-        <div class="flex items-center gap-2 self-end sm:self-auto mt-2 sm:mt-0">
+        <div class="flex items-center gap-2 self-end sm:self-auto">
           <button
-            class="px-4 py-2 bg-cream/30 hover:bg-olive/10 hover:text-olive rounded-xl text-sm font-bold transition-all text-dark/70 border border-black/5"
+            class="px-5 py-2.5 bg-cream/50 hover:bg-olive/10 hover:text-olive rounded-xl text-sm font-bold transition-all text-dark/70 border border-black/5 hover:border-olive/20"
             @click="$router.push(`/panel-refugio/${shelterId}?tab=inscripciones&convocatoria=${opp.id}`)"
           >
             Ver inscritos
           </button>
           <button
-            class="px-4 py-2 bg-red-50 text-red-700 hover:bg-red-500 hover:text-white rounded-xl text-sm font-bold transition-all border border-red-100 hover:border-red-500 shadow-sm"
+            class="px-4 py-2.5 bg-white text-dark/50 hover:text-red-600 hover:bg-red-50 rounded-xl text-sm font-bold transition-all border border-black/5 hover:border-red-200"
             @click="confirmDelete(opp.id)"
           >
             Eliminar
