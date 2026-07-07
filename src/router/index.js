@@ -33,6 +33,13 @@ const router = createRouter({
     { path: '/solicitud-enviada', name: 'solicitud-enviada', component: () => import('@/views/auth/SolicitudEnviadaView.vue'), beforeEnter: requireAuth() },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/views/public/NotFoundView.vue') },
   ],
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) {
+      return savedPosition
+    } else {
+      return { top: 0, behavior: 'smooth' }
+    }
+  },
 })
 
 router.beforeEach(async () => {
