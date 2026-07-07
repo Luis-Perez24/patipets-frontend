@@ -66,7 +66,8 @@ async function loadData() {
     shelter.value = await getShelterById.execute(route.params.id)
     if (shelter.value) {
       animals.value = await getAnimalsByShelter.execute(route.params.id)
-      alerts.value = await getAlertsByShelter.execute(route.params.id)
+      const allAlerts = await getAlertsByShelter.execute(route.params.id)
+      alerts.value = allAlerts.filter(a => a.status === 'activa')
       try {
         historial.value = await getShelterHistorial.execute(route.params.id)
       } catch {

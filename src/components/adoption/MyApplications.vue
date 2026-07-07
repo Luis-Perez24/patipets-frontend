@@ -18,7 +18,8 @@ const selectedApp = ref(null)
 
 onMounted(async () => {
   try {
-    applications.value = await useCase.execute(auth.user?.id)
+    const data = await useCase.execute(auth.user?.id)
+    applications.value = data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
   } catch (e) {
     error.value = e.message || 'Error al cargar postulaciones.'
   } finally {

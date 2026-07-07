@@ -67,6 +67,15 @@ function handleApadrinar() {
         <span class="bg-muted text-heading text-xs px-3 py-1 rounded-full tracking-wide uppercase">
           {{ animal.breed }}
         </span>
+        <span class="bg-muted text-heading text-xs px-3 py-1 rounded-full tracking-wide uppercase">
+          {{ animal.species }}
+        </span>
+        <span class="bg-muted text-heading text-xs px-3 py-1 rounded-full tracking-wide uppercase">
+          {{ animal.size === 'pequeño' ? 'Pequeño' : animal.size === 'mediano' ? 'Mediano' : 'Grande' }}
+        </span>
+        <span class="bg-muted text-heading text-xs px-3 py-1 rounded-full tracking-wide uppercase">
+          {{ animal.ageGroup === 'cachorro' ? 'Cachorro' : animal.ageGroup === 'adulto' ? 'Adulto' : 'Senior' }}
+        </span>
       </div>
 
       <h1

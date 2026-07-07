@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { UpdateAdoptionStatusUseCase } from '@/application/use-cases/adoption/UpdateAdoptionStatusUseCase'
 import { getAdoptionStatusClass } from '@/utils/statusStyles'
 import { useRepositories } from '@/composables/useRepositories'
@@ -13,6 +13,14 @@ const { adoption: repo } = useRepositories()
 const updateStatusUseCase = new UpdateAdoptionStatusUseCase(repo)
 const error = ref('')
 const expandedId = ref(null)
+
+const sortedApplications = computed(() => {
+  return [...props.applications].sort((a, b) => {
+    const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+    const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+    return dateB - dateA;
+  })
+})
 
 const HOUSING_LABELS = {
   CASA_CON_PATIO: 'Casa con patio',
@@ -126,7 +134,7 @@ function exportCsv() {
 
     <div v-else class="flex flex-col gap-3">
       <div
-        v-for="app in applications"
+        v-for="app in sortedApplications"
         :key="app.id"
         class="bg-white rounded-2xl border border-black/5 shadow-sm overflow-hidden transition-all duration-300"
         :class="{'ring-2 ring-olive/20 shadow-md': expandedId === app.id}"

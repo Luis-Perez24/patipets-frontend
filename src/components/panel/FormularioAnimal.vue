@@ -23,7 +23,7 @@ const updateUseCase = new UpdateAnimalUseCase(repo)
 const local = ref({
   name: '', species: 'Perro', breed: '', age: '',
   size: 'mediano', health: '', status: 'disponible',
-  description: '', story: '', personality: '',
+  story: '', personality: '',
   photos: [],
 })
 
@@ -44,7 +44,7 @@ watch(() => props.show, (v) => {
       local.value = {
         name: '', species: 'Perro', breed: '', age: '',
         size: 'mediano', health: '', status: 'disponible',
-        description: '', story: '', personality: '',
+        story: '', personality: '',
         photos: [],
       }
     }
@@ -232,10 +232,7 @@ function handleClose() {
             <input v-model="local.health" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow">
           </div>
 
-          <div class="flex flex-col gap-1.5">
-            <label class="text-xs font-semibold text-dark">Descripción</label>
-            <textarea v-model="local.description" rows="2" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow resize-none" />
-          </div>
+
 
           <div class="grid sm:grid-cols-2 gap-4">
             <div class="flex flex-col gap-1.5">

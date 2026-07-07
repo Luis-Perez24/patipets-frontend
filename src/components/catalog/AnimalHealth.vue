@@ -70,17 +70,7 @@ const { target, visible } = useScrollReveal()
           </span>
           <span class="text-dark/60 text-sm">{{ animal.age }} años</span>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <span class="bg-card-bg text-dark text-xs px-3 py-1.5 rounded-full border border-muted">
-            {{ animal.size === 'pequeño' ? 'Pequeño' : animal.size === 'mediano' ? 'Mediano' : 'Grande' }}
-          </span>
-          <span class="bg-card-bg text-dark text-xs px-3 py-1.5 rounded-full border border-muted">
-            {{ animal.ageGroup === 'cachorro' ? 'Cachorro' : animal.ageGroup === 'adulto' ? 'Adulto' : 'Senior' }}
-          </span>
-          <span class="bg-card-bg text-dark text-xs px-3 py-1.5 rounded-full border border-muted">
-            {{ animal.species }}
-          </span>
-        </div>
+
       </div>
     </div>
   </section>
