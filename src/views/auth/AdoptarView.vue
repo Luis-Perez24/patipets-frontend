@@ -92,6 +92,7 @@ async function handleSubmit(agreementData) {
       hasOtherPets: formData.hasOtherPets,
       otherPetsDetail: formData.otherPetsDetail,
       hoursAlone: formData.hoursAlone,
+      nivelActividad: formData.nivelActividad,
       caretaker: formData.caretaker,
       descripcionEspacio: formData.descripcionEspacio,
       agreements: formData.agreements,
