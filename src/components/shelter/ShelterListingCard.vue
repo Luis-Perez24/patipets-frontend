@@ -41,9 +41,9 @@ function goToDetail() {
         </p>
       </div>
 
-      <p class="text-sm text-dark/70 leading-relaxed line-clamp-2 min-h-[40px]">{{ shelter.description }}</p>
+      <p v-if="shelter.description" class="text-sm text-dark/70 leading-relaxed line-clamp-2">{{ shelter.description }}</p>
 
-      <div class="h-px bg-muted/40 w-full my-1" />
+      <div class="h-px bg-muted/40 w-full my-1 mt-auto" />
 
       <div class="flex flex-col gap-3">
         <div class="flex items-center gap-3 text-sm text-dark/80">
@@ -65,7 +65,7 @@ function goToDetail() {
       </div>
 
       <button
-        class="mt-3 w-full bg-cream/50 text-olive hover:bg-olive hover:text-white font-bold text-sm rounded-xl py-3 px-4 transition-all duration-300"
+        class="mt-3 w-full bg-olive text-white shadow-sm hover:shadow-md hover:bg-olive/90 font-bold text-sm rounded-xl py-3 px-4 transition-all duration-300"
         @click="goToDetail"
       >
         Conocer Refugio

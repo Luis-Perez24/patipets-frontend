@@ -156,8 +156,10 @@ onMounted(async () => {
             </svg>
           </div>
           <button
-            v-if="search || filterRegion || filterComuna || filterHasAnimals"
-            class="text-sm text-olive font-bold px-3 py-2.5 hover:bg-olive/10 rounded-xl transition-colors shrink-0"
+            :class="[
+              'text-sm text-olive font-bold px-3 py-2.5 hover:bg-olive/10 rounded-xl transition-colors shrink-0',
+              (search || filterRegion || filterComuna || filterHasAnimals) ? 'visible opacity-100' : 'invisible opacity-0 pointer-events-none'
+            ]"
             @click="clearFilters"
           >
             Limpiar
