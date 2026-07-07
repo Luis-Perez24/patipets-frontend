@@ -258,27 +258,33 @@ function handleClose() {
             </div>
           </div>
 
-          <div class="flex flex-col gap-1.5">
+          <div class="flex flex-col gap-2">
             <label class="text-xs font-semibold text-dark">Estado de salud</label>
             <div class="flex flex-wrap gap-2">
-              <label v-for="option in healthOptions" :key="option" class="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 border rounded-full text-sm cursor-pointer hover:bg-gray-100 transition-colors">
-                <input type="checkbox" v-model="local.health" :value="option" class="w-4 h-4 text-olive focus:ring-olive border-gray-300 rounded">
-                <span class="text-dark">{{ option }}</span>
+              <label v-for="option in healthOptions" :key="option" class="cursor-pointer group">
+                <input type="checkbox" v-model="local.health" :value="option" class="sr-only peer">
+                <div class="px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 border border-black/10 bg-white text-dark/70 peer-checked:bg-olive peer-checked:text-white peer-checked:border-olive peer-checked:shadow-sm group-hover:border-olive/30 group-hover:bg-olive/5 flex items-center gap-1.5">
+                  <svg class="w-4 h-4 hidden peer-checked:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                  <span>{{ option }}</span>
+                </div>
               </label>
             </div>
           </div>
 
-          <div class="grid sm:grid-cols-2 gap-4">
+          <div class="grid sm:grid-cols-2 gap-5">
             <div class="flex flex-col gap-1.5">
               <label class="text-xs font-semibold text-dark">Historia</label>
-              <textarea v-model="local.story" rows="3" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow resize-none" />
+              <textarea v-model="local.story" rows="4" class="w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow resize-none" />
             </div>
-            <div class="flex flex-col gap-1.5">
+            <div class="flex flex-col gap-2">
               <label class="text-xs font-semibold text-dark">Personalidad</label>
-              <div class="flex flex-wrap gap-2 overflow-y-auto max-h-32 p-1">
-                <label v-for="option in personalityOptions" :key="option" class="flex items-center gap-1.5 px-3 py-1 bg-gray-50 border rounded-full text-sm cursor-pointer hover:bg-gray-100 transition-colors">
-                  <input type="checkbox" v-model="local.personality" :value="option" class="w-4 h-4 text-olive focus:ring-olive border-gray-300 rounded">
-                  <span class="text-dark">{{ option }}</span>
+              <div class="flex flex-wrap gap-2 overflow-y-auto max-h-32 hide-scrollbar pb-2">
+                <label v-for="option in personalityOptions" :key="option" class="cursor-pointer group">
+                  <input type="checkbox" v-model="local.personality" :value="option" class="sr-only peer">
+                  <div class="px-3 py-1.5 rounded-xl text-sm font-medium transition-all duration-200 border border-black/10 bg-white text-dark/70 peer-checked:bg-olive peer-checked:text-white peer-checked:border-olive peer-checked:shadow-sm group-hover:border-olive/30 group-hover:bg-olive/5 flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 hidden peer-checked:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                    <span>{{ option }}</span>
+                  </div>
                 </label>
               </div>
             </div>

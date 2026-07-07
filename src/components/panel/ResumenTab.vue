@@ -28,7 +28,6 @@ const recentActivity = computed(() => {
       date: a.createdAt || null,
       text: `Nuevo animal registrado: ${a.name}`,
       meta: a.breed,
-      icon: '🐾',
       color: 'bg-olive/10 text-olive',
     })),
     ...props.applications.map(p => ({
@@ -37,7 +36,6 @@ const recentActivity = computed(() => {
       date: p.createdAt || null,
       text: `Postulación para ${p.animalName}`,
       meta: `por ${p.userName}`,
-      icon: '📋',
       color: 'bg-amber-50 text-amber-700',
     })),
     ...props.alerts.filter(a => a.status === 'resuelta' || a.status === 'resolved').map(a => ({
@@ -46,7 +44,6 @@ const recentActivity = computed(() => {
       date: a.updatedAt || a.createdAt || null,
       text: `Alerta resuelta: ${a.title}`,
       meta: '',
-      icon: '✅',
       color: 'bg-green-50 text-green-700',
     })),
   ]
@@ -183,7 +180,9 @@ function formatRelativeTime(dateStr) {
             class="p-5 flex items-start gap-4 hover:bg-cream/10 transition-colors"
           >
             <div :class="['w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border shadow-sm', item.color.replace('text-', 'bg-').replace('text-blue', 'bg-blue').replace('text-emerald', 'bg-emerald').replace('text-amber', 'bg-amber').replace('text-purple', 'bg-purple') + '/10', item.color.replace('text-', 'border-').replace('text-blue', 'border-blue').replace('text-emerald', 'border-emerald').replace('text-amber', 'border-amber').replace('text-purple', 'border-purple') + '/20', item.color]">
-              <span class="text-lg">{{ item.icon }}</span>
+              <svg v-if="item.type === 'animal'" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" /></svg>
+              <svg v-else-if="item.type === 'application'" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+              <svg v-else-if="item.type === 'alert'" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             </div>
             
             <div class="flex-1 min-w-0">
