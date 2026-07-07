@@ -35,6 +35,10 @@ export class VolunteerApplication {
     return labels[this.estado] || this.estado
   }
 
+  get status() {
+    return this.estado
+  }
+
   get isActiva() {
     return this.estado === 'activa'
   }
