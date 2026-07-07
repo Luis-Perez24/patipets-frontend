@@ -23,7 +23,7 @@ const panelRefugioUrl = computed(() => {
 async function handleLogout() {
   await auth.logout()
   closeMenu()
-  router.push('/')
+  router.push('/').catch(() => {})
 }
 
 async function toggleNotif() {
