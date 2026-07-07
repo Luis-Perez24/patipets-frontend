@@ -188,8 +188,18 @@ onMounted(async () => {
         </button>
       </div>
 
-      <div v-if="loading" class="flex items-center justify-center py-32">
-        <AppSpinner size="lg" />
+      <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div v-for="n in 6" :key="n" class="bg-white rounded-2xl overflow-hidden shadow-sm animate-pulse border border-black/5">
+          <div class="h-48 bg-muted/60 w-full"></div>
+          <div class="p-5 flex flex-col gap-3">
+            <div class="h-6 bg-muted/60 rounded-md w-3/4"></div>
+            <div class="h-4 bg-muted/60 rounded-md w-1/2"></div>
+            <div class="flex gap-2 mt-2">
+              <div class="h-6 bg-muted/60 rounded-full w-16"></div>
+              <div class="h-6 bg-muted/60 rounded-full w-20"></div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div v-else-if="shelters.length === 0" class="text-center py-32">
