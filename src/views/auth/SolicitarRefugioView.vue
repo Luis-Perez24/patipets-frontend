@@ -140,8 +140,8 @@ async function onSubmit() {
     })
     const newId = created?.id
     router.push(newId ? `/solicitud-enviada?id=${newId}` : '/solicitud-enviada')
-  } catch (e) {
-    error.value = e.message
+  } catch (err) {
+    error.value = err.message || 'Error al enviar la solicitud.'
   } finally {
     submitting.value = false
   }

@@ -14,4 +14,8 @@ export class IProfileRepository {
   async getActivities() {
     throw new Error('IProfileRepository: getActivities() not implemented')
   }
+
+  async deleteAccount(_userId) {
+    throw new Error('IProfileRepository: deleteAccount() not implemented')
+  }
 }

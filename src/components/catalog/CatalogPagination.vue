@@ -11,7 +11,7 @@ const emit = defineEmits(['page-change'])
     <button
       :disabled="currentPage <= 1"
       @click="emit('page-change', currentPage - 1)"
-      class="px-3 py-1.5 rounded-lg text-sm font-medium disabled:opacity-30 disabled:cursor-not-allowed text-dark hover:bg-muted transition-colors"
+      class="px-4 py-2 rounded-xl text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed text-dark hover:bg-white hover:shadow-sm transition-all duration-300 active:scale-95 border border-transparent hover:border-black/5"
     >
       Anterior
     </button>
@@ -20,10 +20,10 @@ const emit = defineEmits(['page-change'])
       :key="p"
       @click="emit('page-change', p)"
       :class="[
-        'w-9 h-9 rounded-lg text-sm font-semibold transition-colors',
+        'w-10 h-10 rounded-xl text-sm font-bold transition-all duration-300 active:scale-95 hover:-translate-y-0.5 border',
         p === currentPage
-          ? 'bg-olive text-white'
-          : 'text-dark hover:bg-muted',
+          ? 'bg-olive text-white shadow-md border-olive'
+          : 'bg-transparent text-dark hover:bg-white hover:shadow-sm border-transparent hover:border-black/5',
       ]"
     >
       {{ p }}
@@ -31,7 +31,7 @@ const emit = defineEmits(['page-change'])
     <button
       :disabled="currentPage >= totalPages"
       @click="emit('page-change', currentPage + 1)"
-      class="px-3 py-1.5 rounded-lg text-sm font-medium disabled:opacity-30 disabled:cursor-not-allowed text-dark hover:bg-muted transition-colors"
+      class="px-4 py-2 rounded-xl text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed text-dark hover:bg-white hover:shadow-sm transition-all duration-300 active:scale-95 border border-transparent hover:border-black/5"
     >
       Siguiente
     </button>

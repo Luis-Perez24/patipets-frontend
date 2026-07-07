@@ -1,11 +1,26 @@
 <script setup>
-defineProps({
+import { computed } from 'vue'
+import { useScrollReveal } from '@/composables/useScrollReveal'
+
+const props = defineProps({
   animal: { type: Object, required: true },
 })
+
+const shelterFullAddress = computed(() => {
+  return [props.animal.shelterAddress, props.animal.shelterComuna, props.animal.shelterRegion]
+    .filter(Boolean)
+    .join(', ')
+})
+
+const { target, visible } = useScrollReveal()
 </script>
 
 <template>
-  <div class="bg-card-bg rounded-xl p-6 flex flex-col gap-4">
+  <div
+    ref="target"
+    class="bg-card-bg rounded-xl p-6 flex flex-col gap-4 transition-all duration-700 ease-brand"
+    :class="visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'"
+  >
     <div class="flex items-center gap-3">
       <div class="w-12 h-12 rounded-full bg-olive/20 flex items-center justify-center">
         <span class="text-olive font-bold text-lg">{{ animal.shelterName[0] }}</span>
@@ -24,7 +39,7 @@ defineProps({
           <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
-        <span>{{ animal.shelterAddress }}</span>
+        <span>{{ shelterFullAddress }}</span>
       </div>
       <div class="flex items-center gap-3 text-sm text-dark">
         <svg class="w-4 h-4 shrink-0 text-olive" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

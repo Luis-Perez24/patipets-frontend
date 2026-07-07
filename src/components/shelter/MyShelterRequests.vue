@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
+import AppEmptyState from '@/components/ui/AppEmptyState.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import { getShelterRequestStatusClass } from '@/utils/statusStyles'
 import { GetMyShelterRequestsUseCase } from '@/application/use-cases/shelter/GetMyShelterRequestsUseCase'
@@ -95,9 +96,14 @@ async function handleCancel() {
       {{ error }}
     </div>
 
-    <div v-else-if="requests.length === 0" class="bg-card-bg rounded-xl p-6 text-center">
-      <p class="text-dark/60">Aún no has solicitado registrar un refugio.</p>
-    </div>
+    <AppEmptyState
+      v-else-if="requests.length === 0"
+      title="Sin solicitudes de refugio"
+      description="¿Administras un refugio y te gustaría ser parte de PatiPets? ¡Envíanos tu solicitud y únete a nuestra red!"
+      action-text="Solicitar registro"
+      action-to="/solicitar-refugio"
+      icon="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+    />
 
     <div v-else class="flex flex-col gap-3">
       <div

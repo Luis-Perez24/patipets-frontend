@@ -1,4 +1,6 @@
 <script setup>
+import { useScrollReveal } from '@/composables/useScrollReveal'
+
 defineProps({
   animal: { type: Object, required: true },
 })
@@ -8,10 +10,16 @@ const HEALTH_LABELS = {
   Buena: 'bg-blue-100 text-blue-800',
   Regular: 'bg-amber-100 text-amber-800',
 }
+
+const { target, visible } = useScrollReveal()
 </script>
 
 <template>
-  <section>
+  <section
+    ref="target"
+    class="transition-all duration-700 ease-brand"
+    :class="visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'"
+  >
     <h2 class="text-2xl font-bold text-heading mb-4">Personalidad y Salud</h2>
     <div class="grid md:grid-cols-2 gap-6">
       <div class="bg-card-bg rounded-xl p-6">

@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { GetSheltersUseCase } from '@/application/use-cases/shelter/GetSheltersUseCase'
 import { useRepositories } from '@/composables/useRepositories'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
@@ -8,13 +9,14 @@ import ShelterMapView from '@/components/shelter/ShelterMapView.vue'
 import DashboardStats from '@/components/public/DashboardStats.vue'
 import { getRegiones, getComunasByRegion } from '@/utils/comunas'
 
+const route = useRoute()
 const { shelter: repo } = useRepositories()
 const useCase = new GetSheltersUseCase(repo)
 
 const shelters = ref([])
 const loading = ref(true)
 const error = ref('')
-const activeTab = ref('lista')
+const activeTab = ref(route.query.tab === 'mapa' ? 'mapa' : 'lista')
 
 const search = ref('')
 const filterRegion = ref('')

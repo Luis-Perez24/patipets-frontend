@@ -86,66 +86,66 @@ const TABS = [
 </script>
 
 <template>
-  <div class="min-h-screen bg-panel-bg">
+  <div class="min-h-screen bg-cream/30 font-jakarta">
     <div class="flex">
-      <aside class="w-56 shrink-0 sticky top-0 h-screen bg-white border-r border-muted hidden lg:flex flex-col">
-        <div class="p-5 border-b border-muted">
-          <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-lg bg-olive flex items-center justify-center text-white text-sm font-bold">
+      <aside class="w-64 shrink-0 sticky top-0 h-screen bg-white border-r border-olive/10 shadow-sm hidden lg:flex flex-col">
+        <div class="p-6 border-b border-olive/10">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-olive to-olive/80 flex items-center justify-center text-white text-base font-extrabold shadow-md">
               A
             </div>
             <div>
-              <p class="text-sm font-bold text-heading">Panel Admin</p>
-              <p class="text-xs text-dark/50">PatiPets</p>
+              <p class="text-base font-extrabold text-olive">Panel Admin</p>
+              <p class="text-xs font-medium text-dark/50">PatiPets</p>
             </div>
           </div>
         </div>
 
-        <nav class="flex-1 p-3 flex flex-col gap-1">
+        <nav class="flex-1 p-4 flex flex-col gap-2 overflow-y-auto">
           <button
             v-for="tab in TABS"
             :key="tab.key"
             :aria-current="activeTab === tab.key ? 'page' : undefined"
             :aria-label="tab.label"
-            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 relative"
+            class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-300 relative group overflow-hidden"
             :class="activeTab === tab.key
-              ? activeBg(tab.key)
-              : 'text-dark/70 hover:bg-muted/60 hover:text-dark'"
+              ? activeBg(tab.key) + ' shadow-sm'
+              : 'text-dark/70 hover:bg-olive/5 hover:text-olive'"
             @click="activeTab = tab.key"
           >
-            <span v-if="activeTab === tab.key" class="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-full" :class="accentBorder(tab.key)" />
+            <!-- Background hover element -->
+            <div class="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+            
+            <span v-if="activeTab === tab.key" class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 rounded-r-full transition-all duration-300" :class="accentBorder(tab.key)" />
             <span
               :class="activeTab === tab.key ? iconBg(tab.key) : 'bg-transparent text-current'"
-              class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors"
+              class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors duration-300"
               v-html="tab.icon"
             />
             {{ tab.label }}
           </button>
         </nav>
-
-        <div class="flex-1" />
       </aside>
 
-      <main class="flex-1 min-w-0">
-        <div class="border-b border-muted">
-          <div class="max-w-6xl mx-auto px-4 lg:px-8 py-4 flex items-center justify-between">
+      <main class="flex-1 min-w-0 bg-cream/30">
+        <div class="bg-white border-b border-olive/10 shadow-sm sticky top-0 z-10">
+          <div class="max-w-6xl mx-auto px-6 lg:px-10 py-5 flex items-center justify-between">
             <div>
-              <h1 class="text-xl font-bold text-heading">Panel de Administración</h1>
-              <p class="text-sm text-dark/50">Gestiona solicitudes de refugio y usuarios</p>
+              <h1 class="text-2xl font-extrabold text-olive tracking-tight">Administración</h1>
+              <p class="text-sm font-medium text-dark/60 mt-1">Gestiona solicitudes de refugio y usuarios</p>
             </div>
-
           </div>
         </div>
 
-        <div class="max-w-6xl mx-auto px-4 lg:px-8 py-6">
-          <div :key="activeTab" class="transition-opacity duration-150 opacity-100">
-            <DashboardTab v-if="activeTab === 'dashboard'" />
-            <SolicitudesPendientesTab v-if="activeTab === 'solicitudes'" />
-            <SolicitudesAdopcionTab v-if="activeTab === 'adopciones'" />
-            <AnimalesAdminTab v-if="activeTab === 'animales'" />
-            <RefugiosAdminTab v-if="activeTab === 'refugios'" />
-            <UsuariosTab v-if="activeTab === 'usuarios'" />
-          </div>
+        <div class="max-w-6xl mx-auto px-6 lg:px-10 py-8">
+          <KeepAlive>
+            <DashboardTab v-if="activeTab === 'dashboard'" key="dashboard" />
+            <SolicitudesPendientesTab v-else-if="activeTab === 'solicitudes'" key="solicitudes" />
+            <SolicitudesAdopcionTab v-else-if="activeTab === 'adopciones'" key="adopciones" />
+            <AnimalesAdminTab v-else-if="activeTab === 'animales'" key="animales" />
+            <RefugiosAdminTab v-else-if="activeTab === 'refugios'" key="refugios" />
+            <UsuariosTab v-else-if="activeTab === 'usuarios'" key="usuarios" />
+          </KeepAlive>
         </div>
       </main>
     </div>

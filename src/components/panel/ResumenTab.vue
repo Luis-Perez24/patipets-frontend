@@ -59,13 +59,23 @@ const recentActivity = computed(() => {
     .slice(0, 5)
 })
 
-const uniqueSponsors = computed(() => {
-  const ids = new Set()
-  for (const p of props.applications || []) {
-    if (p.userId) ids.add(p.userId)
-  }
-  return ids.size
-})
+function formatRelativeTime(dateStr) {
+  if (!dateStr) return ''
+  const date = new Date(dateStr)
+  const now = new Date()
+  const diffMs = now - date
+  const diffMin = Math.floor(diffMs / 60000)
+  const diffH = Math.floor(diffMin / 60)
+  const diffD = Math.floor(diffH / 24)
+
+  if (diffMin < 1) return 'ahora'
+  if (diffMin < 60) return `hace ${diffMin} min`
+  if (diffH < 24) return `hace ${diffH} h`
+  if (diffD < 7) return `hace ${diffD} d`
+
+  return date.toLocaleDateString('es-CL', { day: 'numeric', month: 'short' })
+}
+
 </script>
 
 <template>
@@ -143,6 +153,7 @@ const uniqueSponsors = computed(() => {
             <p class="text-sm font-medium text-heading">{{ item.text }}</p>
             <p v-if="item.meta" class="text-xs text-dark/60 mt-0.5">{{ item.meta }}</p>
           </div>
+          <span class="ml-auto shrink-0 text-xs text-dark/40">{{ formatRelativeTime(item.date) }}</span>
         </div>
       </div>
     </div>

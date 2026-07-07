@@ -49,11 +49,16 @@ export const useAuthStore = defineStore('auth', () => {
     return sessionPromise
   }
 
-  function logout() {
-    logoutUseCase.execute()
-    user.value = null
-    isAuthenticated.value = false
-    sessionPromise = null
+  async function logout() {
+    try {
+      await logoutUseCase.execute()
+    } catch (e) {
+      console.error('Logout error', e)
+    } finally {
+      user.value = null
+      isAuthenticated.value = false
+      sessionPromise = null
+    }
   }
 
   async function activarRol(rol) {

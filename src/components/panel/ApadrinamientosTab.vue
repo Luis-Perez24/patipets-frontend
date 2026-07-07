@@ -1,7 +1,6 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
-import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import { GetApadrinamientosByShelterUseCase } from '@/application/use-cases/sponsorship/GetApadrinamientosByShelterUseCase'
 import { CancelApadrinamientoByRefugioUseCase } from '@/application/use-cases/sponsorship/CancelApadrinamientoByRefugioUseCase'
 import { useRepositories } from '@/composables/useRepositories'

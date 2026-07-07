@@ -47,4 +47,9 @@ export class ProfileRepository extends IProfileRepository {
       return []
     }
   }
+
+  async deleteAccount(_userId) {
+    await httpClient.delete('/auth/me')
+    return true
+  }
 }

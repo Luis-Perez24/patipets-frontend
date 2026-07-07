@@ -52,9 +52,9 @@ const CATEGORIES = [
 ]
 
 const CARD_COLORS = {
-  emerald: { iconBg: 'bg-emerald-100/50', iconColor: 'text-emerald-600' },
-  amber: { iconBg: 'bg-amber-100/50', iconColor: 'text-amber-600' },
-  blue: { iconBg: 'bg-blue-100/50', iconColor: 'text-blue-600' },
+  emerald: { iconColor: 'text-emerald-500', blobBg: 'bg-emerald-500' },
+  amber: { iconColor: 'text-amber-500', blobBg: 'bg-amber-500' },
+  blue: { iconColor: 'text-blue-500', blobBg: 'bg-blue-500' },
 }
 
 const ICONS = {
@@ -93,22 +93,30 @@ const ICONS = {
     </div>
 
     <template v-if="stats">
-      <div v-for="cat in CATEGORIES" :key="cat.label" class="flex flex-col gap-3">
-        <h3 class="text-sm font-bold text-dark/60 uppercase tracking-wider">{{ cat.label }}</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div v-for="cat in CATEGORIES" :key="cat.label" class="flex flex-col gap-4">
+        <h3 class="text-xs font-extrabold text-dark/40 uppercase tracking-widest pl-1">{{ cat.label }}</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           <div
             v-for="card in cat.cards"
             :key="card.key"
-            class="bg-white rounded-xl border border-muted p-5 flex items-center gap-4 hover:shadow-sm hover:border-olive/30 transition-all"
+            class="bg-white rounded-2xl border border-black/[0.04] p-6 flex flex-col gap-2 hover:shadow-lg hover:shadow-black/5 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group"
           >
-            <div
-              :class="[CARD_COLORS[cat.color].iconBg, CARD_COLORS[cat.color].iconColor]"
-              class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-              v-html="ICONS[card.icon]"
-            />
-            <div>
-              <span class="text-2xl font-extrabold text-heading block">{{ stats[card.key] }}</span>
-              <span class="text-sm text-dark/60">{{ card.label }}</span>
+            <!-- Decorative gradient blur -->
+            <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full opacity-10 blur-3xl group-hover:opacity-20 transition-opacity duration-500 pointer-events-none"
+                 :class="CARD_COLORS[cat.color].blobBg"
+            ></div>
+
+            <div class="flex items-center justify-between relative z-10">
+              <span class="text-sm font-semibold text-dark/60 tracking-wide">{{ card.label }}</span>
+              <div
+                :class="CARD_COLORS[cat.color].iconColor"
+                class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 opacity-60 group-hover:opacity-100 transition-opacity"
+                v-html="ICONS[card.icon]"
+              />
+            </div>
+            
+            <div class="relative z-10 mt-1">
+              <span class="text-4xl font-extrabold text-heading tracking-tight block">{{ stats[card.key] }}</span>
             </div>
           </div>
         </div>

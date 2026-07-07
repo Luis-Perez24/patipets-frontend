@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
+import ImageCropperModal from '@/components/ui/ImageCropperModal.vue'
 
 const emit = defineEmits(['uploaded', 'removed'])
 defineProps({
@@ -9,20 +10,38 @@ defineProps({
 
 const uploading = ref(false)
 const error = ref('')
-const preview = ref(null)
 const inputRef = ref(null)
+
+const showCropper = ref(false)
+const cropperImageSrc = ref('')
+const pendingFile = ref(null)
 
 function onFileSelected(e) {
   const file = e.target.files?.[0]
   if (!file) return
   error.value = ''
-  const reader = new FileReader()
-  reader.onload = (ev) => {
-    preview.value = ev.target.result
-  }
-  reader.readAsDataURL(file)
-  emit('uploaded', file)
+  pendingFile.value = file
+  cropperImageSrc.value = URL.createObjectURL(file)
+  showCropper.value = true
   e.target.value = ''
+}
+
+function closeCropper() {
+  showCropper.value = false
+  if (cropperImageSrc.value) {
+    URL.revokeObjectURL(cropperImageSrc.value)
+  }
+  cropperImageSrc.value = ''
+  pendingFile.value = null
+}
+
+function onCropConfirmed(blob) {
+  const original = pendingFile.value
+  if (original) {
+    const cropped = new File([blob], original.name, { type: original.type || blob.type })
+    emit('uploaded', cropped)
+  }
+  closeCropper()
 }
 
 function removePhoto(url) {
@@ -76,5 +95,12 @@ function removePhoto(url) {
       <AppSpinner size="sm" />
       Subiendo imagen...
     </div>
+
+    <ImageCropperModal
+      :show="showCropper"
+      :image-src="cropperImageSrc"
+      @confirm="onCropConfirmed"
+      @cancel="closeCropper"
+    />
   </div>
 </template>

@@ -20,8 +20,8 @@ const panelRefugioUrl = computed(() => {
   return id ? `/panel-refugio/${id}` : '/perfil'
 })
 
-function handleLogout() {
-  auth.logout()
+async function handleLogout() {
+  await auth.logout()
   closeMenu()
   router.push('/')
 }
@@ -115,7 +115,7 @@ function closeMenu() {
 </script>
 
 <template>
-  <nav class="bg-cream h-20 flex items-center px-4 md:px-8 sticky top-0 z-50">
+  <nav class="bg-cream/85 backdrop-blur-md h-20 flex items-center px-4 md:px-8 sticky top-0 z-50 border-b border-olive/10 shadow-sm transition-all duration-300">
     <div class="max-w-7xl w-full mx-auto flex items-center justify-between">
       <router-link
         to="/"
@@ -267,7 +267,7 @@ function closeMenu() {
         </router-link>
         <router-link
           to="/registro"
-          class="font-jakarta bg-olive text-white text-base font-semibold px-6 py-2 rounded-xl shadow-card-hover transition-opacity duration-200 hover:opacity-90"
+          class="font-jakarta bg-olive text-white text-base font-semibold px-6 py-2 rounded-xl shadow-md transition-all duration-300 hover:bg-olive/90 hover:shadow-lg active:scale-95"
         >
           Comenzar
         </router-link>
@@ -383,7 +383,7 @@ function closeMenu() {
             </router-link>
             <router-link
               to="/registro"
-              class="font-jakarta bg-olive text-white text-lg font-semibold px-6 py-3 rounded-xl text-center"
+              class="font-jakarta bg-olive text-white text-lg font-semibold px-6 py-3 rounded-xl text-center shadow-md transition-all duration-300 hover:bg-olive/90 hover:shadow-lg active:scale-95"
               @click="closeMenu"
             >
               Comenzar

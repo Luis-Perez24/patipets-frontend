@@ -92,37 +92,47 @@ onMounted(load)
     </div>
 
     <template v-else>
-      <div class="flex flex-col gap-3">
-        <div
-          v-for="req in shelterRequests"
-          :key="'s-' + req.id"
-          class="bg-white rounded-xl border border-muted border-l-2 border-l-amber-300 p-5 hover:shadow-sm transition-shadow"
-        >
-          <div class="flex items-start gap-4">
-            <div class="w-11 h-11 rounded-full bg-olive/15 flex items-center justify-center shrink-0">
-              <span class="text-olive font-bold text-base">{{ req.nombre?.[0] || '?' }}</span>
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <h4 class="font-semibold text-heading">{{ req.nombre }}</h4>
+      <div class="bg-white rounded-xl border border-muted overflow-hidden">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-muted/50 text-left text-xs font-bold text-dark/60 uppercase tracking-wider">
+              <th scope="col" class="px-4 py-3">Nombre Refugio</th>
+              <th scope="col" class="px-4 py-3">Región</th>
+              <th scope="col" class="px-4 py-3">Usuario (Encargado)</th>
+              <th scope="col" class="px-4 py-3">Capacidad</th>
+              <th scope="col" class="px-4 py-3">Fecha Solicitud</th>
+              <th scope="col" class="px-4 py-3">Estado</th>
+              <th scope="col" class="px-4 py-3 text-right">Acción</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-muted">
+            <tr v-for="req in shelterRequests" :key="'s-' + req.id" class="hover:bg-muted/30 transition-colors">
+              <td class="px-4 py-3 font-medium text-heading">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-full bg-olive/15 flex items-center justify-center shrink-0">
+                    <span class="text-olive font-bold text-xs">{{ req.nombre?.[0] || '?' }}</span>
+                  </div>
+                  <span class="max-w-[140px] truncate" :title="req.nombre">{{ req.nombre }}</span>
+                </div>
+              </td>
+              <td class="px-4 py-3 text-dark/70">{{ req.region }}</td>
+              <td class="px-4 py-3 text-dark/70 max-w-[120px] truncate" :title="req.userName">{{ req.userName }}</td>
+              <td class="px-4 py-3 text-dark/70">{{ req.capacidad ? req.capacidad + ' masc.' : '—' }}</td>
+              <td class="px-4 py-3 text-dark/50 text-xs">{{ formatDate(req.requestDate) }}</td>
+              <td class="px-4 py-3">
                 <span class="bg-amber-100 text-amber-800 text-xs font-semibold px-2 py-0.5 rounded-full">Pendiente</span>
-              </div>
-              <div class="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-xs text-dark/60">
-                <span>{{ req.userName }}</span>
-                <span>{{ req.direccion }}</span>
-                <span>{{ req.region }}</span>
-                <span>Cap. {{ req.capacidad }}</span>
-              </div>
-              <p class="text-xs text-dark/40 mt-1">{{ formatDate(req.requestDate) }}</p>
-            </div>
-            <button
-              class="bg-amber-50 text-amber-700 text-xs font-semibold px-4 py-1.5 rounded-md hover:bg-amber-100 transition-colors shrink-0 mt-1"
-              @click="openDetail(req)"
-            >
-              Ver detalles
-            </button>
-          </div>
-        </div>
+              </td>
+              <td class="px-4 py-3 text-right">
+                <button
+                  class="text-dark/70 hover:bg-dark/5 hover:text-dark text-xs font-semibold px-3 py-1.5 rounded-md transition-colors border border-transparent hover:border-dark/10"
+                  @click="openDetail(req)"
+                >
+                  Ver detalles
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </template>
 

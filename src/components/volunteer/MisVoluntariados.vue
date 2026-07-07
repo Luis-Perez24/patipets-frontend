@@ -4,6 +4,7 @@ import { GetMyVolunteerApplicationsUseCase } from '@/application/use-cases/volun
 import { CancelInscripcionByVolunteerUseCase } from '@/application/use-cases/volunteer/CancelInscripcionByVolunteerUseCase'
 import { getVolunteerStatusClass } from '@/utils/statusStyles'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
+import AppEmptyState from '@/components/ui/AppEmptyState.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import { useRepositories } from '@/composables/useRepositories'
 
@@ -101,12 +102,14 @@ const STATUS_STYLES = {
       {{ error }}
     </div>
 
-    <div v-else-if="applications.length === 0" class="bg-white rounded-xl border border-muted p-6 text-center">
-      <p class="text-sm text-dark/60">Aún no te has inscrito en ninguna convocatoria.</p>
-      <router-link to="/voluntariado" class="inline-block mt-3 text-sm text-olive font-medium hover:opacity-80">
-        Explorar convocatorias
-      </router-link>
-    </div>
+    <AppEmptyState
+      v-else-if="applications.length === 0"
+      title="Sin convocatorias"
+      description="Aún no te has inscrito en ninguna convocatoria. Los refugios siempre necesitan ayuda de personas como tú."
+      action-text="Explorar convocatorias"
+      action-to="/voluntariado"
+      icon="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656-.126-1.283-.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+    />
 
     <div v-else class="flex flex-col gap-3">
       <div

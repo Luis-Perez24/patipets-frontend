@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted } from 'vue'
 import { GetAllAnimalsUseCase } from '@/application/use-cases/admin/GetAllAnimalsUseCase'
 import { useRepositories } from '@/composables/useRepositories'
 import DetalleAnimalAdminModal from '@/components/admin/DetalleAnimalAdminModal.vue'
@@ -203,7 +203,7 @@ onMounted(load)
               <td class="px-4 py-3 text-dark/50 text-xs">{{ formatDate(animal.createdAt) }}</td>
               <td class="px-4 py-3 text-right">
                 <button
-                  class="bg-emerald-50 text-emerald-700 text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-emerald-100 transition-colors"
+                  class="text-dark/70 hover:bg-dark/5 hover:text-dark text-xs font-semibold px-3 py-1.5 rounded-md transition-colors border border-transparent hover:border-dark/10"
                   @click="openDetail(animal)"
                 >
                   Ver detalle

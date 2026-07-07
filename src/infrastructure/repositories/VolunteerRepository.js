@@ -39,7 +39,7 @@ export class VolunteerRepository extends IVolunteerRepository {
     return new VolunteerApplication(mapRespuestaToVolunteerApplication(result))
   }
 
-  async getByUserId(userId) {
+  async getByUserId() {
     const raw = await httpClient.get('/alertas/mis-respuestas')
     const list = Array.isArray(raw) ? raw : []
     return list.map(item => new VolunteerApplication(mapRespuestaToVolunteerApplication(item)))
