@@ -81,67 +81,88 @@ onMounted(async () => {
 <template>
   <main class="min-h-screen bg-cream font-jakarta">
     <div class="max-w-7xl mx-auto px-4 md:px-8 py-8 lg:py-12">
-      <div class="mb-8">
-        <h1 class="text-3xl md:text-4xl font-extrabold text-olive">Refugios</h1>
-        <p class="mt-2 text-dark text-lg">
-          Conoce los refugios registrados en la plataforma y los animales que esperan un hogar.
+      <div class="animate-fade-up flex flex-col gap-3 mb-10 items-center text-center max-w-2xl mx-auto mt-4">
+        <div class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-olive/10 border border-olive/20 mb-2">
+          <span class="text-xs font-bold text-olive uppercase tracking-wider">Nuestra Red</span>
+        </div>
+        <h1 class="font-display text-4xl md:text-5xl font-semibold text-heading -tracking-[0.02em] leading-tight">
+          Refugios de <span class="text-olive italic">PatiPets</span>
+        </h1>
+        <p class="text-dark/70 text-lg">
+          Descubre y apoya a las organizaciones que trabajan día a día por el bienestar animal. Conoce los refugios registrados y encuentra a tu próximo compañero.
         </p>
       </div>
-
-      <DashboardStats class="mb-8" />
 
       <div v-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm mb-6">
         {{ error }}
       </div>
 
-      <div v-if="!loading && shelters.length > 0" class="flex flex-col sm:flex-row gap-3 mb-4 flex-wrap">
+      <div v-if="!loading && shelters.length > 0" class="bg-white p-4 rounded-2xl shadow-sm border border-black/5 flex flex-col lg:flex-row gap-4 mb-8">
         <div class="relative flex-1 min-w-[200px]">
-          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-dark/40" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-dark/40" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
           </svg>
           <input
             v-model="search"
             type="search"
             placeholder="Buscar por nombre, dirección o comuna…"
-            class="w-full rounded-md border border-muted bg-white pl-9 pr-4 py-2 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+            class="w-full rounded-xl border border-muted bg-cream/30 pl-10 pr-4 py-2.5 text-sm text-heading placeholder:text-dark/40 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive focus:bg-white transition-all"
           />
         </div>
-        <select
-          v-model="filterRegion"
-          class="rounded-md border border-muted bg-white px-3 py-2 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none"
-          @change="filterComuna = ''"
-        >
-          <option value="">Todas las regiones</option>
-          <option v-for="r in regiones" :key="r" :value="r">{{ r }}</option>
-        </select>
-        <select
-          v-model="filterComuna"
-          :disabled="!filterRegion"
-          class="rounded-md border border-muted bg-white px-3 py-2 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none disabled:opacity-50"
-        >
-          <option value="">Todas las comunas</option>
-          <option v-for="c in comunas" :key="c" :value="c">{{ c }}</option>
-        </select>
-        <label class="inline-flex items-center gap-2 text-sm text-heading px-3 py-2 border border-muted rounded-md bg-white cursor-pointer">
-          <input v-model="filterHasAnimals" type="checkbox" class="accent-olive">
-          Con animales
-        </label>
-        <select
-          v-model="sortBy"
-          class="rounded-md border border-muted bg-white px-3 py-2 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow appearance-none"
-        >
-          <option value="name_asc">Nombre A-Z</option>
-          <option value="name_desc">Nombre Z-A</option>
-          <option value="region_asc">Por región</option>
-          <option value="animals_desc">Más animales primero</option>
-        </select>
-        <button
-          v-if="search || filterRegion || filterComuna || filterHasAnimals"
-          class="text-sm text-olive font-medium px-3 hover:underline"
-          @click="clearFilters"
-        >
-          Limpiar
-        </button>
+        
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative">
+            <select
+              v-model="filterRegion"
+              class="w-full sm:w-auto rounded-xl border border-muted bg-cream/30 px-4 py-2.5 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive focus:bg-white transition-all appearance-none pr-9 cursor-pointer"
+              @change="filterComuna = ''"
+            >
+              <option value="">Todas las regiones</option>
+              <option v-for="r in regiones" :key="r" :value="r">{{ r }}</option>
+            </select>
+            <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-dark/40 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+          <div class="relative">
+            <select
+              v-model="filterComuna"
+              :disabled="!filterRegion"
+              class="w-full sm:w-auto rounded-xl border border-muted bg-cream/30 px-4 py-2.5 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive focus:bg-white transition-all appearance-none pr-9 cursor-pointer disabled:opacity-50"
+            >
+              <option value="">Todas las comunas</option>
+              <option v-for="c in comunas" :key="c" :value="c">{{ c }}</option>
+            </select>
+            <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-dark/40 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+          <label class="flex items-center gap-2 text-sm text-heading px-4 py-2.5 border border-muted rounded-xl bg-cream/30 cursor-pointer hover:bg-cream/50 transition-colors">
+            <input v-model="filterHasAnimals" type="checkbox" class="w-4 h-4 rounded border-gray-300 text-olive focus:ring-olive accent-olive">
+            Con animales
+          </label>
+          <div class="relative">
+            <select
+              v-model="sortBy"
+              class="w-full sm:w-auto rounded-xl border border-muted bg-cream/30 px-4 py-2.5 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive focus:bg-white transition-all appearance-none pr-9 cursor-pointer"
+            >
+              <option value="name_asc">Nombre A-Z</option>
+              <option value="name_desc">Nombre Z-A</option>
+              <option value="region_asc">Por región</option>
+              <option value="animals_desc">Más animales primero</option>
+            </select>
+            <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-dark/40 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+          <button
+            v-if="search || filterRegion || filterComuna || filterHasAnimals"
+            class="text-sm text-olive font-bold px-3 py-2.5 hover:bg-olive/10 rounded-xl transition-colors shrink-0"
+            @click="clearFilters"
+          >
+            Limpiar
+          </button>
+        </div>
       </div>
 
       <div v-if="!loading && shelters.length > 0" class="flex gap-2 mb-6 border-b border-muted/30">
