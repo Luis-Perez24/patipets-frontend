@@ -46,13 +46,13 @@ export function mapAnimalFromBackend(raw) {
     species: raw.especie ?? '',
     breed: raw.raza ?? '',
     age: raw.edad ?? 0,
-    health: raw.estado_salud ?? '',
+    health: Array.isArray(raw.estado_salud) ? raw.estado_salud : [],
     status: ANIMAL_STATUS_FROM_BACKEND[raw.estado_adopcion] ?? 'disponible',
     shelterId: String(raw.refugio_id ?? ''),
     photos: raw.fotos ?? [],
     description: raw.descripcion ?? '',
     story: raw.historia ?? '',
-    personality: raw.personalidad ?? '',
+    personality: Array.isArray(raw.personalidad) ? raw.personalidad : [],
     size: raw.tamano ?? '',
     ageGroup: raw.grupo_edad ?? '',
     location: raw.refugio_direccion ?? raw.refugio_region ?? '',
@@ -63,6 +63,8 @@ export function mapAnimalFromBackend(raw) {
     shelterRegion: raw.refugio_region ?? '',
     shelterComuna: raw.refugio_comuna ?? '',
     createdAt: raw.fecha_registro ?? raw.createdAt ?? null,
+    sexo: raw.sexo ?? '',
+    peso: raw.peso ?? null,
   }
 }
 
@@ -73,10 +75,12 @@ export function mapAnimalToBackend(data) {
     raza: data.breed,
     edad: data.age,
     tamano: data.size,
-    personalidad: data.personality,
-    estadoSalud: data.health,
+    personalidad: Array.isArray(data.personality) ? data.personality : (data.personality ? [data.personality] : []),
+    estadoSalud: Array.isArray(data.health) ? data.health : (data.health ? [data.health] : []),
     historia: data.story || data.description,
     refugioId: Number(data.shelterId) || null,
+    sexo: data.sexo || 'Macho',
+    peso: Number(data.peso) || null,
   }
 }
 
@@ -87,11 +91,13 @@ export function mapAnimalUpdateToBackend(data, fotosAMantener) {
     raza: data.breed,
     edad: data.age,
     tamano: data.size,
-    personalidad: data.personality,
-    estadoSalud: data.health,
+    personalidad: Array.isArray(data.personality) ? data.personality : (data.personality ? [data.personality] : []),
+    estadoSalud: Array.isArray(data.health) ? data.health : (data.health ? [data.health] : []),
     historia: data.story || data.description,
     estadoAdopcion: ANIMAL_STATUS_TO_BACKEND[data.status] || 'DISPONIBLE',
     fotosAMantener,
+    sexo: data.sexo || 'Macho',
+    peso: Number(data.peso) || null,
   }
 }
 
@@ -275,6 +281,8 @@ export function mapAdoptionFromBackend(raw) {
     email: raw.email ?? raw.correo ?? '',
     phone: raw.numeroContacto ?? '',
     address: raw.direccion ?? '',
+    region: raw.region ?? '',
+    comuna: raw.comuna ?? '',
     housingType: housing.housingType,
     hasOutdoorSpace: housing.hasOutdoorSpace,
     hasChildren: raw.tieneNinos ?? false,
@@ -421,6 +429,13 @@ export function mapSolicitudFromBackend(raw) {
 }
 
 export function mapAlertaToVolunteerOpportunity(raw) {
+  const HELP_TYPE_REVERSE_MAP = {
+    'paseos': 'paseos',
+    'limpiezas': 'limpieza',
+    'transportes': 'transporte',
+    'atenciones': 'atencion',
+    'otros': 'otros'
+  }
   return {
     id: String(raw.id ?? ''),
     shelterId: String(raw.refugioId ?? ''),
@@ -428,7 +443,7 @@ export function mapAlertaToVolunteerOpportunity(raw) {
     shelterLocation: raw.refugioUbicacion ?? '',
     title: raw.titulo ?? '',
     description: raw.descripcion ?? '',
-    helpType: raw.tipoAyuda ? raw.tipoAyuda.toLowerCase() : '',
+    helpType: raw.tipoAyuda ? (HELP_TYPE_REVERSE_MAP[raw.tipoAyuda.toLowerCase()] || raw.tipoAyuda.toLowerCase()) : '',
     date: raw.fecha ?? '',
     requiredProfile: raw.perfilRequerido ?? '',
     status: raw.activa !== false ? 'abierta' : 'cerrada',
@@ -522,8 +537,11 @@ export function mapAdoptionSolicitudFromBackend(raw) {
     refugioId: String(raw.refugioId ?? ''),
     refugioName: raw.refugioNombre ?? '',
     nombreCompleto: raw.nombreCompleto ?? '',
+    email: raw.email ?? raw.correo ?? '',
     numeroContacto: raw.numeroContacto ?? '',
     direccion: raw.direccion ?? '',
+    region: raw.region ?? '',
+    comuna: raw.comuna ?? '',
     nivelActividad: raw.nivelActividad ?? '',
     horasSolo: raw.horasSolo ?? 0,
     cuidadoVacaciones: raw.cuidadoVacaciones ?? '',

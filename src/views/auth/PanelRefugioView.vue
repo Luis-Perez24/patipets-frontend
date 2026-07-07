@@ -75,9 +75,27 @@ onMounted(() => {
   loadData()
 })
 
+import { watch } from 'vue'
+import { globalRefreshTrigger, triggerGlobalRefresh } from '@/utils/events'
+
+watch(() => route.query.tab, (newTab) => {
+  if (newTab && TABS.some(t => t.key === newTab) && activeTab.value !== newTab) {
+    activeTab.value = newTab
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+})
+
+watch(globalRefreshTrigger, () => {
+  if (!loading.value) {
+    loadData()
+  }
+})
+
 function onTabClick(tabKey) {
-  activeTab.value = tabKey
-  router.replace({ query: { ...route.query, tab: tabKey } })
+  if (activeTab.value !== tabKey) {
+    activeTab.value = tabKey
+    router.push({ query: { ...route.query, tab: tabKey } })
+  }
 }
 </script>
 
@@ -199,12 +217,12 @@ function onTabClick(tabKey) {
           :shelter-name="shelter.name"
           :shelter-id="shelter.id"
           :location="shelter.location"
-          @refresh="loadData"
+          @refresh="triggerGlobalRefresh"
         />
         <PostulacionesTab
           v-if="activeTab === 'postulaciones'"
           :applications="applications"
-          @refresh="loadData"
+          @refresh="triggerGlobalRefresh"
         />
         <ConvocatoriasTab
           v-if="activeTab === 'convocatorias'"
@@ -212,24 +230,24 @@ function onTabClick(tabKey) {
           :shelter-name="shelter.name"
           :shelter-id="shelter.id"
           :shelter-location="shelter.location"
-          @refresh="loadData"
+          @refresh="triggerGlobalRefresh"
         />
         <InscripcionesTab
           v-if="activeTab === 'inscripciones'"
           :shelter-id="shelter.id"
-          @refresh="loadData"
+          @refresh="triggerGlobalRefresh"
         />
         <ApadrinamientosTab
           v-if="activeTab === 'apadrinamientos'"
           :shelter-id="shelter.id"
-          @refresh="loadData"
+          @refresh="triggerGlobalRefresh"
         />
         <AlertasTab
           v-if="activeTab === 'alertas'"
           :alerts="alerts"
           :shelter-id="shelter.id"
           :shelter-name="shelter.name"
-          @refresh="loadData"
+          @refresh="triggerGlobalRefresh"
         />
       </div>
 

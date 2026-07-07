@@ -190,6 +190,9 @@ function exportCsv() {
 
 watch(() => route.query.convocatoria, (v) => {
   filterConvocatoria.value = v ? String(v) : null
+  if (v) {
+    filter.value = 'todas'
+  }
   showAll.value = false
 }, { immediate: true })
 

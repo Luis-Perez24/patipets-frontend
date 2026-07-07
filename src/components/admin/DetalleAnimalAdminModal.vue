@@ -146,11 +146,11 @@ function formatDate(dateStr) {
               </div>
               <div class="flex flex-col gap-1">
                 <span class="text-xs text-dark/50">Salud</span>
-                <span class="text-sm font-medium text-heading">{{ animal.health || '—' }}</span>
+                <span class="text-sm font-medium text-heading">{{ Array.isArray(animal.health) ? animal.health.join(', ') : (animal.health || '—') }}</span>
               </div>
               <div class="flex flex-col gap-1">
                 <span class="text-xs text-dark/50">Personalidad</span>
-                <span class="text-sm font-medium text-heading">{{ animal.personality || '—' }}</span>
+                <span class="text-sm font-medium text-heading">{{ Array.isArray(animal.personality) ? animal.personality.join(', ') : (animal.personality || '—') }}</span>
               </div>
             </div>
           </div>

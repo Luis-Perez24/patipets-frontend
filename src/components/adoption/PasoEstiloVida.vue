@@ -34,6 +34,10 @@ function handleNext() {
     error.value = 'Indica si viven niños en el hogar.'
     return
   }
+  if (!local.value.hasOtherPets) {
+    error.value = 'Indica si tienes otras mascotas actualmente.'
+    return
+  }
   error.value = ''
   emit('next', { ...local.value })
 }
@@ -124,13 +128,21 @@ function handleNext() {
         </div>
 
         <div class="flex flex-col gap-2">
-          <label class="text-sm font-medium text-dark">¿Tienes otras mascotas actualmente?</label>
+          <label class="text-sm font-medium text-dark">¿Tienes otras mascotas actualmente? <span class="text-red-500">*</span></label>
+          <select
+            v-model="local.hasOtherPets"
+            class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow cursor-pointer"
+          >
+            <option value="">Selecciona una opción</option>
+            <option value="No">No</option>
+            <option value="Sí">Sí</option>
+          </select>
           <input
+            v-if="local.hasOtherPets === 'Sí'"
             v-model="local.otherPetsDetail"
             type="text"
             placeholder="Ej: 1 gato, 2 perros"
             class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
-            @input="local.hasOtherPets = local.otherPetsDetail.trim() ? 'Sí' : 'No'"
           >
         </div>
       </div>

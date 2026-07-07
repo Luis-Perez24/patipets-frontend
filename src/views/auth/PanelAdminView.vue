@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import SolicitudesPendientesTab from '@/components/admin/SolicitudesPendientesTab.vue'
 import DashboardTab from '@/components/admin/DashboardTab.vue'
@@ -10,6 +10,10 @@ import RefugiosAdminTab from '@/components/admin/RefugiosAdminTab.vue'
 
 const auth = useAuthStore()
 const activeTab = ref('dashboard')
+
+watch(activeTab, () => {
+  document.getElementById('admin-main-content')?.scrollTo({ top: 0, behavior: 'smooth' })
+})
 
 const tabTitle = computed(() => {
   return TABS.find(t => t.key === activeTab.value)?.label || 'Dashboard'
@@ -146,7 +150,7 @@ const TABS = [
         </div>
       </aside>
 
-      <main class="flex-1 min-w-0 bg-cream/30 flex flex-col h-screen overflow-y-auto">
+      <main id="admin-main-content" class="flex-1 min-w-0 bg-cream/30 flex flex-col h-screen overflow-y-auto">
         <header class="bg-white border-b border-black/5 shadow-sm sticky top-0 z-20">
           <div class="max-w-[1400px] mx-auto px-6 lg:px-10 h-20 flex items-center justify-between">
             <!-- Breadcrumbs -->

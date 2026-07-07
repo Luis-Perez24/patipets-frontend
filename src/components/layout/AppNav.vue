@@ -58,7 +58,11 @@ function handleClickNotificacion(n) {
     auth.restoreSession()
     router.push('/perfil?tab=shelter')
   } else if (n.tipo === 'ALERTA_URGENTE') {
-    router.push('/voluntariado')
+    if (n.entidadRelacionadaId) {
+      router.push('/refugio/' + n.entidadRelacionadaId)
+    } else {
+      router.push('/voluntariado')
+    }
   } else if (n.tipo === 'INSCRIPCION_VOLUNTARIADO_CANCELADA' || n.tipo === 'INSCRIPCION_VOLUNTARIADO_ACEPTADA' || n.tipo === 'INSCRIPCION_VOLUNTARIADO_RECHAZADA') {
     router.push('/perfil?tab=volunteer')
   } else if (n.tipo === 'APADRINAMIENTO_CANCELADO_POR_REFUGIO' || n.tipo === 'APADRINAMIENTO_CANCELADO_POR_PADRINO') {
@@ -79,12 +83,20 @@ function stopPolling() {
   }
 }
 
+import { triggerGlobalRefresh, globalRefreshTrigger } from '@/utils/events'
+
 watch(() => auth.isAuthenticated, (isAuth) => {
   if (isAuth) {
     startPolling()
   } else {
     stopPolling()
     showNotif.value = false
+  }
+})
+
+watch(globalRefreshTrigger, () => {
+  if (auth.isAuthenticated) {
+    notificaciones.fetchUnreadCount()
   }
 })
 
@@ -145,7 +157,7 @@ function closeMenu() {
               viewBox="0 0 20 20"
               fill="currentColor"
               class="w-5 h-5 transition-colors"
-              :class="notificaciones.unreadCount > 0 ? 'text-olive animate-pulse' : 'text-dark'"
+              :class="notificaciones.unreadCount > 0 ? 'text-olive animate-heartbeat' : 'text-dark'"
             >
               <path
                 d="M10 2a6 6 0 0 0-6 6v3.586l-.707.707A1 1 0 0 0 4 14h12a1 1 0 0 0 .707-1.707L16 11.586V8a6 6 0 0 0-6-6Z"

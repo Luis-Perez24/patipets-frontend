@@ -7,19 +7,24 @@ const props = defineProps({
 })
 
 const personalityTags = computed(() => {
-  return (props.animal.personality || '')
-    .split(',')
-    .map(t => t.trim())
-    .filter(Boolean)
+  const p = props.animal.personality
+  if (Array.isArray(p)) return p
+  return (p || '').split(',').map(t => t.trim()).filter(Boolean)
 })
 
-const healthBadgeClass = computed(() => {
-  const h = (props.animal.health || '').toLowerCase()
-  if (/(excelente|sano|saludable|buena)/.test(h)) return 'bg-green-100 text-green-800'
-  if (/(regular|tratamiento|recupera)/.test(h)) return 'bg-amber-100 text-amber-800'
-  if (/(enfermo|delicado|cr[oó]nico|grave)/.test(h)) return 'bg-rose-100 text-rose-800'
-  return 'bg-olive/10 text-olive'
+const healthTags = computed(() => {
+  const h = props.animal.health
+  if (Array.isArray(h)) return h
+  return (h || '').split(',').map(t => t.trim()).filter(Boolean)
 })
+
+const healthBadgeClass = (healthItem) => {
+  const h = (healthItem || '').toLowerCase()
+  if (/(excelente|sano|saludable|buena|vacunado|castrado)/.test(h)) return 'bg-green-100 text-green-800'
+  if (/(regular|tratamiento|recupera|alergia)/.test(h)) return 'bg-amber-100 text-amber-800'
+  if (/(enfermo|delicado|cr[oó]nico|grave|no vacunado)/.test(h)) return 'bg-rose-100 text-rose-800'
+  return 'bg-olive/10 text-olive'
+}
 
 const { target, visible } = useScrollReveal()
 </script>
@@ -61,14 +66,16 @@ const { target, visible } = useScrollReveal()
           </span>
           <h3 class="text-lg font-semibold text-heading">Estado de Salud</h3>
         </div>
-        <div class="flex items-center gap-2 mb-3">
+        <div class="flex flex-wrap items-center gap-2 mb-3">
           <span
-            :class="healthBadgeClass"
+            v-for="h in healthTags"
+            :key="h"
+            :class="healthBadgeClass(h)"
             class="text-xs font-semibold px-2.5 py-1 rounded-full"
           >
-            {{ animal.health }}
+            {{ h }}
           </span>
-          <span class="text-dark/60 text-sm">{{ animal.age }} años</span>
+          <span class="text-dark/60 text-sm ml-auto">{{ animal.age }} años</span>
         </div>
 
       </div>

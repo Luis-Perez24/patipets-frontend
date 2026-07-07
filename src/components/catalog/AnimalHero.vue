@@ -76,6 +76,12 @@ function handleApadrinar() {
         <span class="bg-muted text-heading text-xs px-3 py-1 rounded-full tracking-wide uppercase">
           {{ animal.ageGroup === 'cachorro' ? 'Cachorro' : animal.ageGroup === 'adulto' ? 'Adulto' : 'Senior' }}
         </span>
+        <span v-if="animal.sexo" class="bg-muted text-heading text-xs px-3 py-1 rounded-full tracking-wide uppercase">
+          {{ animal.sexo }}
+        </span>
+        <span v-if="animal.peso" class="bg-muted text-heading text-xs px-3 py-1 rounded-full tracking-wide uppercase">
+          {{ animal.peso }} kg
+        </span>
       </div>
 
       <h1
@@ -92,7 +98,7 @@ function handleApadrinar() {
         {{ animal.description }}
       </p>
 
-      <div class="animate-fade-up flex items-center gap-4 pt-2" style="animation-delay: 300ms">
+      <div v-if="animal.status?.toLowerCase() !== 'adoptado'" class="animate-fade-up flex items-center gap-4 pt-2" style="animation-delay: 300ms">
         <AppButton variant="primary" size="lg" @click="handleAdoptar">
           <template #icon-left>
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

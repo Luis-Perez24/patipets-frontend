@@ -196,9 +196,13 @@ function exportCsv() {
                     <a v-if="app.phone" :href="`tel:${app.phone}`" class="text-sm font-semibold text-olive hover:underline truncate block">{{ app.phone }}</a>
                     <p v-else class="text-sm font-medium text-dark/40">No registrado</p>
                   </div>
-                  <div v-if="app.address" class="bg-white p-3.5 rounded-xl border border-black/5 shadow-sm sm:col-span-2">
-                    <p class="text-xs font-bold text-dark/40 mb-0.5">Dirección</p>
-                    <p class="text-sm font-semibold text-heading">{{ app.address }}</p>
+                  <div class="bg-white p-3.5 rounded-xl border border-black/5 shadow-sm sm:col-span-2">
+                    <p class="text-xs font-bold text-dark/40 mb-0.5">Dirección y Ubicación</p>
+                    <p v-if="app.address" class="text-sm font-semibold text-heading">{{ app.address }}</p>
+                    <p v-if="app.region || app.comuna" class="text-sm font-medium text-dark/60 mt-1">
+                      {{ [app.comuna, app.region].filter(Boolean).join(', ') }}
+                    </p>
+                    <p v-if="!app.address && !app.region && !app.comuna" class="text-sm font-medium text-dark/40">No registrada</p>
                   </div>
                 </div>
               </div>

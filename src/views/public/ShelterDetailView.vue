@@ -201,15 +201,16 @@ watch(() => route.params.id, loadData)
             
             <!-- Acciones principales -->
             <div class="flex flex-col gap-3 shrink-0 w-full md:w-auto mt-4 md:mt-0">
-              <router-link
-                to="/catalogo"
+              <a
+                href="#animales-refugio"
                 class="flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl bg-olive text-white text-sm font-extrabold shadow-lg shadow-olive/30 hover:-translate-y-1 hover:shadow-xl hover:shadow-olive/40 transition-all cursor-pointer"
+                @click.prevent="document.getElementById('animales-refugio').scrollIntoView({ behavior: 'smooth' })"
               >
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
                 </svg>
                 Adoptar Animal
-              </router-link>
+              </a>
               <router-link
                 to="/voluntariado"
                 class="flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl bg-white border-2 border-olive/10 text-olive text-sm font-extrabold hover:bg-olive/5 hover:border-olive/20 hover:-translate-y-0.5 transition-all cursor-pointer shadow-sm"
@@ -281,7 +282,7 @@ watch(() => route.params.id, loadData)
         </div>
 
         <!-- 4. Animales del refugio -->
-        <div>
+        <div id="animales-refugio" class="scroll-mt-24">
           <div class="flex items-center justify-between mb-8">
             <div class="flex items-center gap-3">
               <div class="w-10 h-10 rounded-xl bg-olive/10 text-olive flex items-center justify-center shrink-0">

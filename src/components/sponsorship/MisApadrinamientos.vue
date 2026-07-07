@@ -7,6 +7,7 @@ import AppSpinner from '@/components/ui/AppSpinner.vue'
 import AppEmptyState from '@/components/ui/AppEmptyState.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import { useRepositories } from '@/composables/useRepositories'
+import { triggerGlobalRefresh } from '@/utils/events'
 
 const props = defineProps({
   userId: { type: String, required: true },
@@ -59,6 +60,7 @@ async function handleCancel() {
     targetId.value = null
     motivo.value = ''
     await load()
+    triggerGlobalRefresh()
   } catch (e) {
     error.value = e.message || 'Error al cancelar el apadrinamiento.'
   } finally {

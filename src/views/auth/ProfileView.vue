@@ -14,6 +14,7 @@ import MyShelterRequests from '@/components/shelter/MyShelterRequests.vue'
 import MisApadrinamientos from '@/components/sponsorship/MisApadrinamientos.vue'
 import MisVoluntariados from '@/components/volunteer/MisVoluntariados.vue'
 import ActivityTimeline from '@/components/profile/ActivityTimeline.vue'
+import { triggerGlobalRefresh, globalRefreshTrigger } from '@/utils/events'
 
 const router = useRouter()
 const route = useRoute()
@@ -27,7 +28,7 @@ const loading = ref(true)
 const activities = ref([])
 const error = ref('')
 
-onMounted(async () => {
+async function loadProfile() {
   try {
     profile.value = await useCase.execute(auth.user?.id)
     activities.value = await getProfileActivities.execute()
@@ -42,6 +43,16 @@ onMounted(async () => {
     error.value = e.message || 'Error al cargar perfil.'
   } finally {
     loading.value = false
+  }
+}
+
+onMounted(() => {
+  loadProfile()
+})
+
+watch(globalRefreshTrigger, () => {
+  if (!loading.value) {
+    loadProfile()
   }
 })
 
@@ -68,6 +79,10 @@ watch(visibleTabs, (newTabs) => {
     activeTab.value = newTabs[0]?.key || 'shelter'
   }
 }, { immediate: true })
+
+watch(activeTab, () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+})
 
 const activationError = ref('')
 const showRoleBanner = ref(false)

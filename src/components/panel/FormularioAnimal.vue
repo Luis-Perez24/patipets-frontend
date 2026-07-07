@@ -22,10 +22,21 @@ const updateUseCase = new UpdateAnimalUseCase(repo)
 
 const local = ref({
   name: '', species: 'Perro', breed: '', age: '',
-  size: 'mediano', health: '', status: 'disponible',
-  story: '', personality: '',
+  size: 'mediano', health: [], status: 'disponible',
+  story: '', personality: [], sexo: 'Macho', peso: '',
   photos: [],
 })
+
+const healthOptions = [
+  'Vacunado', 'No vacunado', 'Castrado', 'No castrado',
+  'Con microchip', 'Sin microchip', 'Sin alergias',
+  'Alergias estacionales leves'
+]
+
+const personalityOptions = [
+  'Juguetón', 'Tranquilo', 'Tímido', 'Sociable',
+  'Protector', 'Independiente', 'Cariñoso', 'Activo'
+]
 
 const loading = ref(false)
 const error = ref('')
@@ -43,8 +54,8 @@ watch(() => props.show, (v) => {
       isEdit.value = false
       local.value = {
         name: '', species: 'Perro', breed: '', age: '',
-        size: 'mediano', health: '', status: 'disponible',
-        story: '', personality: '',
+        size: 'mediano', health: [], status: 'disponible',
+        story: '', personality: [], sexo: 'Macho', peso: '',
         photos: [],
       }
     }
@@ -227,12 +238,35 @@ function handleClose() {
             </div>
           </div>
 
-          <div class="flex flex-col gap-1.5">
-            <label class="text-xs font-semibold text-dark">Estado de salud</label>
-            <input v-model="local.health" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label class="text-xs font-semibold text-dark">Sexo</label>
+              <div class="flex gap-1.5">
+                <button type="button" :class="radioClass('Macho', local.sexo)" @click="local.sexo = 'Macho'">Macho</button>
+                <button type="button" :class="radioClass('Hembra', local.sexo)" @click="local.sexo = 'Hembra'">Hembra</button>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-xs font-semibold text-dark">Peso (kg)</label>
+              <input
+                v-model.number="local.peso"
+                type="number"
+                step="0.1"
+                min="0"
+                class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow"
+              >
+            </div>
           </div>
 
-
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs font-semibold text-dark">Estado de salud</label>
+            <div class="flex flex-wrap gap-2">
+              <label v-for="option in healthOptions" :key="option" class="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 border rounded-full text-sm cursor-pointer hover:bg-gray-100 transition-colors">
+                <input type="checkbox" v-model="local.health" :value="option" class="w-4 h-4 text-olive focus:ring-olive border-gray-300 rounded">
+                <span class="text-dark">{{ option }}</span>
+              </label>
+            </div>
+          </div>
 
           <div class="grid sm:grid-cols-2 gap-4">
             <div class="flex flex-col gap-1.5">
@@ -241,7 +275,12 @@ function handleClose() {
             </div>
             <div class="flex flex-col gap-1.5">
               <label class="text-xs font-semibold text-dark">Personalidad</label>
-              <textarea v-model="local.personality" rows="3" class="w-full rounded-md border border-muted bg-white px-4 py-2.5 text-sm text-heading placeholder:text-dark/30 focus:outline-none focus:ring-2 focus:ring-olive/40 focus:border-olive transition-shadow resize-none" />
+              <div class="flex flex-wrap gap-2 overflow-y-auto max-h-32 p-1">
+                <label v-for="option in personalityOptions" :key="option" class="flex items-center gap-1.5 px-3 py-1 bg-gray-50 border rounded-full text-sm cursor-pointer hover:bg-gray-100 transition-colors">
+                  <input type="checkbox" v-model="local.personality" :value="option" class="w-4 h-4 text-olive focus:ring-olive border-gray-300 rounded">
+                  <span class="text-dark">{{ option }}</span>
+                </label>
+              </div>
             </div>
           </div>
 

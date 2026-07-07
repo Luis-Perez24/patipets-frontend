@@ -128,12 +128,23 @@ function formatDate(dateStr) {
                 <span class="text-sm font-medium text-heading">{{ solicitud.nombreCompleto || '—' }}</span>
               </div>
               <div class="flex flex-col gap-1">
-                <span class="text-xs text-dark/50">Contacto</span>
-                <span class="text-sm font-medium text-heading">{{ solicitud.numeroContacto || '—' }}</span>
+                <span class="text-xs text-dark/50">Email</span>
+                <span class="text-sm font-medium text-heading">
+                  <a v-if="solicitud.email" :href="`mailto:${solicitud.email}`" class="text-olive hover:underline">{{ solicitud.email }}</a>
+                  <span v-else>—</span>
+                </span>
               </div>
               <div class="flex flex-col gap-1">
-                <span class="text-xs text-dark/50">Dirección</span>
+                <span class="text-xs text-dark/50">Contacto</span>
+                <span class="text-sm font-medium text-heading">
+                  <a v-if="solicitud.numeroContacto" :href="`tel:${solicitud.numeroContacto}`" class="text-olive hover:underline">{{ solicitud.numeroContacto }}</a>
+                  <span v-else>—</span>
+                </span>
+              </div>
+              <div class="flex flex-col gap-1 col-span-2">
+                <span class="text-xs text-dark/50">Dirección y Ubicación</span>
                 <span class="text-sm font-medium text-heading">{{ solicitud.direccion || '—' }}</span>
+                <span v-if="solicitud.region || solicitud.comuna" class="text-xs text-dark/60 mt-0.5">{{ [solicitud.comuna, solicitud.region].filter(Boolean).join(', ') }}</span>
               </div>
               <div class="flex flex-col gap-1">
                 <span class="text-xs text-dark/50">Fecha de solicitud</span>
