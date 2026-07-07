@@ -39,6 +39,13 @@ const ANIMAL_STATUS_TO_BACKEND = {
   adoptado: 'ADOPTADO',
 }
 
+function computeAgeGroup(age) {
+  const n = Number(age) || 0
+  if (n <= 1) return 'cachorro'
+  if (n <= 7) return 'adulto'
+  return 'senior'
+}
+
 export function mapAnimalFromBackend(raw) {
   return {
     id: String(raw.id ?? ''),
@@ -54,7 +61,7 @@ export function mapAnimalFromBackend(raw) {
     story: raw.historia ?? '',
     personality: Array.isArray(raw.personalidad) ? raw.personalidad : [],
     size: raw.tamano ?? '',
-    ageGroup: raw.grupo_edad ?? '',
+    ageGroup: computeAgeGroup(raw.edad),
     location: raw.refugio_direccion ?? raw.refugio_region ?? '',
     shelterName: raw.refugio_nombre ?? '',
     shelterPhone: raw.refugio_telefono ?? '',
@@ -264,6 +271,7 @@ export function mapAdoptionToBackend(data) {
       : '',
     tieneNinos: YESNO_MAP[data.hasChildren] ?? data.hasChildren,
     tieneOtrasMascotas: YESNO_MAP[data.hasOtherPets] ?? data.hasOtherPets,
+    detalleMascotas: data.hasOtherPets === 'Sí' ? (data.otherPetsDetail || '') : '',
   }
 }
 
