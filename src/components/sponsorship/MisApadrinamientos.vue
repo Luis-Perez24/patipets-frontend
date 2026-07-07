@@ -4,6 +4,7 @@ import { GetMySponsorshipsUseCase } from '@/application/use-cases/sponsorship/Ge
 import { CancelApadrinamientoByPadrinoUseCase } from '@/application/use-cases/sponsorship/CancelApadrinamientoByPadrinoUseCase'
 import { getSponsorshipStatusClass } from '@/utils/statusStyles'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
+import AppEmptyState from '@/components/ui/AppEmptyState.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import { useRepositories } from '@/composables/useRepositories'
 
@@ -100,12 +101,14 @@ const STATUS_STYLES = {
       {{ error }}
     </div>
 
-    <div v-else-if="sponsorships.length === 0" class="bg-white rounded-xl border border-muted p-6 text-center">
-      <p class="text-sm text-dark/60">Aún no apadrinas ningún animal.</p>
-      <router-link to="/catalogo" class="inline-block mt-3 text-sm text-olive font-medium hover:opacity-80">
-        Explorar animales
-      </router-link>
-    </div>
+    <AppEmptyState
+      v-else-if="sponsorships.length === 0"
+      title="Sin apadrinamientos"
+      description="Aún no apadrinas a ningún peludito. ¡Conviértete en su héroe apoyándolos mensualmente!"
+      action-text="Explorar animales"
+      action-to="/catalogo"
+      icon="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+    />
 
     <div v-else class="flex flex-col gap-3">
       <div

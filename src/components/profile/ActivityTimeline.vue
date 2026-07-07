@@ -3,6 +3,8 @@ defineProps({
   activities: { type: Array, required: true },
 })
 
+import AppEmptyState from '@/components/ui/AppEmptyState.vue'
+
 const ACTIVITY_ICONS = {
   adopcion: 'heart',
   postulacion: 'document',
@@ -12,9 +14,12 @@ const ACTIVITY_ICONS = {
 <template>
   <div class="bg-card-bg rounded-xl p-6">
     <h3 class="text-lg font-bold text-heading mb-6">Actividad Reciente</h3>
-    <div v-if="!activities.length" class="text-sm text-dark/60 text-center py-4">
-      Aún no hay actividad reciente.
-    </div>
+    <AppEmptyState
+      v-if="!activities.length"
+      title="Sin actividad reciente"
+      description="Tu historial está un poco tranquilo. ¡Explora el catálogo o participa en convocatorias para llenarlo de recuerdos!"
+      icon="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+    />
     <div v-else class="flex flex-col gap-4">
       <div v-for="act in activities" :key="act.id" class="flex items-start gap-4">
         <div class="w-10 h-10 rounded-full bg-cream flex items-center justify-center shrink-0">

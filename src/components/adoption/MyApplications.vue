@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
+import AppEmptyState from '@/components/ui/AppEmptyState.vue'
 import { getAdoptionStatusClass } from '@/utils/statusStyles'
 import { GetMyApplicationsUseCase } from '@/application/use-cases/adoption/GetMyApplicationsUseCase'
 import { useRepositories } from '@/composables/useRepositories'
@@ -52,9 +53,14 @@ function closeDetail() {
       {{ error }}
     </div>
 
-    <div v-else-if="applications.length === 0" class="bg-card-bg rounded-xl p-6 text-center">
-      <p class="text-dark/60">Aún no has postulado a ninguna adopción.</p>
-    </div>
+    <AppEmptyState
+      v-else-if="applications.length === 0"
+      title="Sin postulaciones activas"
+      description="Aún no has postulado para adoptar a ningún peludito. ¡Hay muchos esperando por una familia!"
+      action-text="Explorar catálogo"
+      action-to="/catalogo"
+      icon="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+    />
 
     <div v-else class="flex flex-col gap-3">
       <div
