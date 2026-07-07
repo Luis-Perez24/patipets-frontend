@@ -83,6 +83,9 @@ async function loadAnimal() {
         animal.value.shelterComuna = shelter.comuna
         animal.value.shelterPhone = shelter.phone
         animal.value.shelterEmail = shelter.email
+        animal.value.shelterPhoto = shelter.photo
+        animal.value.shelterLat = shelter.latitud
+        animal.value.shelterLng = shelter.longitud
       } catch {
         // shelter no encontrado, se mantienen valores vacíos
       }
