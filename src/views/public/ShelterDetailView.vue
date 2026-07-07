@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { GetShelterByIdUseCase } from '@/application/use-cases/shelter/GetShelterByIdUseCase'
 import { GetAnimalsByShelterUseCase } from '@/application/use-cases/shelter/GetAnimalsByShelterUseCase'
@@ -56,6 +56,9 @@ const historial = ref(null)
 const loading = ref(true)
 const error = ref('')
 
+const availableAnimals = computed(() => animals.value.filter(a => a.status !== 'ADOPTADO'))
+const adoptedAnimals = computed(() => animals.value.filter(a => a.status === 'ADOPTADO'))
+
 async function loadData() {
   loading.value = true
   error.value = ''
@@ -106,7 +109,7 @@ watch(() => route.params.id, loadData)
       </div>
       <h1 class="text-2xl font-extrabold text-heading">Refugio no encontrado</h1>
       <p class="text-dark/50 mt-2 font-medium">El refugio que buscas no existe o ha sido eliminado.</p>
-      <button @click="router.push('/refugios')" class="mt-8 bg-olive hover:bg-olive/90 text-white font-bold px-6 py-3 rounded-xl transition-all shadow-sm hover:-translate-y-0.5 hover:shadow-olive/20">
+      <button @click="router.push('/refugios')" class="mt-8 bg-olive hover:bg-olive/90 text-white font-bold px-6 py-3 rounded-xl transition-all shadow-sm hover:-translate-y-0.5 hover:shadow-olive/20 cursor-pointer">
         Volver a refugios
       </button>
     </div>
@@ -114,15 +117,8 @@ watch(() => route.params.id, loadData)
     <template v-else>
       <div class="bg-white border-b border-black/5 shadow-sm">
         <div class="max-w-6xl mx-auto px-4 md:px-8 py-10">
-          <ShelterMapMini
-            v-if="shelter.latitud != null && shelter.longitud != null"
-            :lat="shelter.latitud"
-            :lng="shelter.longitud"
-            :label="shelter.name"
-            class="mb-8 rounded-3xl overflow-hidden shadow-sm border border-black/5"
-          />
           <button
-            class="text-sm text-olive font-bold hover:bg-olive/5 px-4 py-2 rounded-lg transition-colors mb-6 inline-flex items-center gap-1.5 -ml-4"
+            class="text-sm text-olive font-bold hover:bg-olive/5 px-4 py-2 rounded-lg transition-colors mb-6 inline-flex items-center gap-1.5 -ml-4 cursor-pointer"
             @click="router.push('/refugios')"
           >
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -191,7 +187,7 @@ watch(() => route.params.id, loadData)
             <div class="flex flex-col gap-3 shrink-0 w-full md:w-auto">
               <router-link
                 to="/catalogo"
-                class="flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-olive text-white text-sm font-bold shadow-md shadow-olive/20 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-olive/30 transition-all"
+                class="flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-olive text-white text-sm font-bold shadow-md shadow-olive/20 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-olive/30 transition-all cursor-pointer"
               >
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
@@ -200,7 +196,7 @@ watch(() => route.params.id, loadData)
               </router-link>
               <router-link
                 to="/voluntariado"
-                class="flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-cream border border-black/5 text-olive text-sm font-bold hover:bg-cream/70 hover:border-olive/30 transition-all"
+                class="flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-cream border border-black/5 text-olive text-sm font-bold hover:bg-cream/70 hover:border-olive/30 transition-all cursor-pointer"
               >
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
@@ -214,6 +210,10 @@ watch(() => route.params.id, loadData)
 
       <div class="max-w-6xl mx-auto px-4 md:px-8 py-12 flex flex-col gap-12">
         
+        <!-- 2. Historial -->
+        <HistorialRefugio v-if="historial" :historial="historial" />
+
+        <!-- 3. Alertas -->
         <div v-if="alerts.length > 0">
           <h2 class="text-2xl font-extrabold text-heading mb-6">Alertas del refugio</h2>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -241,7 +241,7 @@ watch(() => route.params.id, loadData)
               </div>
               <div v-if="alert.status === 'activa'" class="flex justify-end mt-2">
                 <button
-                  class="bg-olive/10 text-olive text-sm font-bold rounded-xl px-5 py-2 hover:bg-olive hover:text-white transition-colors"
+                  class="bg-olive/10 text-olive text-sm font-bold rounded-xl px-5 py-2 hover:bg-olive hover:text-white transition-colors cursor-pointer"
                   @click.stop="handleRespond(alert)"
                 >
                   Responder Alerta
@@ -252,29 +252,30 @@ watch(() => route.params.id, loadData)
           <p v-if="roleError" class="mt-4 bg-amber-50 text-amber-800 border border-amber-200 px-4 py-3 rounded-xl text-sm font-medium shadow-sm inline-block" v-html="roleError" />
         </div>
 
+        <!-- 4. Animales del refugio -->
         <div>
           <div class="flex items-center justify-between mb-6">
             <h2 class="text-2xl font-extrabold text-heading">
-              Animales en {{ shelter.name }} ({{ animals.length }})
+              Animales en {{ shelter.name }} ({{ availableAnimals.length }})
             </h2>
             <router-link to="/catalogo" class="text-olive text-sm font-bold hover:underline hidden sm:block">
               Ver todos los animales →
             </router-link>
           </div>
 
-          <div v-if="animals.length === 0" class="bg-white rounded-3xl border border-black/5 p-12 text-center shadow-sm">
+          <div v-if="availableAnimals.length === 0" class="bg-white rounded-3xl border border-black/5 p-12 text-center shadow-sm">
             <div class="w-16 h-16 rounded-full bg-olive/5 text-olive flex items-center justify-center mx-auto mb-4">
               <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
             </div>
             <h3 class="text-lg font-bold text-heading">Sin animales registrados</h3>
-            <p class="text-dark/50 text-sm mt-1 font-medium">Este refugio no tiene animales registrados actualmente en la plataforma.</p>
+            <p class="text-dark/50 text-sm mt-1 font-medium">Este refugio no tiene animales buscando hogar actualmente.</p>
           </div>
 
           <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <AnimalCard
-              v-for="animal in animals"
+              v-for="animal in availableAnimals"
               :key="animal.id"
               :animal="animal"
               :hide-location="true"
@@ -282,7 +283,32 @@ watch(() => route.params.id, loadData)
           </div>
         </div>
 
-        <HistorialRefugio v-if="historial" :historial="historial" class="mb-12" />
+        <!-- 5. Animales que fueron adoptados -->
+        <div v-if="adoptedAnimals.length > 0">
+          <div class="flex items-center justify-between mb-6">
+            <h2 class="text-2xl font-extrabold text-heading">
+              Animales adoptados ({{ adoptedAnimals.length }})
+            </h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <AnimalCard
+              v-for="animal in adoptedAnimals"
+              :key="animal.id"
+              :animal="animal"
+              :hide-location="true"
+            />
+          </div>
+        </div>
+
+        <!-- 6. Mapa -->
+        <ShelterMapMini
+          v-if="shelter.latitud != null && shelter.longitud != null"
+          :lat="shelter.latitud"
+          :lng="shelter.longitud"
+          :label="shelter.name"
+          class="rounded-3xl overflow-hidden shadow-sm border border-black/5"
+        />
+
       </div>
     </template>
   </main>
