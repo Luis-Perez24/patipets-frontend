@@ -208,14 +208,15 @@ export function mapShelterRequestFromBackend(raw) {
 }
 
 export function mapShelterHistorialFromBackend(raw) {
-  const animalesAdoptados = Array.isArray(raw.animalesAdoptados)
-    ? raw.animalesAdoptados.map(mapAnimalFromBackend)
+  const rawAnimales = raw.animalesAdoptados ?? raw.animales_adoptados ?? []
+  const animalesAdoptados = Array.isArray(rawAnimales)
+    ? rawAnimales.map(mapAnimalFromBackend)
     : []
   return {
-    refugioId: String(raw.refugioId ?? ''),
-    refugioNombre: raw.refugioNombre ?? '',
-    totalAnimales: Number(raw.totalAnimales ?? 0),
-    totalAdopciones: Number(raw.totalAdopciones ?? 0),
+    refugioId: String(raw.refugioId ?? raw.refugio_id ?? ''),
+    refugioNombre: raw.refugioNombre ?? raw.refugio_nombre ?? '',
+    totalAnimales: Number(raw.totalAnimales ?? raw.total_animales ?? 0),
+    totalAdopciones: Number(raw.totalAdopciones ?? raw.total_adopciones ?? 0),
     animalesAdoptados,
   }
 }
