@@ -1,5 +1,6 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+import { useAuthStore } from '@/stores/auth'
 import SolicitudesPendientesTab from '@/components/admin/SolicitudesPendientesTab.vue'
 import DashboardTab from '@/components/admin/DashboardTab.vue'
 import UsuariosTab from '@/components/admin/UsuariosTab.vue'
@@ -7,7 +8,12 @@ import SolicitudesAdopcionTab from '@/components/admin/SolicitudesAdopcionTab.vu
 import AnimalesAdminTab from '@/components/admin/AnimalesAdminTab.vue'
 import RefugiosAdminTab from '@/components/admin/RefugiosAdminTab.vue'
 
+const auth = useAuthStore()
 const activeTab = ref('dashboard')
+
+const tabTitle = computed(() => {
+  return TABS.find(t => t.key === activeTab.value)?.label || 'Dashboard'
+})
 
 function activeBg(key) {
   const map = {
@@ -54,7 +60,7 @@ const TABS = [
   },
   {
     key: 'solicitudes',
-    label: 'Solicitudes',
+    label: 'Nuevos Refugios',
     shortLabel: 'Solic.',
     icon: '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></svg>',
   },
@@ -89,19 +95,19 @@ const TABS = [
   <div class="min-h-screen bg-cream/30 font-jakarta">
     <div class="flex">
       <aside class="w-64 shrink-0 sticky top-0 h-screen bg-white border-r border-olive/10 shadow-sm hidden lg:flex flex-col">
-        <div class="p-6 border-b border-olive/10">
-          <div class="flex items-center gap-4">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-olive to-olive/80 flex items-center justify-center text-white text-base font-extrabold shadow-md">
-              A
+        <div class="p-6 border-b border-olive/10 flex items-center justify-between">
+          <router-link to="/" class="flex items-center gap-3 group">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-olive to-olive/80 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+              <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.182 15.182a4.5 4.5 0 0 1-6.364 0M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Z"/></svg>
             </div>
             <div>
-              <p class="text-base font-extrabold text-olive">Panel Admin</p>
-              <p class="text-xs font-medium text-dark/50">PatiPets</p>
+              <p class="text-base font-extrabold text-olive leading-tight">PatiPets</p>
+              <p class="text-xs font-semibold text-dark/50 tracking-wide uppercase">Admin</p>
             </div>
-          </div>
+          </router-link>
         </div>
 
-        <nav class="flex-1 p-4 flex flex-col gap-2 overflow-y-auto">
+        <nav class="flex-1 p-4 flex flex-col gap-1.5 overflow-y-auto">
           <button
             v-for="tab in TABS"
             :key="tab.key"
@@ -125,29 +131,65 @@ const TABS = [
             {{ tab.label }}
           </button>
         </nav>
-      </aside>
-
-      <main class="flex-1 min-w-0 bg-cream/30">
-        <div class="bg-white border-b border-olive/10 shadow-sm sticky top-0 z-10">
-          <div class="max-w-6xl mx-auto px-6 lg:px-10 py-5 flex items-center justify-between">
-            <div>
-              <h1 class="text-2xl font-extrabold text-olive tracking-tight">Administración</h1>
-              <p class="text-sm font-medium text-dark/60 mt-1">Gestiona solicitudes de refugio y usuarios</p>
-            </div>
+        
+        <!-- User summary at bottom of sidebar -->
+        <div class="p-4 border-t border-olive/10 bg-cream/20">
+          <div class="flex items-center gap-3 px-2">
+             <div class="w-9 h-9 rounded-full bg-olive/10 flex items-center justify-center shrink-0 border border-olive/20 text-olive font-bold text-sm">
+                {{ auth.user?.name?.[0]?.toUpperCase() || 'A' }}
+             </div>
+             <div class="overflow-hidden">
+                <p class="text-sm font-bold text-heading truncate">{{ auth.user?.name || 'Administrador' }}</p>
+                <p class="text-xs font-medium text-dark/50 truncate">{{ auth.user?.email || 'admin@patipets.com' }}</p>
+             </div>
           </div>
         </div>
+      </aside>
 
-        <div class="max-w-6xl mx-auto px-6 lg:px-10 py-8">
-          <KeepAlive>
-            <DashboardTab v-if="activeTab === 'dashboard'" key="dashboard" />
-            <SolicitudesPendientesTab v-else-if="activeTab === 'solicitudes'" key="solicitudes" />
-            <SolicitudesAdopcionTab v-else-if="activeTab === 'adopciones'" key="adopciones" />
-            <AnimalesAdminTab v-else-if="activeTab === 'animales'" key="animales" />
-            <RefugiosAdminTab v-else-if="activeTab === 'refugios'" key="refugios" />
-            <UsuariosTab v-else-if="activeTab === 'usuarios'" key="usuarios" />
-          </KeepAlive>
+      <main class="flex-1 min-w-0 bg-cream/30 flex flex-col h-screen overflow-y-auto">
+        <header class="bg-white border-b border-black/5 shadow-sm sticky top-0 z-20">
+          <div class="max-w-[1400px] mx-auto px-6 lg:px-10 h-20 flex items-center justify-between">
+            <!-- Breadcrumbs -->
+            <div class="flex items-center gap-2 text-sm font-medium">
+              <span class="text-dark/50">Admin</span>
+              <svg class="w-4 h-4 text-dark/30" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+              <span class="text-heading font-bold">{{ tabTitle }}</span>
+            </div>
+            
+            <div class="flex items-center gap-4">
+              <button class="w-10 h-10 rounded-full flex items-center justify-center text-dark/50 hover:text-olive hover:bg-olive/10 transition-colors relative">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+                <span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-red-500 border border-white"></span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <div class="max-w-[1400px] w-full mx-auto px-6 lg:px-10 py-8 pb-20 flex-1">
+          <Transition name="fade" mode="out-in">
+            <KeepAlive>
+              <DashboardTab v-if="activeTab === 'dashboard'" key="dashboard" />
+              <SolicitudesPendientesTab v-else-if="activeTab === 'solicitudes'" key="solicitudes" />
+              <SolicitudesAdopcionTab v-else-if="activeTab === 'adopciones'" key="adopciones" />
+              <AnimalesAdminTab v-else-if="activeTab === 'animales'" key="animales" />
+              <RefugiosAdminTab v-else-if="activeTab === 'refugios'" key="refugios" />
+              <UsuariosTab v-else-if="activeTab === 'usuarios'" key="usuarios" />
+            </KeepAlive>
+          </Transition>
         </div>
       </main>
     </div>
   </div>
 </template>
+
+<style scoped>
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+  transform: translateY(4px);
+}
+</style>
