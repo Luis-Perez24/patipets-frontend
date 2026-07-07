@@ -91,13 +91,6 @@ function handleApadrinar() {
         {{ animal.name }}
       </h1>
 
-      <p
-        class="animate-fade-up text-base md:text-lg text-dark leading-relaxed max-w-md"
-        style="animation-delay: 200ms"
-      >
-        {{ animal.description }}
-      </p>
-
       <div v-if="animal.status?.toLowerCase() !== 'adoptado'" class="animate-fade-up flex items-center gap-4 pt-2" style="animation-delay: 300ms">
         <AppButton variant="primary" size="lg" @click="handleAdoptar">
           <template #icon-left>
