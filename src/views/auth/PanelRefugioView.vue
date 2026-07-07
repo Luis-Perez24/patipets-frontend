@@ -81,7 +81,6 @@ import { globalRefreshTrigger, triggerGlobalRefresh } from '@/utils/events'
 watch(() => route.query.tab, (newTab) => {
   if (newTab && TABS.some(t => t.key === newTab) && activeTab.value !== newTab) {
     activeTab.value = newTab
-    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 })
 

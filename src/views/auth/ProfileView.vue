@@ -81,7 +81,6 @@ watch(visibleTabs, (newTabs) => {
 }, { immediate: true })
 
 watch(activeTab, () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' })
 })
 
 const activationError = ref('')
