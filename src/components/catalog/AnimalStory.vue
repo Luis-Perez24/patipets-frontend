@@ -31,6 +31,6 @@ const { target, visible } = useScrollReveal()
       <h2 class="text-2xl font-bold text-heading">Historia</h2>
     </div>
 
-    <p class="relative text-dark leading-relaxed text-base md:text-lg">{{ animal.story }}</p>
+    <p class="relative text-dark leading-relaxed text-base md:text-lg whitespace-pre-line">{{ animal.story }}</p>
   </section>
 </template>
