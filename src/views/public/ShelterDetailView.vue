@@ -5,6 +5,7 @@ import { GetShelterByIdUseCase } from '@/application/use-cases/shelter/GetShelte
 import { GetAnimalsByShelterUseCase } from '@/application/use-cases/shelter/GetAnimalsByShelterUseCase'
 import { GetAlertsByShelterUseCase } from '@/application/use-cases/alert/GetAlertsByShelterUseCase'
 import { GetShelterHistorialUseCase } from '@/application/use-cases/shelter/GetShelterHistorialUseCase'
+import { ApplyForVolunteerUseCase } from '@/application/use-cases/volunteer/ApplyForVolunteerUseCase'
 import { useRepositories } from '@/composables/useRepositories'
 import { useAuthStore } from '@/stores/auth'
 import { STATUS_LABELS } from '@/utils/statusStyles'
@@ -16,11 +17,12 @@ import ShelterMapMini from '@/components/shelter/ShelterMapMini.vue'
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
-const { shelter: shelterRepo, animal: animalRepo, alert: alertRepo } = useRepositories()
+const { shelter: shelterRepo, animal: animalRepo, alert: alertRepo, volunteer: volunteerRepo } = useRepositories()
 
+const applyUseCase = new ApplyForVolunteerUseCase(volunteerRepo)
 const roleError = ref('')
 
-function handleRespond(alert) {
+async function handleRespond(alert) {
   roleError.value = ''
   if (!auth.isAuthenticated) {
     router.push(`/login?redirect=/refugio/${route.params.id}`)
@@ -31,7 +33,15 @@ function handleRespond(alert) {
     roleError.value = `Necesitas ser voluntario o padrino para responder alertas. <a href="/perfil" class="underline">Ir a mi perfil y cambiar rol</a>.`
     return
   }
-  router.push(`/voluntariado/inscribirse/${alert.id}`)
+  try {
+    await applyUseCase.execute({
+      opportunityId: alert.id,
+      userId: auth.user.id,
+    })
+    router.push(`/voluntariado-exitoso?title=${encodeURIComponent(alert.title)}`)
+  } catch (e) {
+    roleError.value = e.message || 'Error al inscribirse.'
+  }
 }
 const getShelterById = new GetShelterByIdUseCase(shelterRepo)
 const getAnimalsByShelter = new GetAnimalsByShelterUseCase(animalRepo)

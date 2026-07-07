@@ -27,7 +27,6 @@ const router = createRouter({
     { path: '/apadrinar/:id', name: 'apadrinar', component: () => import('@/views/auth/ApadrinarView.vue'), beforeEnter: [requireAuth(to => `/apadrinar/${to.params.id}`), requireRole('PADRINO')] },
     { path: '/apadrinamiento-exitoso', name: 'apadrinamiento-exitoso', component: () => import('@/views/auth/ApadrinamientoExitosaView.vue'), beforeEnter: [requireAuth(), requireRole('PADRINO')] },
     { path: '/voluntariado', name: 'voluntariado', component: () => import('@/views/auth/VoluntariadoView.vue'), beforeEnter: [requireAuth('/voluntariado'), requireRole('VOLUNTARIO', 'PADRINO')] },
-    { path: '/voluntariado/inscribirse/:id', name: 'inscribir-voluntariado', component: () => import('@/views/auth/InscribirVoluntariadoView.vue'), beforeEnter: [requireAuth(to => `/voluntariado/inscribirse/${to.params.id}`), requireRole('VOLUNTARIO', 'PADRINO')] },
     { path: '/voluntariado-exitoso', name: 'voluntariado-exitoso', component: () => import('@/views/auth/VoluntariadoExitosaView.vue'), beforeEnter: [requireAuth(), requireRole('VOLUNTARIO', 'PADRINO')] },
     { path: '/solicitar-refugio', name: 'solicitar-refugio', component: () => import('@/views/auth/SolicitarRefugioView.vue'), beforeEnter: [requireAuth('/solicitar-refugio'), requireNoRefugio] },
     { path: '/panel-admin', name: 'panel-admin', component: () => import('@/views/auth/PanelAdminView.vue'), beforeEnter: [requireAuth('/panel-admin'), requireAdmin] },

@@ -2,16 +2,22 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { GetVolunteerOpportunitiesUseCase } from '@/application/use-cases/volunteer/GetVolunteerOpportunitiesUseCase'
+import { ApplyForVolunteerUseCase } from '@/application/use-cases/volunteer/ApplyForVolunteerUseCase'
 import { useRepositories } from '@/composables/useRepositories'
+import { useAuthStore } from '@/stores/auth'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 
 const router = useRouter()
+const auth = useAuthStore()
 const { volunteer: repo } = useRepositories()
 const useCase = new GetVolunteerOpportunitiesUseCase(repo)
+const applyUseCase = new ApplyForVolunteerUseCase(repo)
 
 const opportunities = ref([])
 const loading = ref(true)
 const error = ref('')
+const signupError = ref('')
+const pendingId = ref(null)
 
 onMounted(async () => {
   try {
@@ -31,8 +37,20 @@ function urgencyBorderClass(level) {
   }
 }
 
-function goToInscribirse(opp) {
-  router.push(`/voluntariado/inscribirse/${opp.id}`)
+async function goToInscribirse(opp) {
+  signupError.value = ''
+  pendingId.value = opp.id
+  try {
+    await applyUseCase.execute({
+      opportunityId: opp.id,
+      userId: auth.user.id,
+    })
+    router.push(`/voluntariado-exitoso?title=${encodeURIComponent(opp.title)}`)
+  } catch (e) {
+    signupError.value = e.message || 'Error al inscribirse.'
+  } finally {
+    pendingId.value = null
+  }
 }
 </script>
 
@@ -48,6 +66,10 @@ function goToInscribirse(opp) {
 
       <div v-if="loading" class="flex items-center justify-center py-32">
         <AppSpinner size="lg" />
+      </div>
+
+      <div v-if="signupError" class="mb-6 bg-red-50 text-red-700 rounded-xl p-4 text-sm text-center">
+        {{ signupError }}
       </div>
 
       <div v-else-if="error" class="bg-red-50 text-red-700 rounded-xl p-4 text-sm text-center">
@@ -96,10 +118,11 @@ function goToInscribirse(opp) {
           <p v-if="opp.requiredProfile" class="text-xs text-dark/50">{{ opp.requiredProfile }}</p>
 
           <button
-            class="mt-auto w-full bg-olive text-white text-sm font-medium rounded-md py-2.5 hover:opacity-90 transition-opacity"
+            class="mt-auto w-full bg-olive text-white text-sm font-medium rounded-md py-2.5 hover:opacity-90 transition-opacity disabled:opacity-50"
+            :disabled="pendingId === opp.id"
             @click="goToInscribirse(opp)"
           >
-            {{ opp.helpType ? 'Inscribirme' : 'Responder' }}
+            {{ pendingId === opp.id ? 'Inscribiendo...' : 'Inscribirme' }}
           </button>
         </div>
       </div>
