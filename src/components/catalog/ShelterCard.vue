@@ -26,7 +26,7 @@ const { target, visible } = useScrollReveal()
 <template>
   <div
     ref="target"
-    class="bg-white rounded-xl border border-muted shadow-card hover:shadow-card-hover p-6 flex flex-col gap-5 transition-all duration-700 ease-brand"
+    class="bg-white rounded-xl border border-muted shadow-card hover:shadow-card-hover hover:-translate-y-0.5 p-6 flex flex-col gap-5 transition-all duration-700 ease-brand"
     :class="visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'"
   >
     <div class="flex flex-col gap-3">
@@ -96,23 +96,15 @@ const { target, visible } = useScrollReveal()
       :label="animal.shelterName"
     />
 
-    <div class="flex flex-col gap-2 pt-1">
-      <a
-        :href="mailtoHref"
-        class="inline-flex items-center justify-center gap-2 w-full bg-muted border border-border-subtle/20 text-heading font-semibold text-sm rounded-md py-2.5 px-4 transition-all duration-200 hover:bg-muted-hover active:scale-[0.98]"
-      >
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-        </svg>
-        Preguntar
-      </a>
-      <router-link
-        v-if="animal.shelterId"
-        :to="`/refugio/${animal.shelterId}`"
-        class="inline-flex items-center justify-center gap-2 w-full bg-olive text-white font-semibold text-sm rounded-md py-2.5 px-4 transition-all duration-200 hover:bg-olive/90 hover:shadow-md active:scale-[0.98]"
-      >
-        Ver perfil del refugio
-      </router-link>
-    </div>
+    <router-link
+      v-if="animal.shelterId"
+      :to="`/refugio/${animal.shelterId}`"
+      class="inline-flex items-center justify-center gap-2 w-full bg-olive text-white font-semibold text-sm rounded-md py-2.5 px-4 transition-all duration-200 hover:bg-olive/90 hover:shadow-md active:scale-[0.98]"
+    >
+      Ver perfil del refugio
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+      </svg>
+    </router-link>
   </div>
 </template>
