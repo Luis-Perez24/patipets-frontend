@@ -105,6 +105,14 @@ async function handleSave() {
       bio: bio.value.trim(),
     })
 
+    auth.user.name = name.value.trim()
+    auth.user.email = email.value.trim()
+    auth.user.phone = phone.value.trim()
+    auth.user.region = region.value
+    auth.user.comuna = comuna.value
+    auth.user.direccion = direccion.value.trim()
+    auth.user.bio = bio.value.trim()
+
     if (avatarFile.value) {
       uploadingPhoto.value = true
       const fotoUrl = await repo.uploadPhoto(avatarFile.value)
