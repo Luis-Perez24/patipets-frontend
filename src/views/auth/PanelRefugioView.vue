@@ -135,11 +135,11 @@ function onTabClick(tabKey) {
     </template>
 
     <template v-else>
-      <div class="bg-gradient-to-br from-olive/5 to-transparent border-b border-muted/30">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-6">
-          <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-            <div class="flex items-center gap-4">
-              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-olive to-olive/80 flex items-center justify-center text-white text-2xl font-bold shrink-0 shadow-sm overflow-hidden">
+      <div class="bg-gradient-to-b from-olive/10 to-transparent border-b border-black/5 pt-12">
+        <div class="max-w-6xl mx-auto px-6 lg:px-10">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+            <div class="flex items-center gap-5">
+              <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-olive to-olive/80 flex items-center justify-center text-white text-3xl font-extrabold shrink-0 shadow-lg shadow-olive/20 border border-olive/20 overflow-hidden">
                 <img
                   v-if="shelter.photo"
                   :src="shelter.photo"
@@ -149,30 +149,33 @@ function onTabClick(tabKey) {
                 <span v-else>{{ shelter.initial }}</span>
               </div>
               <div class="min-w-0">
-                <h1 class="text-3xl font-bold text-heading">{{ shelter.name }}</h1>
-                <p class="text-sm text-dark/60 mt-1">{{ shelter.location }} • {{ shelter.region }}</p>
+                <h1 class="text-3xl font-extrabold text-heading tracking-tight truncate">{{ shelter.name }}</h1>
+                <div class="flex items-center gap-2 text-sm text-dark/60 mt-1.5 font-medium">
+                  <svg class="w-4 h-4 text-dark/40" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
+                  <span class="truncate">{{ shelter.location }} • {{ shelter.region }}</span>
+                </div>
               </div>
             </div>
             <router-link
               :to="`/panel-refugio/${shelter.id}/editar`"
-              class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-white border border-muted text-sm font-medium text-dark hover:bg-muted transition-colors shrink-0"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border border-black/5 text-sm font-bold text-dark hover:bg-cream/50 hover:shadow-sm hover:border-black/10 transition-all shrink-0"
             >
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <svg class="w-4 h-4 text-dark/50" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
               </svg>
               Editar refugio
             </router-link>
           </div>
 
-          <nav class="flex gap-1 mt-6 border-b border-muted/20 -mx-4 px-4 overflow-x-auto">
+          <nav class="flex gap-2 mt-8 -mb-px overflow-x-auto hide-scrollbar">
             <button
               v-for="tab in TABS"
               :key="tab.key"
               :class="[
-                'px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0',
+                'px-5 py-3.5 text-sm font-bold transition-all whitespace-nowrap shrink-0 border-b-2',
                 activeTab === tab.key
                   ? 'text-olive border-olive'
-                  : 'text-dark/60 border-transparent hover:text-dark/80'
+                  : 'text-dark/50 border-transparent hover:text-dark/80 hover:border-black/10'
               ]"
               @click="onTabClick(tab.key)"
             >
