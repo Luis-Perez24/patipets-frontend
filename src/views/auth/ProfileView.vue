@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import AppAvatar from '@/components/ui/AppAvatar.vue'
@@ -32,7 +32,7 @@ onMounted(async () => {
     profile.value = await useCase.execute(auth.user?.id)
     activities.value = await getProfileActivities.execute()
 
-    if (route.query.tab && tabs.find(t => t.key === route.query.tab)) {
+    if (route.query.tab && visibleTabs.value.find(t => t.key === route.query.tab)) {
       activeTab.value = route.query.tab
     }
   } catch (e) {
@@ -50,6 +50,21 @@ const tabs = [
   { key: 'volunteer', label: 'Mis Voluntariados' },
   { key: 'activity', label: 'Actividad Reciente' },
 ]
+
+const visibleTabs = computed(() => {
+  const roles = auth.user?.roles || []
+  return tabs.filter(tab => {
+    if (tab.key === 'sponsorship') return roles.includes('PADRINO')
+    if (tab.key === 'volunteer') return roles.some(r => r === 'PADRINO' || r === 'VOLUNTARIO')
+    return true
+  })
+})
+
+watch(visibleTabs, (newTabs) => {
+  if (!newTabs.find(t => t.key === activeTab.value)) {
+    activeTab.value = newTabs[0]?.key || 'shelter'
+  }
+}, { immediate: true })
 
 const activationError = ref('')
 
@@ -154,7 +169,7 @@ function onRequestShelter() {
         <div class="mt-10">
           <div class="flex overflow-x-auto gap-6 border-b border-muted mb-8 -mx-1 px-1">
             <button
-              v-for="tab in tabs"
+              v-for="tab in visibleTabs"
               :key="tab.key"
               @click="activeTab = tab.key"
               class="whitespace-nowrap pb-3 text-sm font-medium transition-colors shrink-0"
