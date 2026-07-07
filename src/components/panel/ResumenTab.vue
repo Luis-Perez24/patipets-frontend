@@ -76,13 +76,6 @@ function formatRelativeTime(dateStr) {
   return date.toLocaleDateString('es-CL', { day: 'numeric', month: 'short' })
 }
 
-const uniqueSponsors = computed(() => {
-  const ids = new Set()
-  for (const p of props.applications || []) {
-    if (p.userId) ids.add(p.userId)
-  }
-  return ids.size
-})
 </script>
 
 <template>

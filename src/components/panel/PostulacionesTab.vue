@@ -4,7 +4,7 @@ import { UpdateAdoptionStatusUseCase } from '@/application/use-cases/adoption/Up
 import { getAdoptionStatusClass } from '@/utils/statusStyles'
 import { useRepositories } from '@/composables/useRepositories'
 
-defineProps({
+const props = defineProps({
   applications: { type: Array, required: true },
 })
 const emit = defineEmits(['refresh'])

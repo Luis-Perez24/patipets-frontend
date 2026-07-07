@@ -1,9 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-
 const STORAGE_KEY = 'patipets_shelter_onboarding_seen'
-const router = useRouter()
 const isOpen = ref(false)
 const dismissed = ref(false)
 

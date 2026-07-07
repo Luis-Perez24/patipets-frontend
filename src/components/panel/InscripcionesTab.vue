@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import AppSpinner from '@/components/ui/AppSpinner.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import { GetInscripcionesByShelterUseCase } from '@/application/use-cases/volunteer/GetInscripcionesByShelterUseCase'
@@ -15,7 +15,6 @@ const props = defineProps({
 const emit = defineEmits(['refresh'])
 
 const route = useRoute()
-const router = useRouter()
 const { volunteer: repo } = useRepositories()
 const listUseCase = new GetInscripcionesByShelterUseCase(repo)
 const cancelUseCase = new CancelInscripcionUseCase(repo)

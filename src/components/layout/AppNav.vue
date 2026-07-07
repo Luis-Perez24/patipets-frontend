@@ -20,8 +20,8 @@ const panelRefugioUrl = computed(() => {
   return id ? `/panel-refugio/${id}` : '/perfil'
 })
 
-function handleLogout() {
-  auth.logout()
+async function handleLogout() {
+  await auth.logout()
   closeMenu()
   router.push('/')
 }

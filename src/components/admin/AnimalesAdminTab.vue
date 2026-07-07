@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted } from 'vue'
 import { GetAllAnimalsUseCase } from '@/application/use-cases/admin/GetAllAnimalsUseCase'
 import { useRepositories } from '@/composables/useRepositories'
 import DetalleAnimalAdminModal from '@/components/admin/DetalleAnimalAdminModal.vue'

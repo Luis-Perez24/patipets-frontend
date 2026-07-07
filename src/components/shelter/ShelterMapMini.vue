@@ -23,7 +23,7 @@ function projectX(lng) {
 
 function projectY(lat) {
   const sinLat = Math.sin((lat * Math.PI) / 180)
-  return PROJECTION.height / 2 - (lng => (Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * PROJECTION.width)(lat) * (PROJECTION.height / PROJECTION.width)
+  return PROJECTION.height / 2 - ((Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * PROJECTION.width) * (PROJECTION.height / PROJECTION.width)
 }
 
 const mapPath = computed(() => {
@@ -54,8 +54,6 @@ const pin = computed(() => {
     y: projectY(latClamped.value),
   }
 })
-
-const showFallback = ref(!hasCoords.value)
 </script>
 
 <template>
