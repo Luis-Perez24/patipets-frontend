@@ -4,7 +4,7 @@
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-38bdf8)
 ![Node](https://img.shields.io/badge/node-%5E20.19%20%7C%7C%20%3E%3D22.12-339933)
-![License](https://img.shields.io/badge/license-MIT-lightgrey)
+![License](https://img.shields.io/badge/license-Noncommercial-lightgrey)
 
 SPA de PatiPets, una plataforma web comunitaria que conecta ciudadanos con refugios de animales para adoptar, ser voluntario o apadrinar. Construida con **Vue 3 + Pinia + Tailwind CSS**, siguiendo una **arquitectura hexagonal** también en el frontend (`domain` → `application/use-cases` → `infrastructure`).
 
@@ -119,4 +119,4 @@ La imagen final sirve los estáticos con Nginx (`nginx.conf`), incluyendo revers
 
 ## Licencia
 
-Distribuido bajo licencia MIT. Ver [`LICENSE`](LICENSE).
+Distribuido bajo [PolyForm Noncommercial License 1.0.0](LICENSE) — de uso libre para fines personales, educativos o de evaluación; **no autorizado para uso comercial** sin permiso del autor.
